@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: #c4c7c9;
+  color: #111417;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "IPAGothic", "Meiryo", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+.launcher { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+.launcher-head { background: #1e2f3d; color: #e8eef2; padding: 16px 20px; border-bottom: 3px solid #0c151d; }
+.launcher-head h1 { margin: 0; font-family: "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.2em; font-size: 26px; color: #9fc3e0; }
+.launcher-head p { margin: 6px 0 0; font-size: 14px; color: #c3d0da; }
+.launcher-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 16px 0; }
+.launch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  background: #e7e8e5;
+  border: 1px solid #6e7377;
+  border-bottom-width: 3px;
+  padding: 18px 18px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 120px;
+}
+.launch:active { background: #d9dbd8; }
+.launch-no { grid-row: 1 / 3; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 30px; font-weight: 700; color: #1d5fa8; }
+.launch-title { font-size: 21px; font-weight: 700; }
+.launch-desc { font-size: 14px; color: #4b5257; margin-top: 6px; }
+.launcher-note { background: #e7e8e5; border: 1px solid #8b9094; padding: 4px 18px 12px; font-size: 14px; }
+.launcher-note h2 { font-size: 15px; border-bottom: 1px solid #8b9094; padding-bottom: 4px; }
+.launcher-note li { margin: 4px 0; }

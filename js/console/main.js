@@ -1,0 +1,658 @@
+/**
+ * 旅客案内操作卓（console.html）
+ * すべての操作は store.update() を通して LocalStorage に保存され、
+ * 発車案内表示画面へは storage イベントで即時に反映される。
+ */
+import { createStore } from '../core/store.js';
+import { clockNow, setSimTime, rebaseClock, formatHHMMSS, secOfDayFromMs, normalizeHHMM } from '../core/time.js';
+import { TRAIN_TYPES, TRAIN_NAMES, DESTINATIONS, PLATFORMS, findType, findStatus, findTrainName, findDestination } from '../core/masters.js';
+import { normalizeTrain, validateTrain, changePlatform, setStatus } from '../core/model.js';
+import { sortTrains, isDeparted, expectedServiceSec } from '../core/schedule.js';
+import { exportTimetableText, importTimetable, mergeTrains } from '../core/io.js';
+import { scheduleOptions } from '../display/board.js';
+
+const store = createStore(window.localStorage);
+store.subscribeExternal(window);
+
+const $ = (id) => document.getElementById(id);
+let selectedId = null;
+let editingId = null; // null = 新規
+
+/* ======================= 共通 ======================= */
+function nowMs() {
+  return clockNow(store.state.clock, Date.now());
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function log(elId, text, kind = 'ok') {
+  const el = $(elId);
+  el.textContent = text;
+  el.dataset.kind = kind;
+}
+
+function updateTrain(id, fn) {
+  store.update((s) => {
+    const i = s.trains.findIndex((t) => t.id === id);
+    if (i >= 0) s.trains[i] = fn(s.trains[i]);
+  });
+}
+
+function selectedTrain() {
+  return store.state.trains.find((t) => t.id === selectedId) || null;
+}
+
+/* ======================= タブ ======================= */
+const tabs = [...document.querySelectorAll('.tab')];
+function showTab(name) {
+  for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === name));
+  for (const p of document.querySelectorAll('.tabpanel')) p.hidden = p.id !== `tab-${name}`;
+  if (name === 'dia') renderClockControls();
+  if (name === 'ops') layoutPreview();
+  if (name === 'msg') fillMessageForm();
+  if (name === 'cfg') fillSettingsForm();
+}
+tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+document.addEventListener('keydown', (e) => {
+  const map = { F1: 'ops', F2: 'dia', F3: 'msg', F4: 'cfg' };
+  if (map[e.key] && !$('edit-dialog').open) {
+    e.preventDefault();
+    showTab(map[e.key]);
+  }
+});
+
+/* ======================= システムバー ======================= */
+function renderSysbar() {
+  const st = store.state;
+  const c = st.clock;
+  $('clock-time').textContent = formatHHMMSS(secOfDayFromMs(nowMs()));
+  const modeEl = $('clock-mode');
+  if (c.mode === 'sim') {
+    modeEl.textContent = c.paused ? '模擬 停止' : `模擬 ×${c.rate}`;
+    modeEl.dataset.mode = 'sim';
+  } else {
+    modeEl.textContent = '実時間';
+    modeEl.dataset.mode = 'real';
+  }
+  $('sys-station').textContent = `${st.settings.stationName.ja}駅 在来線`;
+  $('save-state').textContent = st.revision ? `保存済 #${st.revision}` : '未保存';
+}
+
+/* ======================= 列車一覧 ======================= */
+function statusLabel(t, departed) {
+  if (t.cancelled) return { text: '運休', cls: 's-cancel' };
+  if (departed) return { text: '発車済', cls: 's-gone' };
+  const s = findStatus(t.status);
+  if (s.id === 'none') return { text: '', cls: '' };
+  return { text: s.ja, cls: `s-${s.id}` };
+}
+
+function renderTable() {
+  const st = store.state;
+  const opts = scheduleOptions(st.settings);
+  const now = nowMs();
+  const hide = st.settings.hideDepartedInConsole;
+  $('chk-hide-departed').checked = hide;
+  const sorted = sortTrains(st.trains, opts.dayStartSec);
+  const rows = [];
+  let shown = 0;
+  let nextMarked = false;
+  for (const t of sorted) {
+    const departed = isDeparted(t, now, opts);
+    if (hide && departed) continue;
+    shown += 1;
+    const type = findType(t.type);
+    const s = statusLabel(t, departed);
+    const cls = [
+      t.id === selectedId ? 'sel' : '',
+      departed ? 'gone' : '',
+      t.cancelled ? 'cancel' : '',
+      !departed && !nextMarked ? 'next' : '',
+    ].join(' ');
+    if (!departed) nextMarked = true;
+    const name = t.name.ja ? `${esc(t.name.ja)}${t.number ? `<span class="num">${t.number}</span>号` : ''}` : '';
+    const plat = t.originalPlatform
+      ? `<span class="plat-chg">${esc(t.platform)}</span><span class="plat-orig">${esc(t.originalPlatform)}</span>`
+      : esc(t.platform);
+    rows.push(
+      `<tr data-id="${esc(t.id)}" class="${cls}">` +
+        `<td class="c-time num">${esc(t.dep)}</td>` +
+        `<td class="c-type"><span class="type-tag type-${esc(t.type)}">${esc(type ? type.ja : t.type)}</span></td>` +
+        `<td class="c-no num">${esc(t.trainNo)}</td>` +
+        `<td class="c-name">${name}</td>` +
+        `<td class="c-dest">${esc(t.dest.ja)}</td>` +
+        `<td class="c-plat num">${plat}</td>` +
+        `<td class="c-delay num">${t.delay ? `${t.delay}分` : ''}</td>` +
+        `<td class="c-state"><span class="state ${s.cls}">${s.text}</span></td>` +
+        `</tr>`,
+    );
+  }
+  $('train-tbody').innerHTML = rows.join('');
+  $('table-empty').hidden = st.trains.length > 0;
+  $('train-count').textContent = hide ? `${shown} 本表示／全 ${st.trains.length} 本` : `全 ${st.trains.length} 本`;
+}
+
+$('train-tbody').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-id]');
+  if (!tr) return;
+  selectedId = tr.dataset.id;
+  renderAll();
+});
+$('train-tbody').addEventListener('dblclick', (e) => {
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) openEditor(tr.dataset.id);
+});
+$('chk-hide-departed').addEventListener('change', (e) => {
+  store.update((s) => {
+    s.settings.hideDepartedInConsole = e.target.checked;
+  });
+});
+
+/* ======================= 個別操作 ======================= */
+function renderOps() {
+  const t = selectedTrain();
+  const body = $('op-body');
+  body.classList.toggle('disabled', !t);
+  for (const b of body.querySelectorAll('button')) b.disabled = !t;
+  if (!t) {
+    selectedId = null;
+    $('sel-no').textContent = '未選択';
+    $('op-summary').textContent = '一覧から列車を選択してください。';
+    $('delay-out').textContent = '—';
+    renderPlatformButtons(null);
+    for (const b of $('status-seg').querySelectorAll('button')) b.setAttribute('aria-pressed', 'false');
+    return;
+  }
+  const type = findType(t.type);
+  $('sel-no').textContent = t.trainNo || '（列番なし）';
+  const name = t.name.ja ? ` ${t.name.ja}${t.number ? `${t.number}号` : ''}` : '';
+  const svc = expectedServiceSec(t, scheduleOptions(store.state.settings).dayStartSec);
+  const expected = t.delay ? `（見込 ${formatHHMMSS(svc).slice(0, 5)}）` : '';
+  $('op-summary').innerHTML =
+    `<span class="sum-time num">${esc(t.dep)}</span>${expected ? `<span class="sum-exp">${esc(expected)}</span>` : ''}` +
+    `<span class="type-tag type-${esc(t.type)}">${esc(type.ja)}</span>` +
+    `<span class="sum-name">${esc(name)}</span><span class="sum-dest">${esc(t.dest.ja)}行</span>` +
+    `<span class="sum-plat">${esc(t.platform)}番線${t.originalPlatform ? `（変更前 ${esc(t.originalPlatform)}）` : ''}</span>` +
+    (t.cancelled ? '<span class="sum-cancel">運休</span>' : '');
+  $('delay-out').textContent = `${t.delay}分`;
+  for (const b of $('status-seg').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.status === t.status));
+    b.disabled = t.cancelled && b.dataset.status !== 'none';
+  }
+  $('btn-cancel-toggle').textContent = t.cancelled ? '運休解除' : '運休設定';
+  $('btn-cancel-toggle').classList.toggle('on', t.cancelled);
+  renderPlatformButtons(t);
+}
+
+function renderPlatformButtons(t) {
+  const set = new Set(PLATFORMS);
+  if (t) set.add(t.platform);
+  const list = [...set].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
+  $('plat-ctl').innerHTML =
+    list
+      .map((p) => {
+        const cur = t && p === t.platform;
+        const orig = t && p === t.originalPlatform;
+        return `<button type="button" class="btn plat${cur ? ' cur' : ''}${orig ? ' orig' : ''}" data-plat="${esc(p)}" ${t ? '' : 'disabled'} aria-pressed="${cur}">${esc(p)}</button>`;
+      })
+      .join('') + `<button type="button" class="btn" id="btn-plat-restore" ${t && t.originalPlatform ? '' : 'disabled'}>元に戻す</button>`;
+}
+
+$('status-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-status]');
+  if (!b || !selectedId) return;
+  updateTrain(selectedId, (t) => setStatus(t, b.dataset.status, nowMs()));
+});
+
+document.querySelector('.delay-ctl').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-delay]');
+  if (!b || !selectedId) return;
+  const d = Number(b.dataset.delay);
+  updateTrain(selectedId, (t) => ({ ...t, delay: d === 0 ? 0 : Math.min(999, Math.max(0, t.delay + d)) }));
+});
+
+$('plat-ctl').addEventListener('click', (e) => {
+  if (!selectedId) return;
+  if (e.target.id === 'btn-plat-restore') {
+    updateTrain(selectedId, (t) => (t.originalPlatform ? { ...t, platform: t.originalPlatform, originalPlatform: null } : t));
+    return;
+  }
+  const b = e.target.closest('button[data-plat]');
+  if (b) updateTrain(selectedId, (t) => changePlatform(t, b.dataset.plat));
+});
+
+$('btn-cancel-toggle').addEventListener('click', () => {
+  const t = selectedTrain();
+  if (!t) return;
+  if (!t.cancelled && !confirm(`${t.dep} ${t.dest.ja}行（${t.trainNo || '列番なし'}）を運休にします。よろしいですか。`)) return;
+  updateTrain(t.id, (x) => ({ ...x, cancelled: !x.cancelled, status: 'none', statusAt: null }));
+});
+
+$('btn-edit').addEventListener('click', () => selectedId && openEditor(selectedId));
+
+$('btn-delete').addEventListener('click', () => {
+  const t = selectedTrain();
+  if (!t) return;
+  if (!confirm(`${t.dep} ${t.dest.ja}行（${t.trainNo || '列番なし'}）を削除します。よろしいですか。`)) return;
+  store.update((s) => {
+    s.trains = s.trains.filter((x) => x.id !== t.id);
+  });
+  selectedId = null;
+  renderAll();
+});
+
+/* ======================= 登録・編集ダイアログ ======================= */
+function fillMasters() {
+  $('f-type').innerHTML = TRAIN_TYPES.map((t) => `<option value="${t.id}">${esc(t.ja)}</option>`).join('');
+  $('dl-names').innerHTML = TRAIN_NAMES.map((n) => `<option value="${esc(n.ja)}">`).join('');
+  $('dl-dests').innerHTML = DESTINATIONS.map((d) => `<option value="${esc(d.ja)}">${esc(d.en)}</option>`).join('');
+  $('dl-platforms').innerHTML = PLATFORMS.map((p) => `<option value="${p}">`).join('');
+}
+
+const form = $('edit-form');
+
+function openEditor(id) {
+  const t = id ? store.state.trains.find((x) => x.id === id) : null;
+  editingId = t ? t.id : null;
+  $('edit-title').textContent = t ? `列車 編集（${t.trainNo || t.dep}）` : '列車 新規登録';
+  $('btn-edit-save').textContent = t ? '更新' : '登録';
+  const v = t || normalizeTrain({}, { assignId: false });
+  form.dep.value = v.dep;
+  form.type.value = v.type;
+  form.trainNo.value = v.trainNo;
+  form.nameJa.value = v.name.ja;
+  form.nameEn.value = v.name.en;
+  form.number.value = v.number ?? '';
+  form.destJa.value = v.dest.ja;
+  form.destEn.value = v.dest.en;
+  form.platform.value = v.platform;
+  form.delay.value = v.delay;
+  form.remarkJa.value = v.remark.ja;
+  form.remarkEn.value = v.remark.en;
+  form.cancelled.checked = v.cancelled;
+  $('edit-errors').innerHTML = '';
+  const dlg = $('edit-dialog');
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+  setTimeout(() => form.dep.focus(), 0);
+}
+
+function closeEditor() {
+  const dlg = $('edit-dialog');
+  if (typeof dlg.close === 'function') dlg.close();
+  else dlg.removeAttribute('open');
+}
+
+// 愛称・行先を選んだら英語表記と種別を補完
+form.nameJa.addEventListener('change', () => {
+  const n = findTrainName(form.nameJa.value.trim());
+  if (n) {
+    if (!form.nameEn.value) form.nameEn.value = n.en;
+    form.type.value = n.defaultType;
+  } else if (!form.nameJa.value.trim()) {
+    form.nameEn.value = '';
+    form.number.value = '';
+  }
+});
+form.destJa.addEventListener('change', () => {
+  const d = findDestination(form.destJa.value.trim());
+  if (d) form.destEn.value = d.en;
+});
+// "815" → "08:15" のような簡易入力
+form.dep.addEventListener('blur', () => {
+  const raw = form.dep.value.trim();
+  if (/^\d{3,4}$/.test(raw)) {
+    const s = raw.padStart(4, '0');
+    form.dep.value = `${s.slice(0, 2)}:${s.slice(2)}`;
+  }
+  const n = normalizeHHMM(form.dep.value);
+  if (n) form.dep.value = n;
+});
+
+$('btn-edit-cancel').addEventListener('click', closeEditor);
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  form.dep.dispatchEvent(new Event('blur'));
+  const base = editingId ? store.state.trains.find((x) => x.id === editingId) : null;
+  const t = normalizeTrain(
+    {
+      ...(base || {}),
+      id: editingId || '',
+      dep: form.dep.value,
+      type: form.type.value,
+      trainNo: form.trainNo.value,
+      name: { ja: form.nameJa.value, en: form.nameEn.value },
+      number: form.nameJa.value.trim() ? form.number.value : null,
+      dest: { ja: form.destJa.value, en: form.destEn.value },
+      platform: form.platform.value,
+      delay: form.delay.value || 0,
+      remark: { ja: form.remarkJa.value, en: form.remarkEn.value },
+      cancelled: form.cancelled.checked,
+    },
+    { assignId: true },
+  );
+  // 編集で番線を変えた場合は番線変更として扱う（元番線を保持）
+  if (base && base.platform !== t.platform) {
+    Object.assign(t, changePlatform({ ...t, platform: base.platform, originalPlatform: base.originalPlatform }, t.platform));
+  }
+  const errors = validateTrain(t);
+  if (errors.length) {
+    $('edit-errors').innerHTML = errors.map((x) => `<li>${esc(x)}</li>`).join('');
+    return;
+  }
+  store.update((s) => {
+    const i = s.trains.findIndex((x) => x.id === t.id);
+    if (i >= 0) s.trains[i] = t;
+    else s.trains.push(t);
+    s.trains = sortTrains(s.trains, scheduleOptions(s.settings).dayStartSec);
+  });
+  selectedId = t.id;
+  closeEditor();
+  renderAll();
+  scrollToSelected();
+});
+
+$('btn-new').addEventListener('click', () => openEditor(null));
+
+function scrollToSelected() {
+  const tr = document.querySelector(`#train-tbody tr[data-id="${CSS.escape(selectedId || '')}"]`);
+  if (tr) tr.scrollIntoView({ block: 'nearest' });
+}
+
+/* ======================= ダイヤ管理：時計 ======================= */
+function renderClockControls() {
+  const c = store.state.clock;
+  for (const b of $('mode-seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mode === c.mode));
+  $('sim-rate').value = String(c.rate);
+  $('btn-sim-pause').textContent = c.paused ? '再開' : '一時停止';
+  const simOnly = c.mode !== 'sim';
+  for (const el of [$('sim-rate'), $('btn-sim-pause'), ...document.querySelectorAll('[data-skip]')]) el.disabled = simOnly;
+  if (document.activeElement !== $('sim-time') && !$('sim-time').value) {
+    $('sim-time').value = formatHHMMSS(secOfDayFromMs(nowMs()));
+  }
+}
+
+$('mode-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b) return;
+  store.update((s) => {
+    if (b.dataset.mode === 'real') s.clock = { ...s.clock, mode: 'real', paused: false };
+    else if (s.clock.mode !== 'sim') {
+      const real = Date.now();
+      s.clock = { ...s.clock, mode: 'sim', anchorReal: real, anchorSim: real, paused: false };
+    }
+  });
+});
+
+function parseSimInput() {
+  const raw = $('sim-time').value.trim();
+  if (/^\d{3,4}$/.test(raw)) {
+    const s = raw.padStart(4, '0');
+    return `${s.slice(0, 2)}:${s.slice(2)}`;
+  }
+  return raw;
+}
+
+$('btn-sim-set').addEventListener('click', () => {
+  const v = parseSimInput();
+  try {
+    store.update((s) => {
+      s.clock = setSimTime(s.clock, Date.now(), v);
+    });
+    $('sim-time').value = formatHHMMSS(secOfDayFromMs(nowMs()));
+    log('dia-log', `模擬時刻を ${v} に設定しました。`);
+  } catch (err) {
+    log('dia-log', '時刻は HH:MM または HH:MM:SS で入力してください。', 'err');
+  }
+});
+
+$('btn-sim-now').addEventListener('click', () => {
+  const real = Date.now();
+  store.update((s) => {
+    s.clock = { ...s.clock, mode: 'sim', anchorReal: real, anchorSim: real };
+  });
+  $('sim-time').value = formatHHMMSS(secOfDayFromMs(real));
+});
+
+$('sim-rate').addEventListener('change', (e) => {
+  store.update((s) => {
+    s.clock = rebaseClock(s.clock, Date.now(), { rate: Number(e.target.value) });
+  });
+});
+
+$('btn-sim-pause').addEventListener('click', () => {
+  store.update((s) => {
+    s.clock = rebaseClock(s.clock, Date.now(), { paused: !s.clock.paused });
+  });
+});
+
+for (const b of document.querySelectorAll('[data-skip]')) {
+  b.addEventListener('click', () => {
+    const sec = Number(b.dataset.skip);
+    store.update((s) => {
+      const c = rebaseClock(s.clock, Date.now(), {});
+      s.clock = { ...c, anchorSim: c.anchorSim + sec * 1000 };
+    });
+  });
+}
+
+/* ======================= ダイヤ管理：データ ======================= */
+async function loadSample() {
+  const res = await fetch('data/sample-timetable.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return importTimetable(await res.text());
+}
+
+async function applySample(merge) {
+  if (!merge && store.state.trains.length && !confirm('現在の列車をすべて削除し、サンプルダイヤ（架空）に置き換えます。よろしいですか。')) return;
+  try {
+    const r = await loadSample();
+    store.update((s) => {
+      s.trains = merge ? mergeTrains(s.trains, r.trains) : r.trains;
+    });
+    selectedId = null;
+    log('dia-log', `サンプルダイヤ（架空）を${merge ? '追加' : '置き換えて'}登録しました：${r.trains.length} 本`);
+  } catch (err) {
+    log('dia-log', `サンプルダイヤを読み込めませんでした（${err.message}）。ローカルファイルとして開いている場合は、Webサーバー経由で開いてください。`, 'err');
+  }
+}
+
+$('btn-sample-replace').addEventListener('click', () => applySample(false));
+$('btn-sample-merge').addEventListener('click', () => applySample(true));
+
+function exportText() {
+  return exportTimetableText(store.state.trains, { station: store.state.settings.stationName.ja });
+}
+
+$('btn-export').addEventListener('click', () => {
+  const blob = new Blob([exportText()], { type: 'application/json' });
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+  a.href = URL.createObjectURL(blob);
+  a.download = `station-core-timetable-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  log('dia-log', `JSON を出力しました：${store.state.trains.length} 本`);
+});
+
+$('btn-export-text').addEventListener('click', () => {
+  $('json-area').value = exportText();
+  log('dia-log', '下欄に JSON を表示しました。全選択してコピーできます。');
+});
+
+function applyImport(text, sourceLabel) {
+  const r = importTimetable(text);
+  if (!r.trains.length) {
+    log('dia-log', `読み込める列車がありません。${r.errors.slice(0, 5).join(' ／ ')}`, 'err');
+    return;
+  }
+  const merge = $('chk-import-merge').checked;
+  if (!merge && store.state.trains.length && !confirm(`現在の列車を ${sourceLabel} の内容（${r.trains.length} 本）に置き換えます。よろしいですか。`)) return;
+  store.update((s) => {
+    s.trains = merge ? mergeTrains(s.trains, r.trains) : r.trains;
+  });
+  selectedId = null;
+  const warn = r.errors.length ? `／スキップ ${r.errors.length} 件：${r.errors.slice(0, 3).join(' ／ ')}` : '';
+  log('dia-log', `${sourceLabel}から ${r.trains.length} 本を読み込みました${warn}`, r.errors.length ? 'warn' : 'ok');
+}
+
+$('file-import').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  applyImport(await f.text(), `ファイル「${f.name}」`);
+  e.target.value = '';
+});
+$('btn-import-text').addEventListener('click', () => applyImport($('json-area').value, '入力欄'));
+
+$('btn-clear-status').addEventListener('click', () => {
+  store.update((s) => {
+    s.trains = s.trains.map((t) => ({ ...t, status: 'none', statusAt: null }));
+  });
+  log('dia-log', '全列車の状態を解除しました。');
+});
+
+$('btn-purge-departed').addEventListener('click', () => {
+  const opts = scheduleOptions(store.state.settings);
+  const now = nowMs();
+  const n = store.state.trains.filter((t) => isDeparted(t, now, opts)).length;
+  if (!n) {
+    log('dia-log', '発車済みの列車はありません。');
+    return;
+  }
+  if (!confirm(`発車済みの列車 ${n} 本を削除します。よろしいですか。`)) return;
+  store.update((s) => {
+    s.trains = s.trains.filter((t) => !isDeparted(t, now, opts));
+  });
+  log('dia-log', `発車済みの列車 ${n} 本を削除しました。`);
+});
+
+$('btn-clear-all').addEventListener('click', () => {
+  if (!confirm('全列車を削除します。よろしいですか。')) return;
+  store.update((s) => {
+    s.trains = [];
+  });
+  selectedId = null;
+  log('dia-log', '全列車を削除しました。');
+});
+
+/* ======================= 案内文 ======================= */
+function fillMessageForm() {
+  const m = store.state.message;
+  $('msg-ja').value = m.ja;
+  $('msg-en').value = m.en;
+  $('msg-color').value = String(m.color);
+  $('msg-enabled').checked = m.enabled !== false;
+  $('msg-auto').checked = store.state.settings.autoNotices;
+}
+
+$('btn-msg-save').addEventListener('click', () => {
+  store.update((s) => {
+    s.message = {
+      ...s.message,
+      ja: $('msg-ja').value.replace(/\s*\n\s*/g, '　').trim(),
+      en: $('msg-en').value.replace(/\s*\n\s*/g, ' ').trim(),
+      color: Number($('msg-color').value),
+      enabled: $('msg-enabled').checked,
+    };
+    s.settings.autoNotices = $('msg-auto').checked;
+  });
+  fillMessageForm();
+});
+
+/* ======================= 設定 ======================= */
+const cfg = $('cfg-form');
+function fillSettingsForm() {
+  const s = store.state.settings;
+  cfg.stationJa.value = s.stationName.ja;
+  cfg.stationEn.value = s.stationName.en;
+  for (const k of ['boardRows', 'langJaSec', 'langEnSec', 'graceSec', 'departedHoldSec', 'dayStartHour', 'scrollDotsPerSec', 'glyphThreshold']) {
+    cfg[k].value = s[k];
+  }
+  cfg.fontWeight.value = s.fontWeight;
+}
+
+function clampNum(v, min, max, def) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return def;
+  return Math.min(max, Math.max(min, n));
+}
+
+$('btn-cfg-save').addEventListener('click', () => {
+  const d = store.state.settings;
+  store.update((s) => {
+    s.settings = {
+      ...s.settings,
+      stationName: { ja: cfg.stationJa.value.trim() || d.stationName.ja, en: cfg.stationEn.value.trim() || d.stationName.en },
+      boardRows: Math.round(clampNum(cfg.boardRows.value, 1, 10, d.boardRows)),
+      langJaSec: clampNum(cfg.langJaSec.value, 1, 60, d.langJaSec),
+      langEnSec: clampNum(cfg.langEnSec.value, 0, 60, d.langEnSec),
+      graceSec: Math.round(clampNum(cfg.graceSec.value, 0, 600, d.graceSec)),
+      departedHoldSec: Math.round(clampNum(cfg.departedHoldSec.value, 0, 600, d.departedHoldSec)),
+      dayStartHour: Math.round(clampNum(cfg.dayStartHour.value, 0, 6, d.dayStartHour)),
+      scrollDotsPerSec: Math.round(clampNum(cfg.scrollDotsPerSec.value, 8, 200, d.scrollDotsPerSec)),
+      fontWeight: cfg.fontWeight.value === '400' ? '400' : '700',
+      glyphThreshold: clampNum(cfg.glyphThreshold.value, 0.2, 0.7, d.glyphThreshold),
+    };
+  });
+  fillSettingsForm();
+  log('cfg-log', '設定を保存しました。');
+});
+
+$('btn-reset-all').addEventListener('click', () => {
+  if (!confirm('列車・案内文・設定・時計をすべて初期状態に戻します。よろしいですか。')) return;
+  store.reset();
+  selectedId = null;
+  fillSettingsForm();
+  log('cfg-log', '初期化しました。');
+});
+
+/* ======================= 表示確認（プレビュー） ======================= */
+// 表示画面を一定の仮想解像度で描かせ、枠の幅に合わせて縮小表示する
+const PREVIEW_VW = 1000; // ドットピッチ 2px 相当で盤面幅 496 ドットが収まる幅
+function layoutPreview() {
+  const box = document.querySelector('.preview-box');
+  const frame = $('preview');
+  if (!box || box.offsetParent === null) return;
+  const rows = Math.max(1, Math.min(10, store.state.settings.boardRows | 0));
+  // display.js の totalDotsH（埋め込み時）と同じ比率
+  const vh = 2 * (22 + 12 + rows * 19 + 6 + 22 + 4) + 8;
+  const scale = box.clientWidth / PREVIEW_VW;
+  frame.style.width = `${PREVIEW_VW}px`;
+  frame.style.height = `${vh}px`;
+  frame.style.transform = `scale(${scale})`;
+  box.style.height = `${Math.ceil(vh * scale)}px`;
+}
+window.addEventListener('resize', layoutPreview);
+
+/* ======================= 描画 ======================= */
+function renderAll() {
+  layoutPreview();
+  renderSysbar();
+  $('dia-count').textContent = `登録 ${store.state.trains.length} 本`;
+  renderTable();
+  renderOps();
+  if (!$('tab-dia').hidden) renderClockControls();
+}
+
+store.subscribe(() => renderAll());
+fillMasters();
+renderAll();
+
+// 時計表示は毎秒、一覧（発車済み判定）は 5 秒ごとに更新
+let lastTableMinute = -1;
+setInterval(() => {
+  renderSysbar();
+  const m = Math.floor(nowMs() / 5000);
+  if (m !== lastTableMinute) {
+    lastTableMinute = m;
+    renderTable();
+  }
+}, 250);
+
+window.__stationCoreConsole = { store };

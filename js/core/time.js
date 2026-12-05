@@ -1,0 +1,99 @@
+/**
+ * 時刻処理モジュール（DOM非依存）
+ *
+ * - 列車の発車時刻は "HH:MM" 文字列で保持する。
+ * - 営業日の区切り（SERVICE_DAY_START_SEC）より前の時刻は翌日扱い（+24h）として比較する。
+ *   例：区切り 04:00 の場合、00:15 発は 24:15 として扱い、23:50 発より後に並ぶ。
+ * - 時計は「実時間モード」と「模擬時刻モード」を持つ。模擬時刻は
+ *   基準となる実時刻と模擬時刻の組（アンカー）と速度倍率から算出する。
+ */
+
+export const SERVICE_DAY_START_SEC = 4 * 3600;
+export const DAY_SEC = 24 * 3600;
+
+const HHMM_RE = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
+
+/** "HH:MM" または "HH:MM:SS" を 0 時起点の秒数に変換する。24時以降（例 "25:10"）も許容。不正なら NaN。 */
+export function parseHHMM(text) {
+  if (typeof text !== 'string') return NaN;
+  const m = HHMM_RE.exec(text.trim());
+  if (!m) return NaN;
+  const h = Number(m[1]);
+  const mi = Number(m[2]);
+  const s = m[3] ? Number(m[3]) : 0;
+  if (h > 29 || mi > 59 || s > 59) return NaN;
+  return h * 3600 + mi * 60 + s;
+}
+
+/** 秒数を "HH:MM" に整形する（24時以降は 0 時起点に丸める）。 */
+export function formatHHMM(sec) {
+  const s = ((Math.floor(sec) % DAY_SEC) + DAY_SEC) % DAY_SEC;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+/** 秒数を "HH:MM:SS" に整形する。 */
+export function formatHHMMSS(sec) {
+  const s = ((Math.floor(sec) % DAY_SEC) + DAY_SEC) % DAY_SEC;
+  return `${formatHHMM(s)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** "HH:MM" を正規化（"5:3" 等は不可、"5:03" → "05:03"、24時以降は 0 時起点へ）。不正なら null。 */
+export function normalizeHHMM(text) {
+  const sec = parseHHMM(text);
+  if (Number.isNaN(sec)) return null;
+  return formatHHMM(sec);
+}
+
+/** 0 時起点の秒数を営業日起点の比較用秒数に変換する。 */
+export function toServiceSec(secOfDay, dayStart = SERVICE_DAY_START_SEC) {
+  const s = ((secOfDay % DAY_SEC) + DAY_SEC) % DAY_SEC;
+  return s < dayStart ? s + DAY_SEC : s;
+}
+
+/** Date（ミリ秒）からローカル時刻の 0 時起点秒数を得る。 */
+export function secOfDayFromMs(ms) {
+  const d = new Date(ms);
+  return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
+}
+
+/** 時計設定の既定値 */
+export function defaultClockState() {
+  return {
+    mode: 'real', // 'real' | 'sim'
+    anchorReal: 0, // 模擬時刻を設定した時点の実時刻（ms）
+    anchorSim: 0, // その時点の模擬時刻（ms）
+    rate: 1, // 速度倍率
+    paused: false,
+  };
+}
+
+/** 時計状態と実時刻から現在時刻（ms）を求める。 */
+export function clockNow(clock, realNowMs) {
+  if (!clock || clock.mode !== 'sim') return realNowMs;
+  if (clock.paused) return clock.anchorSim;
+  const rate = Number(clock.rate) > 0 ? Number(clock.rate) : 1;
+  return clock.anchorSim + (realNowMs - clock.anchorReal) * rate;
+}
+
+/**
+ * 模擬時刻を指定時刻に設定した新しい時計状態を返す。
+ * @param {object} clock 現在の時計状態
+ * @param {number} realNowMs 実時刻
+ * @param {string} hhmm 設定する模擬時刻（"HH:MM" または "HH:MM:SS"）
+ */
+export function setSimTime(clock, realNowMs, hhmm) {
+  const sec = parseHHMM(hhmm);
+  if (Number.isNaN(sec)) throw new Error(`時刻の形式が正しくありません: ${hhmm}`);
+  const base = new Date(realNowMs);
+  base.setHours(0, 0, 0, 0);
+  // 営業日区切りより前の実時刻帯で、区切り以降の時刻を指定された場合は前日扱いにしない（単純化）
+  return { ...clock, mode: 'sim', anchorReal: realNowMs, anchorSim: base.getTime() + (sec % DAY_SEC) * 1000 };
+}
+
+/** 現在の模擬時刻を保持したまま、倍率・一時停止などを変更する（時刻が飛ばないようアンカーを付け替える）。 */
+export function rebaseClock(clock, realNowMs, patch) {
+  const now = clockNow(clock, realNowMs);
+  return { ...clock, ...patch, anchorReal: realNowMs, anchorSim: now };
+}

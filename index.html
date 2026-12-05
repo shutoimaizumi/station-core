@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e2f3d">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>STATION CORE</title>
+<link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+<main class="launcher">
+  <header class="launcher-head">
+    <h1>STATION CORE</h1>
+    <p>旅客案内情報システム シミュレーター　Ver.<span id="ver">0.1.0</span>　／　博多駅 在来線モデル</p>
+  </header>
+
+  <div class="launcher-grid">
+    <a class="launch" href="display.html">
+      <span class="launch-no">01</span>
+      <span class="launch-title">発車案内表示</span>
+      <span class="launch-desc">3色LED式 発車標の表示画面。駅に設置する表示器として全画面で使用します。</span>
+    </a>
+    <a class="launch" href="console.html">
+      <span class="launch-no">02</span>
+      <span class="launch-title">旅客案内操作卓</span>
+      <span class="launch-desc">列車の登録・編集、遅延・運休・番線変更、接近／入線／停車／発車の操作、模擬ダイヤ管理。</span>
+    </a>
+  </div>
+
+  <section class="launcher-note">
+    <h2>使い方</h2>
+    <ol>
+      <li>操作卓を開き「ダイヤ管理」からサンプルダイヤ（架空）を登録します。</li>
+      <li>別のタブまたは別の端末ウィンドウで発車案内表示を開きます（同じブラウザ・同じ端末内で連動します）。</li>
+      <li>操作卓での操作は、発車案内表示へ即時に反映されます。操作卓右下にも表示確認用の画面があります。</li>
+    </ol>
+    <h2>ご注意</h2>
+    <p>本システムは非公式の趣味用シミュレーターです。JR九州をはじめ実在の事業者とは関係ありません。実際の鉄道運行・旅客案内・保安装置の制御には使用できません。サンプルダイヤ・表示仕様は架空または推測による暫定のものです。</p>
+  </section>
+</main>
+</body>
+</html>

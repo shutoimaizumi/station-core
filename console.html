@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e2f3d">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>旅客案内操作卓 | STATION CORE</title>
+<link rel="stylesheet" href="css/console.css">
+</head>
+<body class="console">
+<header class="sysbar">
+  <div class="sysbar-id">
+    <span class="sys-name">STATION CORE</span>
+    <span class="sys-sub">旅客案内操作卓</span>
+    <span class="sys-station" id="sys-station">博多駅 在来線</span>
+  </div>
+  <div class="sysbar-clock">
+    <span class="clock-mode" id="clock-mode">実時間</span>
+    <span class="clock-time" id="clock-time">--:--:--</span>
+  </div>
+  <div class="sysbar-right">
+    <span class="save-state" id="save-state">未保存</span>
+    <a class="sys-link" href="display.html" target="stationcore-display">表示画面を開く</a>
+    <a class="sys-link" href="index.html">メニュー</a>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" class="tab" data-tab="ops" aria-selected="true"><kbd>F1</kbd>列車操作</button>
+  <button type="button" role="tab" class="tab" data-tab="dia" aria-selected="false"><kbd>F2</kbd>ダイヤ管理</button>
+  <button type="button" role="tab" class="tab" data-tab="msg" aria-selected="false"><kbd>F3</kbd>案内文</button>
+  <button type="button" role="tab" class="tab" data-tab="cfg" aria-selected="false"><kbd>F4</kbd>設定</button>
+</nav>
+
+<main class="workspace">
+  <!-- ===== 列車操作 ===== -->
+  <section class="tabpanel" id="tab-ops" role="tabpanel">
+    <div class="ops-left panel">
+      <div class="panel-head">
+        <h2>列車一覧</h2>
+        <div class="panel-tools">
+          <label class="chk"><input type="checkbox" id="chk-hide-departed">発車済みを隠す</label>
+          <span class="count" id="train-count">0 本</span>
+          <button type="button" class="btn btn-primary" id="btn-new">新規登録</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="table-wrap">
+        <table class="grid" id="train-table">
+          <thead>
+            <tr>
+              <th class="c-time">発時刻</th>
+              <th class="c-type">種別</th>
+              <th class="c-no">列番</th>
+              <th class="c-name">列車名</th>
+              <th class="c-dest">行先</th>
+              <th class="c-plat">番線</th>
+              <th class="c-delay">遅延</th>
+              <th class="c-state">状態</th>
+            </tr>
+          </thead>
+          <tbody id="train-tbody"></tbody>
+        </table>
+        <p class="empty" id="table-empty" hidden>列車が登録されていません。「新規登録」または「ダイヤ管理」からサンプルダイヤを登録してください。</p>
+      </div>
+    </div>
+
+    <div class="ops-right">
+      <div class="panel" id="op-panel">
+        <div class="panel-head"><h2>個別操作</h2><span class="sel-no" id="sel-no">未選択</span></div>
+        <div class="op-body" id="op-body">
+          <div class="op-summary" id="op-summary">一覧から列車を選択してください。</div>
+
+          <div class="op-row">
+            <div class="op-label">状態</div>
+            <div class="seg" id="status-seg">
+              <button type="button" data-status="none">通常</button>
+              <button type="button" data-status="approach">接近</button>
+              <button type="button" data-status="arriving">入線</button>
+              <button type="button" data-status="stopped">停車</button>
+              <button type="button" data-status="departed">発車</button>
+            </div>
+          </div>
+
+          <div class="op-row">
+            <div class="op-label">遅延</div>
+            <div class="delay-ctl">
+              <button type="button" class="btn" data-delay="-5">−5</button>
+              <button type="button" class="btn" data-delay="-1">−1</button>
+              <output id="delay-out" class="delay-out">0分</output>
+              <button type="button" class="btn" data-delay="1">＋1</button>
+              <button type="button" class="btn" data-delay="5">＋5</button>
+              <button type="button" class="btn" data-delay="0">解除</button>
+            </div>
+          </div>
+
+          <div class="op-row">
+            <div class="op-label">番線</div>
+            <div class="plat-ctl" id="plat-ctl"></div>
+          </div>
+
+          <div class="op-row op-row-actions">
+            <button type="button" class="btn btn-warn" id="btn-cancel-toggle">運休設定</button>
+            <button type="button" class="btn" id="btn-edit">編集</button>
+            <button type="button" class="btn btn-danger" id="btn-delete">削除</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel preview-panel">
+        <div class="panel-head"><h2>表示確認</h2><span class="hint">発車案内表示画面と同じ内容</span></div>
+        <div class="preview-box"><iframe id="preview" src="display.html?embed=1" title="発車案内表示プレビュー" tabindex="-1"></iframe></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ダイヤ管理 ===== -->
+  <section class="tabpanel" id="tab-dia" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>時計</h2></div>
+      <div class="form-grid">
+        <div class="field">
+          <span class="field-label">時刻モード</span>
+          <div class="seg" id="mode-seg">
+            <button type="button" data-mode="real">実時間</button>
+            <button type="button" data-mode="sim">模擬時刻</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="sim-time">模擬時刻の設定</label>
+          <div class="inline">
+            <input type="text" id="sim-time" inputmode="numeric" placeholder="08:00:00" maxlength="8" autocomplete="off">
+            <button type="button" class="btn btn-primary" id="btn-sim-set">設定</button>
+            <button type="button" class="btn" id="btn-sim-now">実時刻に合わせる</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">進行</span>
+          <div class="inline">
+            <select id="sim-rate">
+              <option value="1">等速 ×1</option>
+              <option value="2">×2</option>
+              <option value="5">×5</option>
+              <option value="10">×10</option>
+              <option value="30">×30</option>
+              <option value="60">×60</option>
+            </select>
+            <button type="button" class="btn" id="btn-sim-pause">一時停止</button>
+            <button type="button" class="btn" data-skip="-60">−1分</button>
+            <button type="button" class="btn" data-skip="60">＋1分</button>
+            <button type="button" class="btn" data-skip="600">＋10分</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>ダイヤデータ</h2><span class="hint" id="dia-count"></span></div>
+      <div class="dia-actions">
+        <div class="action-group">
+          <h3>サンプルダイヤ</h3>
+          <p class="note">博多駅在来線を想定した<strong>架空</strong>のダイヤです（実際の時刻・番線とは関係ありません）。</p>
+          <div class="inline">
+            <button type="button" class="btn btn-primary" id="btn-sample-replace">置き換えて登録</button>
+            <button type="button" class="btn" id="btn-sample-merge">追加登録</button>
+          </div>
+        </div>
+        <div class="action-group">
+          <h3>JSON 出力</h3>
+          <div class="inline">
+            <button type="button" class="btn" id="btn-export">ファイルに保存</button>
+            <button type="button" class="btn" id="btn-export-text">下欄に表示</button>
+          </div>
+        </div>
+        <div class="action-group">
+          <h3>JSON 入力</h3>
+          <div class="inline">
+            <label class="btn file-btn">ファイルを選択<input type="file" id="file-import" accept="application/json,.json"></label>
+            <button type="button" class="btn" id="btn-import-text">下欄から読込</button>
+            <label class="chk"><input type="checkbox" id="chk-import-merge">追加読込（既存を残す）</label>
+          </div>
+        </div>
+        <div class="action-group">
+          <h3>整理</h3>
+          <div class="inline">
+            <button type="button" class="btn" id="btn-clear-status">全列車の状態を解除</button>
+            <button type="button" class="btn" id="btn-purge-departed">発車済みを削除</button>
+            <button type="button" class="btn btn-danger" id="btn-clear-all">全列車を削除</button>
+          </div>
+        </div>
+      </div>
+      <div class="log" id="dia-log" role="status"></div>
+      <textarea id="json-area" class="json-area" spellcheck="false" placeholder="ダイヤ JSON（貼り付けて「下欄から読込」で取り込めます）"></textarea>
+    </div>
+  </section>
+
+  <!-- ===== 案内文 ===== -->
+  <section class="tabpanel" id="tab-msg" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>案内文（スクロール表示）</h2></div>
+      <div class="form-grid">
+        <div class="field field-wide">
+          <label class="field-label" for="msg-ja">日本語</label>
+          <textarea id="msg-ja" rows="3" maxlength="300"></textarea>
+        </div>
+        <div class="field field-wide">
+          <label class="field-label" for="msg-en">英語</label>
+          <textarea id="msg-en" rows="3" maxlength="300"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="msg-color">表示色</label>
+          <select id="msg-color">
+            <option value="3">橙</option>
+            <option value="2">緑</option>
+            <option value="1">赤</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="field-label">表示</span>
+          <label class="chk"><input type="checkbox" id="msg-enabled">案内文を表示する</label>
+          <label class="chk"><input type="checkbox" id="msg-auto">運休・番線変更・遅延（5分以上）の自動案内を表示する</label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="btn-msg-save">反映</button>
+        <span class="hint">日本語と英語を交互にスクロール表示します。新しい案内文は表示中のスクロールが終わってから切り替わります。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 設定 ===== -->
+  <section class="tabpanel" id="tab-cfg" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>表示・運用設定</h2></div>
+      <form id="cfg-form" class="form-grid" autocomplete="off">
+        <div class="field"><label class="field-label" for="cfg-station-ja">駅名（日本語）</label><input id="cfg-station-ja" name="stationJa" maxlength="12"></div>
+        <div class="field"><label class="field-label" for="cfg-station-en">駅名（英語）</label><input id="cfg-station-en" name="stationEn" maxlength="24"></div>
+        <div class="field"><label class="field-label" for="cfg-rows">表示行数（列車）</label><input id="cfg-rows" name="boardRows" type="number" min="1" max="10" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="cfg-ja-sec">日本語表示 秒</label><input id="cfg-ja-sec" name="langJaSec" type="number" min="1" max="60" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="cfg-en-sec">英語表示 秒（0で英語なし）</label><input id="cfg-en-sec" name="langEnSec" type="number" min="0" max="60" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="cfg-grace">発車時刻後の表示猶予 秒</label><input id="cfg-grace" name="graceSec" type="number" min="0" max="600" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="cfg-hold">「発車」操作後の表示 秒</label><input id="cfg-hold" name="departedHoldSec" type="number" min="0" max="600" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="cfg-daystart">営業日の区切り 時</label><input id="cfg-daystart" name="dayStartHour" type="number" min="0" max="6" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="cfg-scroll">スクロール速度 ドット/秒</label><input id="cfg-scroll" name="scrollDotsPerSec" type="number" min="8" max="200" inputmode="numeric"></div>
+        <div class="field">
+          <label class="field-label" for="cfg-weight">LED文字の太さ</label>
+          <select id="cfg-weight" name="fontWeight">
+            <option value="400">標準</option>
+            <option value="700">太字</option>
+          </select>
+        </div>
+        <div class="field"><label class="field-label" for="cfg-threshold">LED文字の点灯しきい値（0.2〜0.7）</label><input id="cfg-threshold" name="glyphThreshold" type="number" min="0.2" max="0.7" step="0.02" inputmode="decimal"></div>
+      </form>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="btn-cfg-save">設定を保存</button>
+        <button type="button" class="btn btn-danger" id="btn-reset-all">全データ初期化</button>
+        <span class="log" id="cfg-log" role="status"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>本システムについて</h2></div>
+      <p class="note pad">STATION CORE は非公式の趣味用シミュレーターです。実際の鉄道運行・旅客案内・保安装置の制御には使用できません。表示の配色・書体・欄構成・英語表記などは実物の仕様を確認したものではなく、暫定の設計です。</p>
+    </div>
+  </section>
+</main>
+
+<!-- ===== 列車登録・編集 ===== -->
+<dialog id="edit-dialog" class="dialog">
+  <form method="dialog" id="edit-form" autocomplete="off" novalidate>
+    <div class="dialog-head"><h2 id="edit-title">列車 新規登録</h2></div>
+    <div class="form-grid form-grid-edit">
+      <div class="field"><label class="field-label" for="f-dep">発車時刻 <em>必須</em></label><input id="f-dep" name="dep" inputmode="numeric" placeholder="08:15" maxlength="5"></div>
+      <div class="field">
+        <label class="field-label" for="f-type">列車種別</label>
+        <select id="f-type" name="type"></select>
+      </div>
+      <div class="field"><label class="field-label" for="f-no">列車番号</label><input id="f-no" name="trainNo" maxlength="8" placeholder="1001M" autocapitalize="characters"></div>
+      <div class="field"><label class="field-label" for="f-name">列車愛称</label><input id="f-name" name="nameJa" list="dl-names" maxlength="12" placeholder="なし"></div>
+      <div class="field"><label class="field-label" for="f-name-en">列車愛称（英語）</label><input id="f-name-en" name="nameEn" maxlength="24"></div>
+      <div class="field"><label class="field-label" for="f-number">号数</label><input id="f-number" name="number" type="number" min="1" max="999" inputmode="numeric"></div>
+      <div class="field"><label class="field-label" for="f-dest">行先 <em>必須</em></label><input id="f-dest" name="destJa" list="dl-dests" maxlength="12"></div>
+      <div class="field"><label class="field-label" for="f-dest-en">行先（英語）</label><input id="f-dest-en" name="destEn" maxlength="24"></div>
+      <div class="field">
+        <label class="field-label" for="f-platform">番線 <em>必須</em></label>
+        <input id="f-platform" name="platform" list="dl-platforms" inputmode="numeric" maxlength="3">
+      </div>
+      <div class="field"><label class="field-label" for="f-delay">遅延（分）</label><input id="f-delay" name="delay" type="number" min="0" max="999" inputmode="numeric"></div>
+      <div class="field"><label class="field-label" for="f-remark">備考（日本語）</label><input id="f-remark" name="remarkJa" maxlength="8" placeholder="例：4両"></div>
+      <div class="field"><label class="field-label" for="f-remark-en">備考（英語）</label><input id="f-remark-en" name="remarkEn" maxlength="14" placeholder="e.g. 4 cars"></div>
+      <div class="field"><span class="field-label">運休</span><label class="chk"><input type="checkbox" id="f-cancelled" name="cancelled">運休とする</label></div>
+    </div>
+    <ul class="errors" id="edit-errors" role="alert"></ul>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="btn-edit-cancel">取消</button>
+      <button type="submit" class="btn btn-primary" id="btn-edit-save" value="save">登録</button>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="dl-names"></datalist>
+<datalist id="dl-dests"></datalist>
+<datalist id="dl-platforms"></datalist>
+
+<noscript><p>JavaScript を有効にしてください。</p></noscript>
+<script type="module" src="js/console/main.js"></script>
+</body>
+</html>

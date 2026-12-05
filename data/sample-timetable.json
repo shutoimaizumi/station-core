@@ -1,0 +1,4819 @@
+{
+  "format": "station-core/timetable",
+  "version": 1,
+  "meta": {
+    "station": "博多",
+    "fictional": true,
+    "note": "【架空データ】本サンプルダイヤは STATION CORE の動作確認用に作成した架空のものであり、実在の列車・時刻・番線とは関係ありません。",
+    "exportedAt": "2026-12-05T00:00:00.000Z"
+  },
+  "trains": [
+    {
+      "id": "s0001",
+      "trainNo": "3001M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0002",
+      "trainNo": "2002M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0003",
+      "trainNo": "2003M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0004",
+      "trainNo": "3004M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0005",
+      "trainNo": "2005M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0006",
+      "trainNo": "3006M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0007",
+      "trainNo": "3007M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0008",
+      "trainNo": "3008M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0009",
+      "trainNo": "1009M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 1,
+      "dep": "06:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0010",
+      "trainNo": "2010M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0011",
+      "trainNo": "2011M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0012",
+      "trainNo": "1012M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 1,
+      "dep": "06:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0013",
+      "trainNo": "3013M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0014",
+      "trainNo": "2014M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0015",
+      "trainNo": "3015M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0016",
+      "trainNo": "3016M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0017",
+      "trainNo": "1017M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 3,
+      "dep": "06:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0018",
+      "trainNo": "3018M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0019",
+      "trainNo": "1019M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 3,
+      "dep": "07:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0020",
+      "trainNo": "2020M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0021",
+      "trainNo": "2021M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0022",
+      "trainNo": "1022M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 5,
+      "dep": "07:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0023",
+      "trainNo": "3023M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0024",
+      "trainNo": "2024M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0025",
+      "trainNo": "1025M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 5,
+      "dep": "07:38",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0026",
+      "trainNo": "1026M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "みどり",
+        "en": "Midori"
+      },
+      "number": 1,
+      "dep": "07:41",
+      "dest": {
+        "ja": "佐世保",
+        "en": "Sasebo"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0027",
+      "trainNo": "3027M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0028",
+      "trainNo": "3028M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0029",
+      "trainNo": "1029M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 7,
+      "dep": "07:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0030",
+      "trainNo": "3030M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0031",
+      "trainNo": "1031M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 7,
+      "dep": "08:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0032",
+      "trainNo": "2032M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0033",
+      "trainNo": "2033M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0034",
+      "trainNo": "1034M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 9,
+      "dep": "08:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0035",
+      "trainNo": "3035M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0036",
+      "trainNo": "2036M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0037",
+      "trainNo": "1037M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 1,
+      "dep": "08:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0038",
+      "trainNo": "3038M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0039",
+      "trainNo": "3039M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0040",
+      "trainNo": "1040M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 11,
+      "dep": "08:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0041",
+      "trainNo": "3041M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0042",
+      "trainNo": "1042M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 9,
+      "dep": "09:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0043",
+      "trainNo": "2043M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0044",
+      "trainNo": "2044M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0045",
+      "trainNo": "1045M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 13,
+      "dep": "09:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0046",
+      "trainNo": "3046M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0047",
+      "trainNo": "2047M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0048",
+      "trainNo": "1048M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 11,
+      "dep": "09:38",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0049",
+      "trainNo": "1049M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "みどり",
+        "en": "Midori"
+      },
+      "number": 3,
+      "dep": "09:41",
+      "dest": {
+        "ja": "佐世保",
+        "en": "Sasebo"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0050",
+      "trainNo": "3050M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0051",
+      "trainNo": "3051M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0052",
+      "trainNo": "1052M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 15,
+      "dep": "09:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0053",
+      "trainNo": "3053M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0054",
+      "trainNo": "1054M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 13,
+      "dep": "10:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0055",
+      "trainNo": "2055M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0056",
+      "trainNo": "2056M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0057",
+      "trainNo": "1057M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 17,
+      "dep": "10:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0058",
+      "trainNo": "3058M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0059",
+      "trainNo": "2059M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0060",
+      "trainNo": "1060M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 3,
+      "dep": "10:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0061",
+      "trainNo": "1061M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
+      },
+      "number": 1,
+      "dep": "10:41",
+      "dest": {
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0062",
+      "trainNo": "3062M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0063",
+      "trainNo": "3063M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0064",
+      "trainNo": "1064M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 19,
+      "dep": "10:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0065",
+      "trainNo": "3065M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0066",
+      "trainNo": "1066M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 15,
+      "dep": "11:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0067",
+      "trainNo": "2067M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0068",
+      "trainNo": "2068M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0069",
+      "trainNo": "1069M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 21,
+      "dep": "11:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0070",
+      "trainNo": "3070M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0071",
+      "trainNo": "2071M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0072",
+      "trainNo": "1072M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 17,
+      "dep": "11:38",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0073",
+      "trainNo": "1073M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "みどり",
+        "en": "Midori"
+      },
+      "number": 5,
+      "dep": "11:41",
+      "dest": {
+        "ja": "佐世保",
+        "en": "Sasebo"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0074",
+      "trainNo": "3074M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0075",
+      "trainNo": "3075M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0076",
+      "trainNo": "1076M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 23,
+      "dep": "11:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0077",
+      "trainNo": "3077M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0078",
+      "trainNo": "1078M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 19,
+      "dep": "12:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0079",
+      "trainNo": "2079M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0080",
+      "trainNo": "2080M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0081",
+      "trainNo": "1081M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 25,
+      "dep": "12:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0082",
+      "trainNo": "3082M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0083",
+      "trainNo": "2083M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0084",
+      "trainNo": "1084M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 5,
+      "dep": "12:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0085",
+      "trainNo": "3085M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0086",
+      "trainNo": "3086M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0087",
+      "trainNo": "1087M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 27,
+      "dep": "12:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0088",
+      "trainNo": "3088M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0089",
+      "trainNo": "1089M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 21,
+      "dep": "13:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0090",
+      "trainNo": "2090M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0091",
+      "trainNo": "2091M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0092",
+      "trainNo": "1092M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 29,
+      "dep": "13:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0093",
+      "trainNo": "3093M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0094",
+      "trainNo": "2094M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0095",
+      "trainNo": "1095M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 23,
+      "dep": "13:38",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0096",
+      "trainNo": "1096M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "みどり",
+        "en": "Midori"
+      },
+      "number": 7,
+      "dep": "13:41",
+      "dest": {
+        "ja": "佐世保",
+        "en": "Sasebo"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0097",
+      "trainNo": "3097M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0098",
+      "trainNo": "3098M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0099",
+      "trainNo": "1099M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 31,
+      "dep": "13:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0100",
+      "trainNo": "3100M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0101",
+      "trainNo": "1101M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 25,
+      "dep": "14:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0102",
+      "trainNo": "2102M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0103",
+      "trainNo": "2103M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0104",
+      "trainNo": "1104M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 33,
+      "dep": "14:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0105",
+      "trainNo": "3105M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0106",
+      "trainNo": "2106M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0107",
+      "trainNo": "1107M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 7,
+      "dep": "14:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0108",
+      "trainNo": "1108M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
+      },
+      "number": 3,
+      "dep": "14:41",
+      "dest": {
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0109",
+      "trainNo": "3109M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0110",
+      "trainNo": "3110M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0111",
+      "trainNo": "1111M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 35,
+      "dep": "14:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0112",
+      "trainNo": "3112M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0113",
+      "trainNo": "1113M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 27,
+      "dep": "15:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0114",
+      "trainNo": "2114M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0115",
+      "trainNo": "2115M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0116",
+      "trainNo": "1116M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 37,
+      "dep": "15:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0117",
+      "trainNo": "3117M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0118",
+      "trainNo": "2118M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0119",
+      "trainNo": "1119M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 29,
+      "dep": "15:38",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0120",
+      "trainNo": "1120M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "みどり",
+        "en": "Midori"
+      },
+      "number": 9,
+      "dep": "15:41",
+      "dest": {
+        "ja": "佐世保",
+        "en": "Sasebo"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0121",
+      "trainNo": "3121M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0122",
+      "trainNo": "3122M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0123",
+      "trainNo": "1123M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 39,
+      "dep": "15:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0124",
+      "trainNo": "3124M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0125",
+      "trainNo": "1125M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 31,
+      "dep": "16:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0126",
+      "trainNo": "2126M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0127",
+      "trainNo": "2127M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0128",
+      "trainNo": "1128M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 41,
+      "dep": "16:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0129",
+      "trainNo": "3129M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0130",
+      "trainNo": "2130M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0131",
+      "trainNo": "1131M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 9,
+      "dep": "16:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0132",
+      "trainNo": "3132M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0133",
+      "trainNo": "3133M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0134",
+      "trainNo": "1134M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 43,
+      "dep": "16:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0135",
+      "trainNo": "3135M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0136",
+      "trainNo": "1136M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 33,
+      "dep": "17:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0137",
+      "trainNo": "2137M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0138",
+      "trainNo": "2138M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0139",
+      "trainNo": "1139M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 45,
+      "dep": "17:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0140",
+      "trainNo": "3140M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0141",
+      "trainNo": "2141M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0142",
+      "trainNo": "1142M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 35,
+      "dep": "17:38",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0143",
+      "trainNo": "1143M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "みどり",
+        "en": "Midori"
+      },
+      "number": 11,
+      "dep": "17:41",
+      "dest": {
+        "ja": "佐世保",
+        "en": "Sasebo"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0144",
+      "trainNo": "3144M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0145",
+      "trainNo": "3145M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0146",
+      "trainNo": "1146M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 47,
+      "dep": "17:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0147",
+      "trainNo": "3147M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0148",
+      "trainNo": "1148M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 37,
+      "dep": "18:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0149",
+      "trainNo": "2149M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0150",
+      "trainNo": "2150M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0151",
+      "trainNo": "1151M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 49,
+      "dep": "18:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0152",
+      "trainNo": "3152M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0153",
+      "trainNo": "2153M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0154",
+      "trainNo": "1154M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 11,
+      "dep": "18:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0155",
+      "trainNo": "3155M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0156",
+      "trainNo": "3156M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0157",
+      "trainNo": "1157M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 51,
+      "dep": "18:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0158",
+      "trainNo": "3158M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0159",
+      "trainNo": "1159M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 39,
+      "dep": "19:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0160",
+      "trainNo": "2160M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0161",
+      "trainNo": "2161M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0162",
+      "trainNo": "1162M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 53,
+      "dep": "19:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0163",
+      "trainNo": "3163M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0164",
+      "trainNo": "2164M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0165",
+      "trainNo": "1165M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 41,
+      "dep": "19:38",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0166",
+      "trainNo": "1166M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "みどり",
+        "en": "Midori"
+      },
+      "number": 13,
+      "dep": "19:41",
+      "dest": {
+        "ja": "佐世保",
+        "en": "Sasebo"
+      },
+      "platform": "8",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0167",
+      "trainNo": "3167M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0168",
+      "trainNo": "3168M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0169",
+      "trainNo": "1169M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 55,
+      "dep": "19:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0170",
+      "trainNo": "3170M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0171",
+      "trainNo": "1171M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 43,
+      "dep": "20:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0172",
+      "trainNo": "2172M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0173",
+      "trainNo": "2173M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0174",
+      "trainNo": "1174M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 57,
+      "dep": "20:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0175",
+      "trainNo": "3175M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0176",
+      "trainNo": "2176M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0177",
+      "trainNo": "1177M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 13,
+      "dep": "20:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0178",
+      "trainNo": "3178M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0179",
+      "trainNo": "3179M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0180",
+      "trainNo": "1180M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 59,
+      "dep": "20:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0181",
+      "trainNo": "3181M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0182",
+      "trainNo": "1182M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ソニック",
+        "en": "Sonic"
+      },
+      "number": 45,
+      "dep": "21:08",
+      "dest": {
+        "ja": "大分",
+        "en": "Oita"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0183",
+      "trainNo": "2183M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0184",
+      "trainNo": "2184M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0185",
+      "trainNo": "1185M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 61,
+      "dep": "21:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0186",
+      "trainNo": "3186M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0187",
+      "trainNo": "2187M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0188",
+      "trainNo": "3188M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0189",
+      "trainNo": "3189M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0190",
+      "trainNo": "1190M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 63,
+      "dep": "21:55",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0191",
+      "trainNo": "3191M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0192",
+      "trainNo": "2192M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0193",
+      "trainNo": "2193M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:18",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0194",
+      "trainNo": "1194M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 65,
+      "dep": "22:22",
+      "dest": {
+        "ja": "武雄温泉",
+        "en": "Takeo-Onsen"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0195",
+      "trainNo": "3195M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0196",
+      "trainNo": "2196M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:33",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0197",
+      "trainNo": "1197M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "きらめき",
+        "en": "Kirameki"
+      },
+      "number": 15,
+      "dep": "22:38",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0198",
+      "trainNo": "3198M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0199",
+      "trainNo": "3199M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0200",
+      "trainNo": "2200M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:57",
+      "dest": {
+        "ja": "久留米",
+        "en": "Kurume"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0201",
+      "trainNo": "3201M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:03",
+      "dest": {
+        "ja": "門司港",
+        "en": "Mojiko"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0202",
+      "trainNo": "2202M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:12",
+      "dest": {
+        "ja": "荒尾",
+        "en": "Arao"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0203",
+      "trainNo": "3203M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:27",
+      "dest": {
+        "ja": "鳥栖",
+        "en": "Tosu"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0204",
+      "trainNo": "3204M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:45",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0205",
+      "trainNo": "3205M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:50",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0206",
+      "trainNo": "2206M",
+      "type": "section_rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:57",
+      "dest": {
+        "ja": "久留米",
+        "en": "Kurume"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0207",
+      "trainNo": "3207M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "00:05",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0208",
+      "trainNo": "2208M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "00:18",
+      "dest": {
+        "ja": "福間",
+        "en": "Fukuma"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "s0209",
+      "trainNo": "3209M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "00:31",
+      "dest": {
+        "ja": "南福岡",
+        "en": "Minami-Fukuoka"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      }
+    }
+  ]
+}

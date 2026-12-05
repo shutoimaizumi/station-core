@@ -1,0 +1,16 @@
+{
+  "name": "station-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "STATION CORE - 鉄道駅 旅客案内情報システム シミュレーター（非公式・趣味用）",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/run.cjs",
+    "serve": "node tools/serve.mjs",
+    "sample": "node tools/generate-sample.mjs > data/sample-timetable.json"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

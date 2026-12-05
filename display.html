@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>発車案内表示 | STATION CORE</title>
+<link rel="stylesheet" href="css/display.css">
+</head>
+<body class="display">
+<main id="board" class="board" aria-label="発車案内表示">
+  <div class="board-head">
+    <div class="plate plate-title" id="station-title"><span class="ja">博多駅 在来線 発車案内</span><span class="en">Hakata Station  Departures</span></div>
+    <div class="led-frame led-frame-clock"><canvas id="led-clock" aria-hidden="true"></canvas></div>
+  </div>
+  <div class="plate plate-cols" id="cols"></div>
+  <div class="led-frame led-frame-rows" id="rows"></div>
+  <div class="led-frame led-frame-msg"><canvas id="led-msg" aria-hidden="true"></canvas></div>
+  <div class="board-foot">
+    <span>STATION CORE 非公式の趣味用シミュレーター／表示内容は架空です</span>
+    <span id="sim-badge" class="sim-badge" hidden>模擬時刻</span>
+  </div>
+</main>
+<p class="rotate-hint">端末を横向きにすると大きく表示されます。</p>
+<div id="ctrl" class="display-ctrl" hidden>
+  <button type="button" id="btn-fullscreen">全画面 切替（F）</button>
+  <a href="console.html">旅客案内操作卓</a>
+  <a href="index.html">メニュー</a>
+  <button type="button" id="btn-close-ctrl">閉じる</button>
+</div>
+<noscript><p class="noscript">JavaScript を有効にしてください。</p></noscript>
+<script type="module" src="js/display/main.js"></script>
+</body>
+</html>

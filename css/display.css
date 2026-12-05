@@ -1,0 +1,180 @@
+/*
+ * 発車案内表示画面
+ * 寸法はすべて LED ドットピッチ（--p, CSS px）を単位にして、盤面全体を相似拡縮する。
+ */
+:root {
+  --p: 2.4px;
+  --plate: #16181a;
+  --plate-edge: #2b2e31;
+  --plate-ink: #e9e9e4;
+  --frame: #0b0b0b;
+  --housing: #222426;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #050505;
+  color: var(--plate-ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "IPAGothic", "Meiryo", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+body.display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* 筐体 */
+.board {
+  background: var(--housing);
+  border: calc(var(--p) * 1) solid #34373a;
+  padding: calc(var(--p) * 3) calc(var(--p) * 4);
+  width: calc(var(--p) * 496);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--p) * 2);
+  cursor: default;
+}
+
+/* 印刷銘板（欄見出しなど LED ではない部分） */
+.plate {
+  background: var(--plate);
+  border: 1px solid var(--plate-edge);
+  color: var(--plate-ink);
+  line-height: 1;
+}
+
+.board-head {
+  display: flex;
+  gap: calc(var(--p) * 4);
+  align-items: stretch;
+}
+
+.plate-title {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--p) * 6);
+  padding: 0 calc(var(--p) * 4);
+  align-self: stretch;
+  align-items: center;
+}
+.plate-title .ja {
+  font-size: calc(var(--p) * 9);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.plate-title .en {
+  font-size: calc(var(--p) * 5.5);
+  letter-spacing: 0.04em;
+  color: #bfc2c4;
+}
+
+.plate-cols {
+  position: relative;
+  height: calc(var(--p) * 12);
+  margin: 0 calc(var(--p) * 2);
+  background: transparent;
+  border: none;
+}
+.plate-cols .col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--p) * 0.8);
+  background: var(--plate);
+  border: 1px solid var(--plate-edge);
+}
+.plate-cols .ja { font-size: calc(var(--p) * 5); font-weight: 700; letter-spacing: 0.1em; }
+.plate-cols .en { font-size: calc(var(--p) * 3.4); color: #b5b8ba; letter-spacing: 0.04em; }
+
+/* LED モジュールの枠 */
+.led-frame {
+  background: var(--frame);
+  border: 1px solid #000;
+  box-shadow: inset 0 0 0 1px #1d1f21;
+  padding: calc(var(--p) * 1) calc(var(--p) * 2);
+  line-height: 0;
+}
+.led-frame canvas { display: block; }
+.led-frame-clock { flex: none; }
+.led-frame-rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--p) * 3);
+  padding-top: calc(var(--p) * 2);
+  padding-bottom: calc(var(--p) * 2);
+}
+/* 行の間に見える仕切り（モジュールの継ぎ目） */
+.led-frame-rows canvas + canvas {
+  box-shadow: 0 calc(var(--p) * -1.5) 0 calc(var(--p) * -0.5) #141516;
+}
+
+.board-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(var(--p) * 3.6);
+  color: #8c8f91;
+  line-height: 1.2;
+}
+.sim-badge {
+  color: #ffb43c;
+  border: 1px solid #6b4a12;
+  padding: 0 calc(var(--p) * 2);
+}
+
+/* 縦長の小画面では横向きを促す */
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 760px) {
+  body.display { flex-direction: column; gap: 16px; }
+  .rotate-hint { display: block; color: #9a9da0; font-size: 13px; }
+}
+
+/* 埋め込み（操作卓のプレビュー） */
+body.embed .board-foot { display: none; }
+body.embed .board { border-width: 1px; }
+
+/* 操作メニュー（タップで表示） */
+.display-ctrl {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+  background: #1a1c1e;
+  border: 1px solid #45494c;
+  padding: 8px;
+  z-index: 10;
+}
+.display-ctrl[hidden] { display: none; }
+.display-ctrl button,
+.display-ctrl a {
+  font: inherit;
+  font-size: 15px;
+  color: #eee;
+  background: #2c3033;
+  border: 1px solid #5a5f63;
+  border-radius: 2px;
+  padding: 10px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.display-ctrl button:active,
+.display-ctrl a:active { background: #43484c; }
+
+.noscript { color: #f66; padding: 20px; }
