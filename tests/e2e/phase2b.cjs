@@ -65,9 +65,10 @@ const rowTexts = (page, screen) =>
 
 (async () => {
   const { startServer } = await import('../../tools/serve.mjs');
-  const server = await startServer(0);
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch();
+  // E2E_BASE を指定すると、その URL（例：公開サイト）に対して実行する
+  const server = process.env.E2E_BASE ? null : await startServer(0);
+  const base = process.env.E2E_BASE ? process.env.E2E_BASE.replace(/\/$/, '') : `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch(process.env.E2E_BASE && process.env.https_proxy ? { proxy: { server: process.env.https_proxy } } : {});
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, deviceScaleFactor: 1, locale: 'ja-JP', acceptDownloads: true });
   const errors = [];
   const watch = (page, label) => {
@@ -279,7 +280,7 @@ const rowTexts = (page, screen) =>
   });
 
   await browser.close();
-  server.close();
+  if (server) server.close();
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
   process.exit(failed.length ? 1 : 0);
