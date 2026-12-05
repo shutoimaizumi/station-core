@@ -13,32 +13,49 @@
 <main class="launcher">
   <header class="launcher-head">
     <h1>STATION CORE</h1>
-    <p>旅客案内情報システム シミュレーター　Ver.<span id="ver">0.1.0</span>　／　博多駅 在来線モデル</p>
+    <p>旅客案内情報システム シミュレーター　Ver.<span id="ver">0.2.0-dev</span>（非公式・趣味用）</p>
   </header>
 
+  <section class="station-pick" aria-labelledby="station-pick-title">
+    <h2 id="station-pick-title">駅の選択</h2>
+    <div class="station-list" id="station-list" role="radiogroup" aria-label="駅"></div>
+    <p class="station-note">駅ごとにダイヤ・運行情報・表示設定を別々に保存します。駅を切り替えても他の駅のデータは消えません。「準備中」の駅は、確認できる資料が得られてから実装します。その他の駅も同じ仕組みで追加できます。</p>
+  </section>
+
   <div class="launcher-grid">
-    <a class="launch" href="display.html">
+    <a class="launch" href="board.html">
       <span class="launch-no">01</span>
-      <span class="launch-title">発車案内表示</span>
-      <span class="launch-desc">3色LED式 発車標の表示画面。駅に設置する表示器として全画面で使用します。</span>
+      <span class="launch-title">発車標</span>
+      <span class="launch-desc">LCD発車標（画面A・B）と運行情報（画面C）を自動で切り替えて表示します。駅に設置する表示器として全画面で使用します。</span>
     </a>
     <a class="launch" href="console.html">
       <span class="launch-no">02</span>
       <span class="launch-title">旅客案内操作卓</span>
-      <span class="launch-desc">列車の登録・編集、遅延・運休・番線変更、接近／入線／停車／発車の操作、模擬ダイヤ管理。</span>
+      <span class="launch-desc">列車の登録・編集、遅延・運休・のりば変更・行先変更、運行情報、表示画面と言語の切替、ダイヤ管理。</span>
+    </a>
+    <a class="launch" href="display.html">
+      <span class="launch-no">03</span>
+      <span class="launch-title">LED発車案内表示</span>
+      <span class="launch-desc">3色LED式の発車案内表示（Phase 1）。発車標の画面C（運行情報）にも使用しています。</span>
+    </a>
+    <a class="launch launch-demo" href="board.html?demo=1">
+      <span class="launch-no">04</span>
+      <span class="launch-title">試験用ダイヤで表示</span>
+      <span class="launch-desc">列車が未登録の場合、試験用ダイヤ（架空）を登録して発車標を表示します。登録済みのダイヤは変更しません。</span>
     </a>
   </div>
 
   <section class="launcher-note">
     <h2>使い方</h2>
     <ol>
-      <li>操作卓を開き「ダイヤ管理」からサンプルダイヤ（架空）を登録します。</li>
-      <li>別のタブまたは別の端末ウィンドウで発車案内表示を開きます（同じブラウザ・同じ端末内で連動します）。</li>
-      <li>操作卓での操作は、発車案内表示へ即時に反映されます。操作卓右下にも表示確認用の画面があります。</li>
+      <li>駅を選び、「試験用ダイヤで表示」を押すと、すぐに発車標を確認できます。</li>
+      <li>操作卓は別のタブまたは別のウィンドウで開きます（同じブラウザ・同じ端末内で連動します）。</li>
+      <li>表示する駅は URL の <code>?station=</code> で端末ごとに指定できます（例：<code>board.html?station=jrkyushu-hakata</code>）。</li>
     </ol>
     <h2>ご注意</h2>
-    <p>本システムは非公式の趣味用シミュレーターです。JR九州をはじめ実在の事業者とは関係ありません。実際の鉄道運行・旅客案内・保安装置の制御には使用できません。サンプルダイヤ・表示仕様は架空または推測による暫定のものです。</p>
+    <p>本システムは非公式の趣味用シミュレーターです。JR九州・平成筑豊鉄道をはじめ実在の事業者とは関係ありません。実際の鉄道運行・旅客案内・保安装置の制御には使用できません。試験用ダイヤは架空です。表示仕様のうち実物で確認できない部分は暫定です。</p>
   </section>
 </main>
+<script type="module" src="js/index/main.js"></script>
 </body>
 </html>

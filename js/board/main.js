@@ -1,0 +1,160 @@
+/**
+ * 発車標（board.html）：画面A・B（LCD）と画面C（運行情報、既存LED発車標）の自動切替
+ *
+ * URL パラメータ
+ *   screen=A|B|C  この端末では指定画面に固定（プレビュー・複数台運用向け）
+ *   embed=1       操作卓プレビュー用（メニュー・初回案内を出さない）
+ *   demo=1        列車が未登録なら試験用ダイヤ（架空）を自動登録
+ *   station=<id>  表示する駅（js/stations/registry.js）。端末ごとに別の駅を表示できる
+ */
+import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
+import { clockNow } from '../core/time.js';
+import { langFor } from '../core/schedule.js';
+import { LcdScreen } from '../lcd/render.js';
+import { lcdScreenContent } from '../lcd/content.js';
+import { currentScreen, SCREEN_IDS } from './rotation.js';
+import { scheduleOptions } from '../display/board.js';
+import { setupFirstRun } from '../common/first-run.js';
+
+const params = new URLSearchParams(location.search);
+const EMBED = params.has('embed');
+const FIXED = SCREEN_IDS.includes(params.get('screen')) ? params.get('screen') : null;
+if (EMBED) document.body.classList.add('embed');
+
+const station = openStation();
+await haltIfUnavailable(station);
+const store = station.store;
+store.subscribeExternal(window);
+applyStationLinks(station);
+/** 駅ごとの発車標デザイン仕様・画面構成 */
+const LCD_SPEC = station.station.lcd;
+
+const stage = document.getElementById('stage');
+stage.style.width = `${LCD_SPEC.width}px`;
+stage.style.height = `${LCD_SPEC.height}px`;
+
+const holders = {};
+for (const id of SCREEN_IDS) {
+  const h = document.createElement('div');
+  h.className = 'screen';
+  h.dataset.screen = id;
+  stage.appendChild(h);
+  holders[id] = h;
+}
+const lcd = {
+  A: new LcdScreen(holders.A, LCD_SPEC.screens.A, LCD_SPEC),
+  B: new LcdScreen(holders.B, LCD_SPEC.screens.B, LCD_SPEC),
+};
+// 画面C：Phase 1 の LED 発車標を運行情報表示として転用（別文書として常時動作させ、切替でリセットしない）
+const ledFrame = document.createElement('iframe');
+ledFrame.className = 'led-frame-c';
+ledFrame.title = '運行情報表示（LED）';
+ledFrame.tabIndex = -1;
+ledFrame.src = station.link('display.html?embed=1&view=info');
+holders.C.appendChild(ledFrame);
+
+/* ---------- 拡大縮小：論理解像度の盤面を画面に合わせて相似拡縮 ---------- */
+function fitStage() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const s = Math.min(vw / LCD_SPEC.width, vh / LCD_SPEC.height);
+  stage.style.transform = `scale(${s})`;
+  stage.style.left = `${Math.round((vw - LCD_SPEC.width * s) / 2)}px`;
+  stage.style.top = `${Math.round((vh - LCD_SPEC.height * s) / 2)}px`;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+/* ---------- 更新 ---------- */
+let shown = null;
+function tick() {
+  const st = store.state;
+  const real = Date.now();
+  const now = clockNow(st.clock, real);
+  const lang = langFor(st.settings, real);
+  const opts = scheduleOptions(st.settings);
+  lcd.A.update(lcdScreenContent(LCD_SPEC.screens.A, st, now, lang, opts));
+  lcd.B.update(lcdScreenContent(LCD_SPEC.screens.B, st, now, lang, opts));
+  const cur = FIXED ? { id: FIXED, sequence: [FIXED] } : currentScreen(st, real);
+  if (cur.id !== shown) {
+    shown = cur.id;
+    // 切替演出なし：表示・非表示を即時に切り替える（非表示画面もレイアウトを保持し更新を続ける）
+    for (const id of SCREEN_IDS) holders[id].classList.toggle('active', id === cur.id);
+    document.body.dataset.screen = cur.id;
+  }
+  document.body.dataset.lang = lang;
+  document.body.dataset.sequence = cur.sequence.join('');
+  const sim = document.getElementById('sim-badge');
+  sim.hidden = EMBED || st.clock.mode !== 'sim';
+}
+
+store.subscribe(() => tick());
+setInterval(tick, 250);
+tick();
+// 書体の読込が済んだら文字幅を測り直す（読込前の代替書体で測った幅のままにしない）
+function refit() {
+  lcd.A.invalidate();
+  lcd.B.invalidate();
+  tick();
+}
+if (document.fonts) {
+  if (document.fonts.ready) document.fonts.ready.then(refit);
+  if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+}
+
+/* ---------- メニュー・全画面・スリープ防止 ---------- */
+const ctrl = document.getElementById('ctrl');
+let ctrlTimer = 0;
+let wakeLock = null;
+
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => (wakeLock = null));
+    }
+  } catch {
+    /* 非対応・拒否時は何もしない */
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.body.classList.contains('keep-awake')) requestWakeLock();
+});
+
+function toggleFullscreen() {
+  const root = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    return;
+  }
+  const req = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (req) {
+    const r = req.call(root);
+    if (r && r.catch) r.catch(() => {});
+  } else {
+    alert('この端末のブラウザは全画面表示に対応していません。共有メニューから「ホーム画面に追加」して起動すると、アドレスバーなしで表示できます。');
+  }
+}
+
+if (!EMBED) {
+  document.body.addEventListener('click', () => {
+    ctrl.hidden = false;
+    clearTimeout(ctrlTimer);
+    ctrlTimer = setTimeout(() => (ctrl.hidden = true), 6000);
+  });
+  ctrl.addEventListener('click', (e) => e.stopPropagation());
+  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    toggleFullscreen();
+    document.body.classList.add('keep-awake');
+    requestWakeLock();
+  });
+  document.getElementById('btn-close-ctrl').addEventListener('click', () => (ctrl.hidden = true));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  });
+  setupFirstRun(store, { station });
+}
+
+document.body.dataset.station = station.id;
+window.__stationCoreBoard = { store, station: station.id, lcd, currentScreen: () => shown };

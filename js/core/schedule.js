@@ -5,7 +5,7 @@
  * - 発車標に表示する行データ・案内文の生成
  */
 import { parseHHMM, toServiceSec, secOfDayFromMs } from './time.js';
-import { findType, findStatus, LED_COLORS } from './masters.js';
+import { findType, findStatus, findLine, findLineStatus, LED_COLORS, LCD_LINE_IDS } from './masters.js';
 
 /** 既定の運用設定 */
 export const DEFAULT_SCHEDULE_OPTIONS = Object.freeze({
@@ -91,6 +91,8 @@ export function rowContent(train, lang) {
     };
   } else if (train.delay > 0) {
     remark = { text: en ? `${train.delay}min late` : `${train.delay}分遅れ`, color: LED_COLORS.RED, blink: false };
+  } else if (train.originalDest) {
+    remark = { text: en ? 'Dest.chg' : '行先変更', color: LED_COLORS.ORANGE, blink: false };
   } else if (en ? train.remark.en : train.remark.ja) {
     remark = { text: en ? train.remark.en : train.remark.ja, color: LED_COLORS.ORANGE, blink: false };
   }
@@ -115,9 +117,10 @@ export function rowContent(train, lang) {
  * 自動案内（運休・番線変更・遅延）と任意の案内文を連結する。
  * 戻り値は { text, color } の配列（セグメント）。
  */
-export function buildMessages(trains, manual, lang, { autoNotices = true } = {}) {
+export function buildMessages(trains, manual, lang, { autoNotices = true, operation = null } = {}) {
   const en = lang === 'en';
   const segs = [];
+  if (autoNotices && operation) segs.push(...lineStatusMessages(operation, lang));
   if (autoNotices) {
     for (const t of trains) {
       const label = trainLabel(t, lang);
@@ -131,6 +134,13 @@ export function buildMessages(trains, manual, lang, { autoNotices = true } = {})
           text: en
             ? `The ${label} for ${t.dest.en || t.dest.ja} will depart from track ${t.platform} instead of track ${t.originalPlatform}.`
             : `${t.dep}発 ${label} ${t.dest.ja}行きは、${t.originalPlatform}番のりばから${t.platform}番のりばに変更となりました。`,
+          color: LED_COLORS.RED,
+        });
+      } else if (t.originalDest) {
+        segs.push({
+          text: en
+            ? `The ${label} originally bound for ${t.originalDest.en || t.originalDest.ja} will now terminate at ${t.dest.en || t.dest.ja}.`
+            : `${t.dep}発 ${label} ${t.originalDest.ja}行きは、行先を${t.dest.ja}に変更して運転します。`,
           color: LED_COLORS.RED,
         });
       } else if (t.delay >= 5) {
@@ -148,6 +158,30 @@ export function buildMessages(trains, manual, lang, { autoNotices = true } = {})
   return segs;
 }
 
+/** 路線の運行状況の案内文（平常運転の路線は含めない） */
+export function lineStatusMessages(operation, lang) {
+  const en = lang === 'en';
+  const out = [];
+  if (!operation || !operation.lines) return out;
+  for (const id of LCD_LINE_IDS) {
+    const op = operation.lines[id];
+    if (!op || op.status === 'normal') continue;
+    const line = findLine(id);
+    const st = findLineStatus(op.status);
+    const reason = en ? op.reason.en : op.reason.ja;
+    let text;
+    if (en) {
+      text = `${line.en} (${line.dirEn}): ${st.en}${reason ? ` due to ${reason}` : ''}.`;
+      if (op.status === 'suspended' && op.resumeEta) text += ` Service is expected to resume around ${op.resumeEta}.`;
+    } else {
+      text = `${line.ja}（${line.dirJa}）は、${reason ? `${reason}のため、` : ''}${st.id === 'delay' ? '列車に遅れが出ています' : st.id === 'resumed' ? '運転を再開しました' : '運転を見合わせています'}。`;
+      if (op.status === 'suspended' && op.resumeEta) text += `運転再開は${op.resumeEta}頃の見込みです。`;
+    }
+    out.push({ text, color: op.status === 'resumed' ? LED_COLORS.GREEN : LED_COLORS.RED });
+  }
+  return out;
+}
+
 function trainLabel(t, lang) {
   const type = findType(t.type) || findType('local');
   if (lang === 'en') {
@@ -157,6 +191,17 @@ function trainLabel(t, lang) {
   }
   if (t.name.ja) return `${type.ja} ${t.name.ja}${t.number ? `${t.number}号` : ''}`;
   return `${type.ja}列車`;
+}
+
+/**
+ * 表示言語を求める。langMode：'ja' 日本語固定／'en' 英語固定／'auto' 日英自動切替。
+ * langMode が未設定の場合は日本語固定（Phase 2 の初期設定）。
+ */
+export function langFor(settings, nowRealMs) {
+  const mode = settings && settings.langMode;
+  if (mode === 'en') return 'en';
+  if (mode === 'auto') return langAt(nowRealMs, settings.langJaSec ?? 6, settings.langEnSec ?? 4);
+  return 'ja';
 }
 
 /** 言語交互表示：経過時間から現在の言語を求める。 */

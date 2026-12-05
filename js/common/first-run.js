@@ -1,0 +1,46 @@
+/**
+ * 初回アクセス時の案内（列車が未登録のとき、表示画面に「試験用ダイヤで表示」ボタンを出す）
+ *
+ * 表示画面は原則として状態を書き込まないが、利用者がこのボタンを押した場合に限り
+ * 試験用ダイヤ（架空）を登録する。URL に ?demo=1 を付けた場合は自動で登録する。
+ */
+import { ensureDemoTimetable } from '../core/demo.js';
+
+export function setupFirstRun(store, { embed = false, station = null } = {}) {
+  if (embed) return;
+  const params = new URLSearchParams(location.search);
+  const box = document.createElement('div');
+  box.className = 'first-run';
+  box.hidden = true;
+  box.innerHTML = `
+    <p class="first-run-title">列車が登録されていません</p>
+    <p class="first-run-text">試験用ダイヤ（架空のデータ）を登録して表示できます。<br>実際のダイヤとは関係ありません。</p>
+    <div class="first-run-actions">
+      <button type="button" class="first-run-btn" data-act="demo">試験用ダイヤで表示する</button>
+      <a class="first-run-link" href="${station ? station.link('console.html') : 'console.html'}">旅客案内操作卓を開く</a>
+    </div>
+    <p class="first-run-err" role="alert"></p>`;
+  document.body.appendChild(box);
+  const err = box.querySelector('.first-run-err');
+
+  async function load() {
+    err.textContent = '';
+    try {
+      await ensureDemoTimetable(store, undefined, station && station.station ? station.station.sampleUrl : undefined);
+    } catch (e) {
+      err.textContent = `試験用ダイヤを読み込めませんでした（${e.message}）。`;
+    }
+  }
+  box.querySelector('[data-act="demo"]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    load();
+  });
+  box.addEventListener('click', (e) => e.stopPropagation());
+
+  const sync = () => {
+    box.hidden = store.state.trains.length > 0;
+  };
+  store.subscribe(sync);
+  sync();
+  if (params.get('demo') === '1') load();
+}

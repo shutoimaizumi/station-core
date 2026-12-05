@@ -76,8 +76,8 @@ async function step(name, fn) {
     const p = await ctx.newPage();
     watch(p, 'index');
     await p.goto(`${base}/`);
-    assert.equal(await p.locator('a[href="display.html"]').count(), 1);
-    assert.equal(await p.locator('a[href="console.html"]').count(), 1);
+    assert.equal(await p.locator('a[href^="display.html"]').count(), 1);
+    assert.equal(await p.locator('a[href^="console.html"]').count(), 1);
     await p.screenshot({ path: path.join(OUT, '00-index.png') });
     await p.close();
   });

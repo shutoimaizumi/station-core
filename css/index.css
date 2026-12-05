@@ -31,3 +31,29 @@ body {
 .launcher-note { background: #e7e8e5; border: 1px solid #8b9094; padding: 4px 18px 12px; font-size: 14px; }
 .launcher-note h2 { font-size: 15px; border-bottom: 1px solid #8b9094; padding-bottom: 4px; }
 .launcher-note li { margin: 4px 0; }
+
+/* 駅の選択 */
+.station-pick { background: #e7e8e5; border: 1px solid #8b9094; padding: 4px 18px 12px; margin: 16px 0 0; }
+.station-pick h2 { font-size: 15px; border-bottom: 1px solid #8b9094; padding-bottom: 4px; }
+.station-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.station-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  text-align: left;
+  font: inherit;
+  color: #111417;
+  background: #f4f4f2;
+  border: 1px solid #6e7377;
+  border-radius: 2px;
+  padding: 10px 12px;
+  min-height: 64px;
+  cursor: pointer;
+}
+.station-item[aria-checked="true"] { background: #1e2f3d; color: #e8eef2; border-color: #0c151d; }
+.station-item:disabled { cursor: not-allowed; color: #7d8387; background: #dcdedb; border-style: dashed; }
+.station-op { font-size: 13px; grid-column: 1; }
+.station-name { font-size: 20px; font-weight: 700; grid-column: 1; }
+.station-state { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 13px; font-weight: 700; padding: 2px 6px; border: 1px solid currentColor; }
+.station-note { font-size: 13px; color: #4b5257; margin: 8px 0 0; }
+.launch-demo { border-color: #1d5fa8; }

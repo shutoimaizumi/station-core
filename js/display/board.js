@@ -4,7 +4,7 @@
  */
 import { Bitmap } from '../led/bitmap.js';
 import { drawText, composeLine } from '../led/font.js';
-import { LED_COLORS } from '../core/masters.js';
+import { LED_COLORS, LCD_LINE_IDS, findLine, findLineStatus } from '../core/masters.js';
 import { upcomingTrains, rowContent, buildMessages } from '../core/schedule.js';
 import { formatHHMM, secOfDayFromMs } from '../core/time.js';
 import { BOARD_W, CLOCK_W, LINE_H, FIELDS, FIELD_ORDER } from './layout.js';
@@ -73,7 +73,46 @@ export function composeBoard(raster, state, nowMs, lang, blinkOn) {
 export function composeMessage(raster, state, nowMs, lang) {
   const s = state.settings;
   const trains = upcomingTrains(state.trains, nowMs, scheduleOptions(s));
-  const segs = buildMessages(trains, state.message, lang, { autoNotices: s.autoNotices });
+  const segs = buildMessages(trains, state.message, lang, { autoNotices: s.autoNotices, operation: state.operation });
   if (!segs.length) return null;
   return composeLine(Bitmap, raster, segs, LINE_H, { gap: 48 });
+}
+
+/** 運行情報画面：路線の運行状況 1 行分 */
+export function composeLineStatus(raster, lineId, op, lang) {
+  const bmp = new Bitmap(BOARD_W, LINE_H);
+  const line = findLine(lineId);
+  const st = findLineStatus(op.status);
+  const en = lang === 'en';
+  const color = st.id === 'resumed' ? LED_COLORS.GREEN : st.id === 'delay' ? LED_COLORS.ORANGE : LED_COLORS.RED;
+  drawText(bmp, raster, en ? `${line.en}` : line.ja, { x: 0, y: 0, w: 128, h: LINE_H }, LED_COLORS.GREEN, { align: 'left' });
+  let text = en ? st.en : st.ja;
+  if (st.id === 'suspended' && op.resumeEta) text += en ? `  Resume ~${op.resumeEta}` : `　再開見込 ${op.resumeEta}頃`;
+  drawText(bmp, raster, text, { x: 136, y: 0, w: BOARD_W - 136, h: LINE_H }, color, { align: 'left' });
+  return bmp;
+}
+
+/**
+ * 運行情報画面（画面C）の盤面：運行状況の行 → 遅延・運休・番線変更・行先変更のある列車の行。
+ * 既存の LED 描画（composeRow）をそのまま用いる。
+ */
+export function composeInfoBoard(raster, state, nowMs, lang, blinkOn) {
+  const s = state.settings;
+  const n = Math.max(1, Math.min(10, s.boardRows | 0));
+  const rows = [];
+  const op = state.operation;
+  for (const id of LCD_LINE_IDS) {
+    const l = op && op.lines[id];
+    if (l && l.status !== 'normal') rows.push(composeLineStatus(raster, id, l, lang));
+  }
+  if (!rows.length) rows.push(composeNotice(raster, lang === 'en' ? 'All lines: normal service' : '各線とも平常どおり運転しています'));
+  const affected = upcomingTrains(state.trains, nowMs, scheduleOptions(s)).filter(
+    (t) => t.cancelled || t.delay > 0 || t.originalPlatform || t.originalDest,
+  );
+  for (const t of affected) {
+    if (rows.length >= n) break;
+    rows.push(composeRow(raster, rowContent(t, lang), lang, blinkOn));
+  }
+  while (rows.length < n) rows.push(new Bitmap(BOARD_W, LINE_H));
+  return { clock: composeClock(raster, nowMs, lang), rows: rows.slice(0, n), trains: affected };
 }

@@ -1,6 +1,6 @@
 {
   "format": "station-core/timetable",
-  "version": 1,
+  "version": 2,
   "meta": {
     "station": "博多",
     "fictional": true,
@@ -22,28 +22,31 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0002",
-      "trainNo": "2002M",
+      "id": "s0005",
+      "trainNo": "2005M",
       "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "05:12",
+      "dep": "05:06",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -52,11 +55,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0003",
-      "trainNo": "2003M",
+      "id": "s0010",
+      "trainNo": "3010M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0002",
+      "trainNo": "2002M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -75,12 +107,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0004",
-      "trainNo": "3004M",
+      "id": "s0006",
+      "trainNo": "3006M",
       "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:21",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "5",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0007",
+      "trainNo": "2007M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -88,21 +149,24 @@
       "number": null,
       "dep": "05:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0005",
-      "trainNo": "2005M",
+      "id": "s0003",
+      "trainNo": "2003M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -114,28 +178,31 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0006",
-      "trainNo": "3006M",
-      "type": "local",
+      "id": "s0008",
+      "trainNo": "2008M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "05:45",
+      "dep": "05:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -144,34 +211,66 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0007",
-      "trainNo": "3007M",
+      "id": "s0004",
+      "trainNo": "3004M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "05:50",
+      "dep": "05:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0008",
-      "trainNo": "3008M",
+      "id": "s0009",
+      "trainNo": "3009M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0011",
+      "trainNo": "3011M",
       "type": "local",
       "name": {
         "ja": "",
@@ -183,18 +282,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0009",
-      "trainNo": "1009M",
+      "id": "s0016",
+      "trainNo": "2016M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0012",
+      "trainNo": "1012M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -213,34 +341,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0010",
-      "trainNo": "2010M",
-      "type": "rapid",
+      "id": "s0024",
+      "trainNo": "3024M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "06:12",
+      "dep": "06:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0011",
-      "trainNo": "2011M",
+      "id": "s0013",
+      "trainNo": "2013M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -259,21 +393,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0012",
-      "trainNo": "1012M",
-      "type": "ltd_exp",
+      "id": "s0017",
+      "trainNo": "3017M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 1,
-      "dep": "06:22",
+      "number": null,
+      "dep": "06:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -282,12 +419,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0013",
-      "trainNo": "3013M",
-      "type": "local",
+      "id": "s0022",
+      "trainNo": "1022M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 1,
+      "dep": "06:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0018",
+      "trainNo": "2018M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -295,17 +461,20 @@
       "number": null,
       "dep": "06:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
       "id": "s0014",
@@ -321,14 +490,69 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0019",
+      "trainNo": "3019M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0020",
+      "trainNo": "2020M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:46",
+      "dest": {
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
       "id": "s0015",
@@ -339,69 +563,78 @@
         "en": ""
       },
       "number": null,
-      "dep": "06:45",
+      "dep": "06:48",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "6",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0016",
-      "trainNo": "3016M",
-      "type": "local",
-      "name": {
-        "ja": "",
-        "en": ""
-      },
-      "number": null,
-      "dep": "06:50",
-      "dest": {
-        "ja": "直方",
-        "en": "Nogata"
-      },
-      "platform": "1",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0017",
-      "trainNo": "1017M",
+      "id": "s0023",
+      "trainNo": "1023M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 3,
-      "dep": "06:55",
+      "dep": "06:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0018",
-      "trainNo": "3018M",
+      "id": "s0021",
+      "trainNo": "3021M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0025",
+      "trainNo": "3025M",
       "type": "local",
       "name": {
         "ja": "",
@@ -413,18 +646,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0019",
-      "trainNo": "1019M",
+      "id": "s0031",
+      "trainNo": "2031M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0026",
+      "trainNo": "1026M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -443,34 +705,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0020",
-      "trainNo": "2020M",
-      "type": "rapid",
+      "id": "s0037",
+      "trainNo": "1037M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "07:12",
+      "number": 1,
+      "dep": "07:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 5,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0021",
-      "trainNo": "2021M",
+      "id": "s0039",
+      "trainNo": "3039M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0027",
+      "trainNo": "2027M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -489,21 +793,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0022",
-      "trainNo": "1022M",
-      "type": "ltd_exp",
+      "id": "s0032",
+      "trainNo": "3032M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 5,
-      "dep": "07:22",
+      "number": null,
+      "dep": "07:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -512,12 +819,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0023",
-      "trainNo": "3023M",
-      "type": "local",
+      "id": "s0038",
+      "trainNo": "1038M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 7,
+      "dep": "07:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0033",
+      "trainNo": "2033M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -525,21 +861,24 @@
       "number": null,
       "dep": "07:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0024",
-      "trainNo": "2024M",
+      "id": "s0028",
+      "trainNo": "2028M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -551,18 +890,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0025",
-      "trainNo": "1025M",
+      "id": "s0034",
+      "trainNo": "3034M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0029",
+      "trainNo": "1029M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -581,44 +949,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0026",
-      "trainNo": "1026M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "みどり",
-        "en": "Midori"
-      },
-      "number": 1,
-      "dep": "07:41",
-      "dest": {
-        "ja": "佐世保",
-        "en": "Sasebo"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0027",
-      "trainNo": "3027M",
-      "type": "local",
+      "id": "s0035",
+      "trainNo": "2035M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "07:45",
+      "dep": "07:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -627,57 +975,66 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0028",
-      "trainNo": "3028M",
+      "id": "s0030",
+      "trainNo": "3030M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "07:50",
+      "dep": "07:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0029",
-      "trainNo": "1029M",
-      "type": "ltd_exp",
+      "id": "s0036",
+      "trainNo": "3036M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 7,
-      "dep": "07:55",
+      "number": null,
+      "dep": "07:57",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "5",
+      "platform": "7",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0030",
-      "trainNo": "3030M",
+      "id": "s0040",
+      "trainNo": "3040M",
       "type": "local",
       "name": {
         "ja": "",
@@ -689,18 +1046,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0031",
-      "trainNo": "1031M",
+      "id": "s0046",
+      "trainNo": "2046M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0041",
+      "trainNo": "1041M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -719,34 +1105,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0032",
-      "trainNo": "2032M",
-      "type": "rapid",
+      "id": "s0054",
+      "trainNo": "3054M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "08:12",
+      "dep": "08:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0033",
-      "trainNo": "2033M",
+      "id": "s0042",
+      "trainNo": "2042M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -765,21 +1157,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0034",
-      "trainNo": "1034M",
-      "type": "ltd_exp",
+      "id": "s0047",
+      "trainNo": "3047M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 9,
-      "dep": "08:22",
+      "number": null,
+      "dep": "08:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -788,12 +1183,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0035",
-      "trainNo": "3035M",
-      "type": "local",
+      "id": "s0052",
+      "trainNo": "1052M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 9,
+      "dep": "08:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0048",
+      "trainNo": "2048M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -801,21 +1225,24 @@
       "number": null,
       "dep": "08:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0036",
-      "trainNo": "2036M",
+      "id": "s0043",
+      "trainNo": "2043M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -827,18 +1254,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0037",
-      "trainNo": "1037M",
+      "id": "s0049",
+      "trainNo": "3049M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0044",
+      "trainNo": "1044M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -857,21 +1313,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0038",
-      "trainNo": "3038M",
-      "type": "local",
+      "id": "s0050",
+      "trainNo": "2050M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "08:45",
+      "dep": "08:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -880,57 +1339,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0039",
-      "trainNo": "3039M",
+      "id": "s0045",
+      "trainNo": "3045M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "08:50",
+      "dep": "08:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0040",
-      "trainNo": "1040M",
+      "id": "s0053",
+      "trainNo": "1053M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 11,
-      "dep": "08:55",
+      "dep": "08:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0041",
-      "trainNo": "3041M",
+      "id": "s0051",
+      "trainNo": "3051M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0055",
+      "trainNo": "3055M",
       "type": "local",
       "name": {
         "ja": "",
@@ -942,18 +1436,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0042",
-      "trainNo": "1042M",
+      "id": "s0061",
+      "trainNo": "2061M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0056",
+      "trainNo": "1056M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -972,34 +1495,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0043",
-      "trainNo": "2043M",
-      "type": "rapid",
+      "id": "s0068",
+      "trainNo": "1068M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "09:12",
+      "number": 3,
+      "dep": "09:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 13,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0044",
-      "trainNo": "2044M",
+      "id": "s0070",
+      "trainNo": "3070M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0057",
+      "trainNo": "2057M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -1018,21 +1583,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0045",
-      "trainNo": "1045M",
-      "type": "ltd_exp",
+      "id": "s0062",
+      "trainNo": "3062M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 13,
-      "dep": "09:22",
+      "number": null,
+      "dep": "09:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -1041,12 +1609,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0046",
-      "trainNo": "3046M",
-      "type": "local",
+      "id": "s0069",
+      "trainNo": "1069M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 15,
+      "dep": "09:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0063",
+      "trainNo": "2063M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -1054,21 +1651,24 @@
       "number": null,
       "dep": "09:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0047",
-      "trainNo": "2047M",
+      "id": "s0058",
+      "trainNo": "2058M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -1080,18 +1680,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0048",
-      "trainNo": "1048M",
+      "id": "s0064",
+      "trainNo": "3064M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0059",
+      "trainNo": "1059M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -1110,90 +1739,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0049",
-      "trainNo": "1049M",
+      "id": "s0065",
+      "trainNo": "1065M",
       "type": "ltd_exp",
       "name": {
-        "ja": "みどり",
-        "en": "Midori"
+        "ja": "ゆふ",
+        "en": "Yufu"
       },
-      "number": 3,
-      "dep": "09:41",
+      "number": 1,
+      "dep": "09:44",
       "dest": {
-        "ja": "佐世保",
-        "en": "Sasebo"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0050",
-      "trainNo": "3050M",
-      "type": "local",
-      "name": {
-        "ja": "",
-        "en": ""
-      },
-      "number": null,
-      "dep": "09:45",
-      "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
-      },
-      "platform": "6",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0051",
-      "trainNo": "3051M",
-      "type": "local",
-      "name": {
-        "ja": "",
-        "en": ""
-      },
-      "number": null,
-      "dep": "09:50",
-      "dest": {
-        "ja": "直方",
-        "en": "Nogata"
-      },
-      "platform": "1",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0052",
-      "trainNo": "1052M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
-      },
-      "number": 15,
-      "dep": "09:55",
-      "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "由布院",
+        "en": "Yufuin"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -1202,11 +1765,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0053",
-      "trainNo": "3053M",
+      "id": "s0066",
+      "trainNo": "2066M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:46",
+      "dest": {
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0060",
+      "trainNo": "3060M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:48",
+      "dest": {
+        "ja": "福間",
+        "en": "Fukuma"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0067",
+      "trainNo": "3067M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0071",
+      "trainNo": "3071M",
       "type": "local",
       "name": {
         "ja": "",
@@ -1218,18 +1862,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0054",
-      "trainNo": "1054M",
+      "id": "s0077",
+      "trainNo": "2077M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0072",
+      "trainNo": "1072M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -1248,34 +1921,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0055",
-      "trainNo": "2055M",
-      "type": "rapid",
+      "id": "s0085",
+      "trainNo": "3085M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "10:12",
+      "dep": "10:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0056",
-      "trainNo": "2056M",
+      "id": "s0073",
+      "trainNo": "2073M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -1294,21 +1973,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0057",
-      "trainNo": "1057M",
-      "type": "ltd_exp",
+      "id": "s0078",
+      "trainNo": "3078M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 17,
-      "dep": "10:22",
+      "number": null,
+      "dep": "10:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -1317,12 +1999,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0058",
-      "trainNo": "3058M",
-      "type": "local",
+      "id": "s0083",
+      "trainNo": "1083M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 17,
+      "dep": "10:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0079",
+      "trainNo": "2079M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -1330,21 +2041,24 @@
       "number": null,
       "dep": "10:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0059",
-      "trainNo": "2059M",
+      "id": "s0074",
+      "trainNo": "2074M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -1356,18 +2070,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0060",
-      "trainNo": "1060M",
+      "id": "s0080",
+      "trainNo": "3080M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0075",
+      "trainNo": "1075M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -1386,44 +2129,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0061",
-      "trainNo": "1061M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "ハウステンボス",
-        "en": "Huis Ten Bosch"
-      },
-      "number": 1,
-      "dep": "10:41",
-      "dest": {
-        "ja": "ハウステンボス",
-        "en": "Huis Ten Bosch"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0062",
-      "trainNo": "3062M",
-      "type": "local",
+      "id": "s0081",
+      "trainNo": "2081M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "10:45",
+      "dep": "10:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -1432,57 +2155,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0063",
-      "trainNo": "3063M",
+      "id": "s0076",
+      "trainNo": "3076M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "10:50",
+      "dep": "10:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0064",
-      "trainNo": "1064M",
+      "id": "s0084",
+      "trainNo": "1084M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 19,
-      "dep": "10:55",
+      "dep": "10:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0065",
-      "trainNo": "3065M",
+      "id": "s0082",
+      "trainNo": "3082M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0086",
+      "trainNo": "3086M",
       "type": "local",
       "name": {
         "ja": "",
@@ -1494,18 +2252,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0066",
-      "trainNo": "1066M",
+      "id": "s0092",
+      "trainNo": "2092M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0087",
+      "trainNo": "1087M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -1524,34 +2311,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0067",
-      "trainNo": "2067M",
-      "type": "rapid",
+      "id": "s0098",
+      "trainNo": "1098M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "11:12",
+      "number": 5,
+      "dep": "11:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 21,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0068",
-      "trainNo": "2068M",
+      "id": "s0101",
+      "trainNo": "3101M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0088",
+      "trainNo": "2088M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -1570,21 +2399,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0069",
-      "trainNo": "1069M",
-      "type": "ltd_exp",
+      "id": "s0093",
+      "trainNo": "3093M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 21,
-      "dep": "11:22",
+      "number": null,
+      "dep": "11:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -1593,12 +2425,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0070",
-      "trainNo": "3070M",
-      "type": "local",
+      "id": "s0099",
+      "trainNo": "1099M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 23,
+      "dep": "11:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0094",
+      "trainNo": "2094M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -1606,21 +2467,24 @@
       "number": null,
       "dep": "11:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0071",
-      "trainNo": "2071M",
+      "id": "s0089",
+      "trainNo": "2089M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -1632,18 +2496,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0072",
-      "trainNo": "1072M",
+      "id": "s0095",
+      "trainNo": "3095M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0090",
+      "trainNo": "1090M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -1662,44 +2555,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0073",
-      "trainNo": "1073M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "みどり",
-        "en": "Midori"
-      },
-      "number": 5,
-      "dep": "11:41",
-      "dest": {
-        "ja": "佐世保",
-        "en": "Sasebo"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0074",
-      "trainNo": "3074M",
-      "type": "local",
+      "id": "s0096",
+      "trainNo": "2096M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "11:45",
+      "dep": "11:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -1708,57 +2581,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0075",
-      "trainNo": "3075M",
+      "id": "s0091",
+      "trainNo": "3091M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "11:50",
+      "dep": "11:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0076",
-      "trainNo": "1076M",
+      "id": "s0100",
+      "trainNo": "1100M",
       "type": "ltd_exp",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
       },
-      "number": 23,
-      "dep": "11:55",
+      "number": 1,
+      "dep": "11:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0077",
-      "trainNo": "3077M",
+      "id": "s0097",
+      "trainNo": "3097M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0102",
+      "trainNo": "3102M",
       "type": "local",
       "name": {
         "ja": "",
@@ -1770,18 +2678,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0078",
-      "trainNo": "1078M",
+      "id": "s0108",
+      "trainNo": "2108M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0103",
+      "trainNo": "1103M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -1800,34 +2737,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0079",
-      "trainNo": "2079M",
-      "type": "rapid",
+      "id": "s0116",
+      "trainNo": "3116M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "12:12",
+      "dep": "12:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0080",
-      "trainNo": "2080M",
+      "id": "s0104",
+      "trainNo": "2104M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -1846,21 +2789,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0081",
-      "trainNo": "1081M",
-      "type": "ltd_exp",
+      "id": "s0109",
+      "trainNo": "3109M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 25,
-      "dep": "12:22",
+      "number": null,
+      "dep": "12:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -1869,12 +2815,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0082",
-      "trainNo": "3082M",
-      "type": "local",
+      "id": "s0114",
+      "trainNo": "1114M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 25,
+      "dep": "12:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0110",
+      "trainNo": "2110M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -1882,21 +2857,24 @@
       "number": null,
       "dep": "12:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0083",
-      "trainNo": "2083M",
+      "id": "s0105",
+      "trainNo": "2105M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -1908,18 +2886,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0084",
-      "trainNo": "1084M",
+      "id": "s0111",
+      "trainNo": "3111M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0106",
+      "trainNo": "1106M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -1938,21 +2945,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0085",
-      "trainNo": "3085M",
-      "type": "local",
+      "id": "s0112",
+      "trainNo": "2112M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "12:45",
+      "dep": "12:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -1961,57 +2971,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0086",
-      "trainNo": "3086M",
+      "id": "s0107",
+      "trainNo": "3107M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "12:50",
+      "dep": "12:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0087",
-      "trainNo": "1087M",
+      "id": "s0115",
+      "trainNo": "1115M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 27,
-      "dep": "12:55",
+      "dep": "12:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0088",
-      "trainNo": "3088M",
+      "id": "s0113",
+      "trainNo": "3113M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0117",
+      "trainNo": "3117M",
       "type": "local",
       "name": {
         "ja": "",
@@ -2023,18 +3068,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0089",
-      "trainNo": "1089M",
+      "id": "s0123",
+      "trainNo": "2123M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0118",
+      "trainNo": "1118M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -2053,34 +3127,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0090",
-      "trainNo": "2090M",
-      "type": "rapid",
+      "id": "s0129",
+      "trainNo": "1129M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "13:12",
+      "number": 7,
+      "dep": "13:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 29,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0091",
-      "trainNo": "2091M",
+      "id": "s0131",
+      "trainNo": "3131M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0119",
+      "trainNo": "2119M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -2099,21 +3215,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0092",
-      "trainNo": "1092M",
-      "type": "ltd_exp",
+      "id": "s0124",
+      "trainNo": "3124M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 29,
-      "dep": "13:22",
+      "number": null,
+      "dep": "13:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -2122,12 +3241,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0093",
-      "trainNo": "3093M",
-      "type": "local",
+      "id": "s0130",
+      "trainNo": "1130M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 31,
+      "dep": "13:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0125",
+      "trainNo": "2125M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -2135,21 +3283,24 @@
       "number": null,
       "dep": "13:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0094",
-      "trainNo": "2094M",
+      "id": "s0120",
+      "trainNo": "2120M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -2161,18 +3312,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0095",
-      "trainNo": "1095M",
+      "id": "s0126",
+      "trainNo": "3126M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0121",
+      "trainNo": "1121M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -2191,44 +3371,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0096",
-      "trainNo": "1096M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "みどり",
-        "en": "Midori"
-      },
-      "number": 7,
-      "dep": "13:41",
-      "dest": {
-        "ja": "佐世保",
-        "en": "Sasebo"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0097",
-      "trainNo": "3097M",
-      "type": "local",
+      "id": "s0127",
+      "trainNo": "2127M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "13:45",
+      "dep": "13:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -2237,57 +3397,66 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0098",
-      "trainNo": "3098M",
+      "id": "s0122",
+      "trainNo": "3122M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "13:50",
+      "dep": "13:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0099",
-      "trainNo": "1099M",
-      "type": "ltd_exp",
+      "id": "s0128",
+      "trainNo": "3128M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 31,
-      "dep": "13:55",
+      "number": null,
+      "dep": "13:57",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "5",
+      "platform": "7",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0100",
-      "trainNo": "3100M",
+      "id": "s0132",
+      "trainNo": "3132M",
       "type": "local",
       "name": {
         "ja": "",
@@ -2299,18 +3468,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0101",
-      "trainNo": "1101M",
+      "id": "s0138",
+      "trainNo": "2138M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0133",
+      "trainNo": "1133M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -2329,34 +3527,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0102",
-      "trainNo": "2102M",
-      "type": "rapid",
+      "id": "s0146",
+      "trainNo": "3146M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "14:12",
+      "dep": "14:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0103",
-      "trainNo": "2103M",
+      "id": "s0134",
+      "trainNo": "2134M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -2375,21 +3579,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0104",
-      "trainNo": "1104M",
-      "type": "ltd_exp",
+      "id": "s0139",
+      "trainNo": "3139M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 33,
-      "dep": "14:22",
+      "number": null,
+      "dep": "14:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -2398,12 +3605,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0105",
-      "trainNo": "3105M",
-      "type": "local",
+      "id": "s0144",
+      "trainNo": "1144M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 33,
+      "dep": "14:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0140",
+      "trainNo": "2140M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -2411,21 +3647,24 @@
       "number": null,
       "dep": "14:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0106",
-      "trainNo": "2106M",
+      "id": "s0135",
+      "trainNo": "2135M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -2437,18 +3676,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0107",
-      "trainNo": "1107M",
+      "id": "s0141",
+      "trainNo": "3141M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0136",
+      "trainNo": "1136M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -2467,44 +3735,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0108",
-      "trainNo": "1108M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "ハウステンボス",
-        "en": "Huis Ten Bosch"
-      },
-      "number": 3,
-      "dep": "14:41",
-      "dest": {
-        "ja": "ハウステンボス",
-        "en": "Huis Ten Bosch"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0109",
-      "trainNo": "3109M",
-      "type": "local",
+      "id": "s0142",
+      "trainNo": "2142M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "14:45",
+      "dep": "14:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -2513,57 +3761,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0110",
-      "trainNo": "3110M",
+      "id": "s0137",
+      "trainNo": "3137M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "14:50",
+      "dep": "14:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0111",
-      "trainNo": "1111M",
+      "id": "s0145",
+      "trainNo": "1145M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 35,
-      "dep": "14:55",
+      "dep": "14:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0112",
-      "trainNo": "3112M",
+      "id": "s0143",
+      "trainNo": "3143M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0147",
+      "trainNo": "3147M",
       "type": "local",
       "name": {
         "ja": "",
@@ -2575,18 +3858,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0113",
-      "trainNo": "1113M",
+      "id": "s0153",
+      "trainNo": "2153M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0148",
+      "trainNo": "1148M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -2605,34 +3917,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0114",
-      "trainNo": "2114M",
-      "type": "rapid",
+      "id": "s0160",
+      "trainNo": "1160M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "15:12",
+      "number": 9,
+      "dep": "15:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 37,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0115",
-      "trainNo": "2115M",
+      "id": "s0163",
+      "trainNo": "3163M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0149",
+      "trainNo": "2149M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -2651,21 +4005,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0116",
-      "trainNo": "1116M",
-      "type": "ltd_exp",
+      "id": "s0154",
+      "trainNo": "3154M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 37,
-      "dep": "15:22",
+      "number": null,
+      "dep": "15:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -2674,12 +4031,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0117",
-      "trainNo": "3117M",
-      "type": "local",
+      "id": "s0161",
+      "trainNo": "1161M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 39,
+      "dep": "15:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0155",
+      "trainNo": "2155M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -2687,21 +4073,24 @@
       "number": null,
       "dep": "15:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0118",
-      "trainNo": "2118M",
+      "id": "s0150",
+      "trainNo": "2150M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -2713,18 +4102,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0119",
-      "trainNo": "1119M",
+      "id": "s0156",
+      "trainNo": "3156M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0151",
+      "trainNo": "1151M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -2743,90 +4161,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0120",
-      "trainNo": "1120M",
+      "id": "s0157",
+      "trainNo": "1157M",
       "type": "ltd_exp",
       "name": {
-        "ja": "みどり",
-        "en": "Midori"
+        "ja": "ゆふ",
+        "en": "Yufu"
       },
-      "number": 9,
-      "dep": "15:41",
+      "number": 3,
+      "dep": "15:44",
       "dest": {
-        "ja": "佐世保",
-        "en": "Sasebo"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0121",
-      "trainNo": "3121M",
-      "type": "local",
-      "name": {
-        "ja": "",
-        "en": ""
-      },
-      "number": null,
-      "dep": "15:45",
-      "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
-      },
-      "platform": "6",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0122",
-      "trainNo": "3122M",
-      "type": "local",
-      "name": {
-        "ja": "",
-        "en": ""
-      },
-      "number": null,
-      "dep": "15:50",
-      "dest": {
-        "ja": "直方",
-        "en": "Nogata"
-      },
-      "platform": "1",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0123",
-      "trainNo": "1123M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
-      },
-      "number": 39,
-      "dep": "15:55",
-      "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "由布院",
+        "en": "Yufuin"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -2835,11 +4187,118 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0124",
-      "trainNo": "3124M",
+      "id": "s0158",
+      "trainNo": "2158M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:46",
+      "dest": {
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0152",
+      "trainNo": "3152M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:48",
+      "dest": {
+        "ja": "福間",
+        "en": "Fukuma"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0162",
+      "trainNo": "1162M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
+      },
+      "number": 3,
+      "dep": "15:52",
+      "dest": {
+        "ja": "ハウステンボス",
+        "en": "Huis Ten Bosch"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0159",
+      "trainNo": "3159M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0164",
+      "trainNo": "3164M",
       "type": "local",
       "name": {
         "ja": "",
@@ -2851,18 +4310,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0125",
-      "trainNo": "1125M",
+      "id": "s0170",
+      "trainNo": "2170M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0165",
+      "trainNo": "1165M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -2881,34 +4369,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0126",
-      "trainNo": "2126M",
-      "type": "rapid",
+      "id": "s0178",
+      "trainNo": "3178M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "16:12",
+      "dep": "16:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0127",
-      "trainNo": "2127M",
+      "id": "s0166",
+      "trainNo": "2166M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -2927,21 +4421,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0128",
-      "trainNo": "1128M",
-      "type": "ltd_exp",
+      "id": "s0171",
+      "trainNo": "3171M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 41,
-      "dep": "16:22",
+      "number": null,
+      "dep": "16:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -2950,12 +4447,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0129",
-      "trainNo": "3129M",
-      "type": "local",
+      "id": "s0176",
+      "trainNo": "1176M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 41,
+      "dep": "16:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0172",
+      "trainNo": "2172M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -2963,21 +4489,24 @@
       "number": null,
       "dep": "16:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0130",
-      "trainNo": "2130M",
+      "id": "s0167",
+      "trainNo": "2167M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -2989,18 +4518,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0131",
-      "trainNo": "1131M",
+      "id": "s0173",
+      "trainNo": "3173M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0168",
+      "trainNo": "1168M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -3019,21 +4577,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0132",
-      "trainNo": "3132M",
-      "type": "local",
+      "id": "s0174",
+      "trainNo": "2174M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "16:45",
+      "dep": "16:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -3042,57 +4603,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0133",
-      "trainNo": "3133M",
+      "id": "s0169",
+      "trainNo": "3169M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "16:50",
+      "dep": "16:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0134",
-      "trainNo": "1134M",
+      "id": "s0177",
+      "trainNo": "1177M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 43,
-      "dep": "16:55",
+      "dep": "16:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0135",
-      "trainNo": "3135M",
+      "id": "s0175",
+      "trainNo": "3175M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0179",
+      "trainNo": "3179M",
       "type": "local",
       "name": {
         "ja": "",
@@ -3104,18 +4700,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0136",
-      "trainNo": "1136M",
+      "id": "s0185",
+      "trainNo": "2185M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0180",
+      "trainNo": "1180M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -3134,34 +4759,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0137",
-      "trainNo": "2137M",
-      "type": "rapid",
+      "id": "s0191",
+      "trainNo": "1191M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "17:12",
+      "number": 11,
+      "dep": "17:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 45,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0138",
-      "trainNo": "2138M",
+      "id": "s0193",
+      "trainNo": "3193M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0181",
+      "trainNo": "2181M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -3180,21 +4847,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0139",
-      "trainNo": "1139M",
-      "type": "ltd_exp",
+      "id": "s0186",
+      "trainNo": "3186M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 45,
-      "dep": "17:22",
+      "number": null,
+      "dep": "17:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -3203,12 +4873,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0140",
-      "trainNo": "3140M",
-      "type": "local",
+      "id": "s0192",
+      "trainNo": "1192M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 47,
+      "dep": "17:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0187",
+      "trainNo": "2187M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -3216,21 +4915,24 @@
       "number": null,
       "dep": "17:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0141",
-      "trainNo": "2141M",
+      "id": "s0182",
+      "trainNo": "2182M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -3242,18 +4944,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0142",
-      "trainNo": "1142M",
+      "id": "s0188",
+      "trainNo": "3188M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0183",
+      "trainNo": "1183M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -3272,44 +5003,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0143",
-      "trainNo": "1143M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "みどり",
-        "en": "Midori"
-      },
-      "number": 11,
-      "dep": "17:41",
-      "dest": {
-        "ja": "佐世保",
-        "en": "Sasebo"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0144",
-      "trainNo": "3144M",
-      "type": "local",
+      "id": "s0189",
+      "trainNo": "2189M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "17:45",
+      "dep": "17:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -3318,57 +5029,66 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0145",
-      "trainNo": "3145M",
+      "id": "s0184",
+      "trainNo": "3184M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "17:50",
+      "dep": "17:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0146",
-      "trainNo": "1146M",
-      "type": "ltd_exp",
+      "id": "s0190",
+      "trainNo": "3190M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 47,
-      "dep": "17:55",
+      "number": null,
+      "dep": "17:57",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "5",
+      "platform": "7",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0147",
-      "trainNo": "3147M",
+      "id": "s0194",
+      "trainNo": "3194M",
       "type": "local",
       "name": {
         "ja": "",
@@ -3380,18 +5100,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0148",
-      "trainNo": "1148M",
+      "id": "s0200",
+      "trainNo": "2200M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0195",
+      "trainNo": "1195M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -3410,34 +5159,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0149",
-      "trainNo": "2149M",
-      "type": "rapid",
+      "id": "s0208",
+      "trainNo": "3208M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "18:12",
+      "dep": "18:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0150",
-      "trainNo": "2150M",
+      "id": "s0196",
+      "trainNo": "2196M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -3456,21 +5211,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0151",
-      "trainNo": "1151M",
-      "type": "ltd_exp",
+      "id": "s0201",
+      "trainNo": "3201M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 49,
-      "dep": "18:22",
+      "number": null,
+      "dep": "18:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -3479,12 +5237,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0152",
-      "trainNo": "3152M",
-      "type": "local",
+      "id": "s0206",
+      "trainNo": "1206M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 49,
+      "dep": "18:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0202",
+      "trainNo": "2202M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -3492,21 +5279,24 @@
       "number": null,
       "dep": "18:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0153",
-      "trainNo": "2153M",
+      "id": "s0197",
+      "trainNo": "2197M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -3518,18 +5308,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0154",
-      "trainNo": "1154M",
+      "id": "s0203",
+      "trainNo": "3203M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0198",
+      "trainNo": "1198M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -3548,21 +5367,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0155",
-      "trainNo": "3155M",
-      "type": "local",
+      "id": "s0204",
+      "trainNo": "2204M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "18:45",
+      "dep": "18:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -3571,57 +5393,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0156",
-      "trainNo": "3156M",
+      "id": "s0199",
+      "trainNo": "3199M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "18:50",
+      "dep": "18:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0157",
-      "trainNo": "1157M",
+      "id": "s0207",
+      "trainNo": "1207M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 51,
-      "dep": "18:55",
+      "dep": "18:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0158",
-      "trainNo": "3158M",
+      "id": "s0205",
+      "trainNo": "3205M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0209",
+      "trainNo": "3209M",
       "type": "local",
       "name": {
         "ja": "",
@@ -3633,18 +5490,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0159",
-      "trainNo": "1159M",
+      "id": "s0215",
+      "trainNo": "2215M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0210",
+      "trainNo": "1210M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -3663,34 +5549,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0160",
-      "trainNo": "2160M",
-      "type": "rapid",
+      "id": "s0221",
+      "trainNo": "1221M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "19:12",
+      "number": 13,
+      "dep": "19:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 53,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0161",
-      "trainNo": "2161M",
+      "id": "s0223",
+      "trainNo": "3223M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0211",
+      "trainNo": "2211M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -3709,21 +5637,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0162",
-      "trainNo": "1162M",
-      "type": "ltd_exp",
+      "id": "s0216",
+      "trainNo": "3216M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 53,
-      "dep": "19:22",
+      "number": null,
+      "dep": "19:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -3732,12 +5663,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0163",
-      "trainNo": "3163M",
-      "type": "local",
+      "id": "s0222",
+      "trainNo": "1222M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 55,
+      "dep": "19:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0217",
+      "trainNo": "2217M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -3745,21 +5705,24 @@
       "number": null,
       "dep": "19:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0164",
-      "trainNo": "2164M",
+      "id": "s0212",
+      "trainNo": "2212M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -3771,18 +5734,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0165",
-      "trainNo": "1165M",
+      "id": "s0218",
+      "trainNo": "3218M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0213",
+      "trainNo": "1213M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -3801,44 +5793,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0166",
-      "trainNo": "1166M",
-      "type": "ltd_exp",
-      "name": {
-        "ja": "みどり",
-        "en": "Midori"
-      },
-      "number": 13,
-      "dep": "19:41",
-      "dest": {
-        "ja": "佐世保",
-        "en": "Sasebo"
-      },
-      "platform": "8",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0167",
-      "trainNo": "3167M",
-      "type": "local",
+      "id": "s0219",
+      "trainNo": "2219M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "19:45",
+      "dep": "19:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -3847,57 +5819,66 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0168",
-      "trainNo": "3168M",
+      "id": "s0214",
+      "trainNo": "3214M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "19:50",
+      "dep": "19:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0169",
-      "trainNo": "1169M",
-      "type": "ltd_exp",
+      "id": "s0220",
+      "trainNo": "3220M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 55,
-      "dep": "19:55",
+      "number": null,
+      "dep": "19:57",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "5",
+      "platform": "7",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0170",
-      "trainNo": "3170M",
+      "id": "s0224",
+      "trainNo": "3224M",
       "type": "local",
       "name": {
         "ja": "",
@@ -3909,18 +5890,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0171",
-      "trainNo": "1171M",
+      "id": "s0230",
+      "trainNo": "2230M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0225",
+      "trainNo": "1225M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -3939,34 +5949,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0172",
-      "trainNo": "2172M",
-      "type": "rapid",
+      "id": "s0238",
+      "trainNo": "3238M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "20:12",
+      "dep": "20:15",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "直方",
+        "en": "Nogata"
       },
-      "platform": "6",
+      "platform": "1",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0173",
-      "trainNo": "2173M",
+      "id": "s0226",
+      "trainNo": "2226M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -3985,21 +6001,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0174",
-      "trainNo": "1174M",
-      "type": "ltd_exp",
+      "id": "s0231",
+      "trainNo": "3231M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 57,
-      "dep": "20:22",
+      "number": null,
+      "dep": "20:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -4008,12 +6027,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0175",
-      "trainNo": "3175M",
-      "type": "local",
+      "id": "s0236",
+      "trainNo": "1236M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 57,
+      "dep": "20:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0232",
+      "trainNo": "2232M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -4021,21 +6069,24 @@
       "number": null,
       "dep": "20:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0176",
-      "trainNo": "2176M",
+      "id": "s0227",
+      "trainNo": "2227M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -4047,18 +6098,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0177",
-      "trainNo": "1177M",
+      "id": "s0233",
+      "trainNo": "3233M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:37",
+      "dest": {
+        "ja": "大牟田",
+        "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0228",
+      "trainNo": "1228M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -4077,21 +6157,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0178",
-      "trainNo": "3178M",
-      "type": "local",
+      "id": "s0234",
+      "trainNo": "2234M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "20:45",
+      "dep": "20:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -4100,57 +6183,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0179",
-      "trainNo": "3179M",
+      "id": "s0229",
+      "trainNo": "3229M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "20:50",
+      "dep": "20:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0180",
-      "trainNo": "1180M",
+      "id": "s0237",
+      "trainNo": "1237M",
       "type": "ltd_exp",
       "name": {
         "ja": "リレーかもめ",
         "en": "Relay Kamome"
       },
       "number": 59,
-      "dep": "20:55",
+      "dep": "20:52",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "長崎",
+        "en": "Nagasaki"
       },
-      "platform": "5",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0181",
-      "trainNo": "3181M",
+      "id": "s0235",
+      "trainNo": "3235M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:57",
+      "dest": {
+        "ja": "荒木",
+        "en": "Araki"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0239",
+      "trainNo": "3239M",
       "type": "local",
       "name": {
         "ja": "",
@@ -4162,18 +6280,47 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0182",
-      "trainNo": "1182M",
+      "id": "s0244",
+      "trainNo": "2244M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:06",
+      "dest": {
+        "ja": "二日市",
+        "en": "Futsukaichi"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0240",
+      "trainNo": "1240M",
       "type": "ltd_exp",
       "name": {
         "ja": "ソニック",
@@ -4192,34 +6339,76 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0183",
-      "trainNo": "2183M",
-      "type": "rapid",
+      "id": "s0250",
+      "trainNo": "1250M",
+      "type": "ltd_exp",
       "name": {
-        "ja": "",
-        "en": ""
+        "ja": "みどり",
+        "en": "Midori"
       },
-      "number": null,
-      "dep": "21:12",
+      "number": 15,
+      "dep": "21:11",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "佐世保",
+        "en": "Sasebo"
       },
-      "platform": "6",
+      "platform": "4",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "nagasaki",
+      "coupled": {
+        "name": {
+          "ja": "リレーかもめ",
+          "en": "Relay Kamome"
+        },
+        "number": 61,
+        "dest": {
+          "ja": "長崎",
+          "en": "Nagasaki"
+        }
+      },
+      "originalDest": null
     },
     {
-      "id": "s0184",
-      "trainNo": "2184M",
+      "id": "s0252",
+      "trainNo": "3252M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0241",
+      "trainNo": "2241M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -4238,21 +6427,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0185",
-      "trainNo": "1185M",
-      "type": "ltd_exp",
+      "id": "s0245",
+      "trainNo": "3245M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 61,
-      "dep": "21:22",
+      "number": null,
+      "dep": "21:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -4261,12 +6453,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0186",
-      "trainNo": "3186M",
-      "type": "local",
+      "id": "s0251",
+      "trainNo": "1251M",
+      "type": "ltd_exp",
+      "name": {
+        "ja": "リレーかもめ",
+        "en": "Relay Kamome"
+      },
+      "number": 63,
+      "dep": "21:24",
+      "dest": {
+        "ja": "長崎",
+        "en": "Nagasaki"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nagasaki",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0246",
+      "trainNo": "2246M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -4274,21 +6495,24 @@
       "number": null,
       "dep": "21:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0187",
-      "trainNo": "2187M",
+      "id": "s0242",
+      "trainNo": "2242M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -4300,28 +6524,57 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0188",
-      "trainNo": "3188M",
+      "id": "s0247",
+      "trainNo": "3247M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "21:45",
+      "dep": "21:37",
       "dest": {
         "ja": "大牟田",
         "en": "Omuta"
+      },
+      "platform": "7",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0248",
+      "trainNo": "2248M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:46",
+      "dest": {
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -4330,57 +6583,66 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0189",
-      "trainNo": "3189M",
+      "id": "s0243",
+      "trainNo": "3243M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "21:50",
+      "dep": "21:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0190",
-      "trainNo": "1190M",
-      "type": "ltd_exp",
+      "id": "s0249",
+      "trainNo": "3249M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 63,
-      "dep": "21:55",
+      "number": null,
+      "dep": "21:57",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "5",
+      "platform": "7",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0191",
-      "trainNo": "3191M",
+      "id": "s0253",
+      "trainNo": "3253M",
       "type": "local",
       "name": {
         "ja": "",
@@ -4392,28 +6654,31 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0192",
-      "trainNo": "2192M",
+      "id": "s0258",
+      "trainNo": "2258M",
       "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "22:12",
+      "dep": "22:06",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -4422,11 +6687,40 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0193",
-      "trainNo": "2193M",
+      "id": "s0263",
+      "trainNo": "3263M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:15",
+      "dest": {
+        "ja": "直方",
+        "en": "Nogata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0254",
+      "trainNo": "2254M",
       "type": "section_rapid",
       "name": {
         "ja": "",
@@ -4445,21 +6739,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0194",
-      "trainNo": "1194M",
-      "type": "ltd_exp",
+      "id": "s0259",
+      "trainNo": "3259M",
+      "type": "local",
       "name": {
-        "ja": "リレーかもめ",
-        "en": "Relay Kamome"
+        "ja": "",
+        "en": ""
       },
-      "number": 65,
-      "dep": "22:22",
+      "number": null,
+      "dep": "22:21",
       "dest": {
-        "ja": "武雄温泉",
-        "en": "Takeo-Onsen"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "5",
       "originalPlatform": null,
@@ -4468,12 +6765,15 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0195",
-      "trainNo": "3195M",
-      "type": "local",
+      "id": "s0260",
+      "trainNo": "2260M",
+      "type": "section_rapid",
       "name": {
         "ja": "",
         "en": ""
@@ -4481,21 +6781,24 @@
       "number": null,
       "dep": "22:27",
       "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
+        "ja": "荒木",
+        "en": "Araki"
       },
-      "platform": "7",
+      "platform": "6",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0196",
-      "trainNo": "2196M",
+      "id": "s0255",
+      "trainNo": "2255M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -4507,18 +6810,21 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "4",
+      "platform": "2",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0197",
-      "trainNo": "1197M",
+      "id": "s0256",
+      "trainNo": "1256M",
       "type": "ltd_exp",
       "name": {
         "ja": "きらめき",
@@ -4537,21 +6843,24 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0198",
-      "trainNo": "3198M",
-      "type": "local",
+      "id": "s0261",
+      "trainNo": "2261M",
+      "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "22:45",
+      "dep": "22:46",
       "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -4560,35 +6869,41 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0199",
-      "trainNo": "3199M",
+      "id": "s0257",
+      "trainNo": "3257M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "22:50",
+      "dep": "22:48",
       "dest": {
-        "ja": "直方",
-        "en": "Nogata"
+        "ja": "福間",
+        "en": "Fukuma"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0200",
-      "trainNo": "2200M",
-      "type": "section_rapid",
+      "id": "s0262",
+      "trainNo": "3262M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
@@ -4596,8 +6911,8 @@
       "number": null,
       "dep": "22:57",
       "dest": {
-        "ja": "久留米",
-        "en": "Kurume"
+        "ja": "荒木",
+        "en": "Araki"
       },
       "platform": "7",
       "originalPlatform": null,
@@ -4606,11 +6921,14 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0201",
-      "trainNo": "3201M",
+      "id": "s0264",
+      "trainNo": "3264M",
       "type": "local",
       "name": {
         "ja": "",
@@ -4622,28 +6940,31 @@
         "ja": "門司港",
         "en": "Mojiko"
       },
-      "platform": "1",
+      "platform": "3",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0202",
-      "trainNo": "2202M",
+      "id": "s0266",
+      "trainNo": "2266M",
       "type": "rapid",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "23:12",
+      "dep": "23:06",
       "dest": {
-        "ja": "荒尾",
-        "en": "Arao"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
       "platform": "6",
       "originalPlatform": null,
@@ -4652,64 +6973,21 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0203",
-      "trainNo": "3203M",
+      "id": "s0269",
+      "trainNo": "3269M",
       "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "23:27",
-      "dest": {
-        "ja": "鳥栖",
-        "en": "Tosu"
-      },
-      "platform": "7",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0204",
-      "trainNo": "3204M",
-      "type": "local",
-      "name": {
-        "ja": "",
-        "en": ""
-      },
-      "number": null,
-      "dep": "23:45",
-      "dest": {
-        "ja": "大牟田",
-        "en": "Omuta"
-      },
-      "platform": "6",
-      "originalPlatform": null,
-      "delay": 0,
-      "cancelled": false,
-      "remark": {
-        "ja": "",
-        "en": ""
-      }
-    },
-    {
-      "id": "s0205",
-      "trainNo": "3205M",
-      "type": "local",
-      "name": {
-        "ja": "",
-        "en": ""
-      },
-      "number": null,
-      "dep": "23:50",
+      "dep": "23:15",
       "dest": {
         "ja": "直方",
         "en": "Nogata"
@@ -4721,34 +6999,92 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "other",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0206",
-      "trainNo": "2206M",
-      "type": "section_rapid",
+      "id": "s0267",
+      "trainNo": "3267M",
+      "type": "local",
       "name": {
         "ja": "",
         "en": ""
       },
       "number": null,
-      "dep": "23:57",
+      "dep": "23:21",
       "dest": {
-        "ja": "久留米",
-        "en": "Kurume"
+        "ja": "二日市",
+        "en": "Futsukaichi"
       },
-      "platform": "7",
+      "platform": "5",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0207",
-      "trainNo": "3207M",
+      "id": "s0268",
+      "trainNo": "2268M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:46",
+      "dest": {
+        "ja": "羽犬塚",
+        "en": "Hainuzuka"
+      },
+      "platform": "6",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0265",
+      "trainNo": "3265M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:48",
+      "dest": {
+        "ja": "福間",
+        "en": "Fukuma"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "s0270",
+      "trainNo": "3270M",
       "type": "local",
       "name": {
         "ja": "",
@@ -4760,18 +7096,21 @@
         "ja": "二日市",
         "en": "Futsukaichi"
       },
-      "platform": "7",
+      "platform": "5",
       "originalPlatform": null,
       "delay": 0,
       "cancelled": false,
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0208",
-      "trainNo": "2208M",
+      "id": "s0271",
+      "trainNo": "2271M",
       "type": "rapid",
       "name": {
         "ja": "",
@@ -4790,11 +7129,14 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_up",
+      "coupled": null,
+      "originalDest": null
     },
     {
-      "id": "s0209",
-      "trainNo": "3209M",
+      "id": "s0272",
+      "trainNo": "3272M",
       "type": "local",
       "name": {
         "ja": "",
@@ -4813,7 +7155,10 @@
       "remark": {
         "ja": "",
         "en": ""
-      }
+      },
+      "line": "kagoshima_down",
+      "coupled": null,
+      "originalDest": null
     }
   ]
 }

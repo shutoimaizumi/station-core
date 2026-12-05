@@ -6,10 +6,12 @@
  *   storage イベントが届かない環境に備え、revision のポーリングも併用する（subscribeExternal）。
  * - storage を引数で差し替えられるため、Node.js のテストでも利用できる。
  */
+import { defaultAudioConfig, migrateAudioConfig } from '../audio/config.js';
 import { SCHEMA_VERSION, normalizeTrain } from './model.js';
 import { defaultClockState } from './time.js';
-import { LED_COLORS } from './masters.js';
+import { LED_COLORS, LCD_LINE_IDS, findLineStatus } from './masters.js';
 
+/** 旧保存先（Ver.0.1.0）。現在は各画面が駅ごとのキー（js/stations/registry.js の stationStorageKey）を指定する。 */
 export const STORAGE_KEY = 'stationcore:v1:state';
 
 export function defaultSettings() {
@@ -26,7 +28,49 @@ export function defaultSettings() {
     fontWeight: '400',
     glyphThreshold: 0.36,
     hideDepartedInConsole: true,
+    /** 表示言語：'ja' 日本語固定（初期設定）／'en' 英語固定／'auto' 日英自動切替 */
+    langMode: 'ja',
   };
+}
+
+/** 発車標の画面切替設定 */
+export function defaultBoardConfig() {
+  return {
+    /** 'auto' 自動切替／'A' 画面A固定／'B' 画面B固定／'C' 画面C固定 */
+    mode: 'auto',
+    intervalSec: 30,
+    /** 運行情報画面（C）を輸送障害の有無に関係なく巡回に含める */
+    forceInfo: false,
+  };
+}
+
+function defaultLineOperation() {
+  return { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
+}
+
+/** 運行情報（路線ごとの運行状況）。手動入力・模擬輸送障害で設定する。 */
+export function defaultOperation() {
+  const lines = {};
+  for (const id of LCD_LINE_IDS) lines[id] = defaultLineOperation();
+  return { lines, simulated: false, simDelays: {} };
+}
+
+function migrateOperation(raw) {
+  const def = defaultOperation();
+  if (!raw || typeof raw !== 'object' || !raw.lines) return def;
+  for (const id of LCD_LINE_IDS) {
+    const l = raw.lines[id] || {};
+    def.lines[id] = {
+      status: findLineStatus(l.status).id,
+      reason: { ja: String(l.reason?.ja ?? ''), en: String(l.reason?.en ?? '') },
+      resumeEta: typeof l.resumeEta === 'string' ? l.resumeEta : '',
+    };
+  }
+  def.simulated = Boolean(raw.simulated);
+  if (raw.simDelays && typeof raw.simDelays === 'object') {
+    for (const [k, v] of Object.entries(raw.simDelays)) if (Number.isFinite(v)) def.simDelays[k] = v;
+  }
+  return def;
 }
 
 export function defaultState() {
@@ -43,10 +87,17 @@ export function defaultState() {
     },
     settings: defaultSettings(),
     clock: defaultClockState(),
+    board: defaultBoardConfig(),
+    operation: defaultOperation(),
+    /** 音声設定（初期設定はすべて OFF。表示更新とは独立） */
+    audio: defaultAudioConfig(),
   };
 }
 
-/** 保存データを現行スキーマへ正規化する（欠落項目の補完、将来の移行処理の入口）。 */
+/**
+ * 保存データを現行スキーマへ正規化する（欠落項目の補完、将来の移行処理の入口）。
+ * v1 → v2：列車に line / coupled / originalDest、状態に board / operation、設定に langMode を追加。
+ */
 export function migrateState(raw) {
   const def = defaultState();
   if (!raw || typeof raw !== 'object') return def;
@@ -57,7 +108,11 @@ export function migrateState(raw) {
     message: { ...def.message, ...(raw.message || {}) },
     settings: { ...def.settings, ...(raw.settings || {}) },
     clock: { ...def.clock, ...(raw.clock || {}) },
+    board: { ...def.board, ...(raw.board || {}) },
+    operation: migrateOperation(raw.operation),
+    audio: migrateAudioConfig(raw.audio),
   };
+  // schemaVersion 1 → 2：路線区分・併結・行先変更は normalizeTrain で補完される
   s.trains = Array.isArray(raw.trains) ? raw.trains.map((t) => normalizeTrain(t)) : [];
   s.revision = Number.isFinite(raw.revision) ? raw.revision : 0;
   return s;

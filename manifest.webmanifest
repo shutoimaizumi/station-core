@@ -1,0 +1,13 @@
+{
+  "name": "STATION CORE 発車標",
+  "short_name": "STATION CORE",
+  "description": "鉄道駅 旅客案内情報システム シミュレーター（非公式・趣味用）",
+  "start_url": "board.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "ja",
+  "icons": [{ "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

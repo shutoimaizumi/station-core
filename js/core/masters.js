@@ -21,39 +21,73 @@ export function findType(id) {
   return TRAIN_TYPES.find((t) => t.id === id) || null;
 }
 
-/** 行先マスタ（博多駅在来線から想定される主な行先、暫定）。 */
+/**
+ * 路線区分（LCD発車標の表示対象）。
+ * 博多駅から見た方面区分。福北ゆたか線などの対象外の列車は 'other'。
+ * 見出しの方面表記は暫定。
+ */
+export const LINES = Object.freeze([
+  // 見出し・方面表記：下り・長崎本線は実物写真（博多駅 在来線LCD発車標）に準拠。上りは暫定。
+  { id: 'kagoshima_up', ja: '鹿児島本線上り', en: 'Kagoshima Line', dirJa: '小倉・門司港／中津・大分方面', dirEn: 'for Kokura, Mojiko / Nakatsu, Oita', short: '鹿児島上り', provisional: true },
+  { id: 'kagoshima_down', ja: '鹿児島本線下り', en: 'Kagoshima Line', dirJa: '久留米・大牟田／日田・由布院方面', dirEn: 'for Kurume, Omuta / Hita, Yufuin', short: '鹿児島下り' },
+  { id: 'nagasaki', ja: '長崎本線', en: 'Nagasaki Line', dirJa: '佐賀・長崎／佐世保方面', dirEn: 'for Saga, Nagasaki / Sasebo', short: '長崎' },
+  { id: 'other', ja: '対象外', en: 'Other', dirJa: '', dirEn: '', short: '対象外' },
+])
+
+export const LCD_LINE_IDS = Object.freeze(['kagoshima_up', 'kagoshima_down', 'nagasaki']);
+
+export function findLine(id) {
+  return LINES.find((l) => l.id === id) || null;
+}
+
+/** 運行状況（路線ごと） */
+export const LINE_STATUS = Object.freeze([
+  { id: 'normal', ja: '平常運転', en: 'Normal service' },
+  { id: 'delay', ja: '遅れ', en: 'Delays' },
+  { id: 'suspended', ja: '運転見合わせ', en: 'Service suspended' },
+  { id: 'resumed', ja: '運転再開', en: 'Service resumed' },
+]);
+
+export function findLineStatus(id) {
+  return LINE_STATUS.find((s) => s.id === id) || LINE_STATUS[0];
+}
+
+/** 行先マスタ（博多駅在来線から想定される主な行先、暫定）。line は行先からの路線推定に使う（愛称による推定を優先）。 */
 export const DESTINATIONS = Object.freeze([
-  { ja: '門司港', en: 'Mojiko' },
-  { ja: '小倉', en: 'Kokura' },
-  { ja: '折尾', en: 'Orio' },
-  { ja: '赤間', en: 'Akama' },
-  { ja: '福間', en: 'Fukuma' },
-  { ja: '香椎', en: 'Kashii' },
-  { ja: '直方', en: 'Nogata' },
-  { ja: '新飯塚', en: 'Shin-Iizuka' },
-  { ja: '桂川', en: 'Keisen' },
-  { ja: '篠栗', en: 'Sasaguri' },
-  { ja: '吉塚', en: 'Yoshizuka' },
-  { ja: '南福岡', en: 'Minami-Fukuoka' },
-  { ja: '二日市', en: 'Futsukaichi' },
-  { ja: '原田', en: 'Haruda' },
-  { ja: '鳥栖', en: 'Tosu' },
-  { ja: '久留米', en: 'Kurume' },
-  { ja: '荒木', en: 'Araki' },
-  { ja: '大牟田', en: 'Omuta' },
-  { ja: '荒尾', en: 'Arao' },
-  { ja: '銀水', en: 'Gimmizu' },
-  { ja: '肥前大浦', en: 'Hizen-Oura' },
-  { ja: '佐賀', en: 'Saga' },
-  { ja: '江北', en: 'Kohoku' },
-  { ja: '武雄温泉', en: 'Takeo-Onsen' },
-  { ja: '佐世保', en: 'Sasebo' },
-  { ja: 'ハウステンボス', en: 'Huis Ten Bosch' },
+  { ja: '門司港', en: 'Mojiko', line: 'kagoshima_up' },
+  { ja: '小倉', en: 'Kokura', line: 'kagoshima_up' },
+  { ja: '折尾', en: 'Orio', line: 'kagoshima_up' },
+  { ja: '赤間', en: 'Akama', line: 'kagoshima_up' },
+  { ja: '福間', en: 'Fukuma', line: 'kagoshima_up' },
+  { ja: '香椎', en: 'Kashii', line: 'kagoshima_up' },
+  { ja: '直方', en: 'Nogata', line: 'other' },
+  { ja: '新飯塚', en: 'Shin-Iizuka', line: 'other' },
+  { ja: '桂川', en: 'Keisen', line: 'other' },
+  { ja: '篠栗', en: 'Sasaguri', line: 'other' },
+  { ja: '吉塚', en: 'Yoshizuka', line: 'other' },
+  { ja: '南福岡', en: 'Minami-Fukuoka', line: 'kagoshima_down' },
+  { ja: '二日市', en: 'Futsukaichi', line: 'kagoshima_down' },
+  { ja: '原田', en: 'Haruda', line: 'kagoshima_down' },
+  { ja: '鳥栖', en: 'Tosu', line: 'kagoshima_down' },
+  { ja: '羽犬塚', en: 'Hainuzuka', line: 'kagoshima_down' },
+  { ja: '久留米', en: 'Kurume', line: 'kagoshima_down' },
+  { ja: '荒木', en: 'Araki', line: 'kagoshima_down' },
+  { ja: '大牟田', en: 'Omuta', line: 'kagoshima_down' },
+  { ja: '荒尾', en: 'Arao', line: 'kagoshima_down' },
+  { ja: '銀水', en: 'Gimmizu', line: 'kagoshima_down' },
+  { ja: '肥前大浦', en: 'Hizen-Oura', line: 'nagasaki' },
+  { ja: '佐賀', en: 'Saga', line: 'nagasaki' },
+  { ja: '江北', en: 'Kohoku', line: 'nagasaki' },
+  { ja: '武雄温泉', en: 'Takeo-Onsen', line: 'nagasaki' },
+  { ja: '佐世保', en: 'Sasebo', line: 'nagasaki' },
+  { ja: 'ハウステンボス', en: 'Huis Ten Bosch', line: 'nagasaki' },
+  { ja: '長崎', en: 'Nagasaki', line: 'nagasaki' },
   { ja: '大分', en: 'Oita' },
   { ja: '別府', en: 'Beppu' },
-  { ja: '由布院', en: 'Yufuin' },
-  { ja: '中津', en: 'Nakatsu' },
-  { ja: '行橋', en: 'Yukuhashi' },
+  { ja: '由布院', en: 'Yufuin', line: 'kagoshima_down' },
+  { ja: '日田', en: 'Hita', line: 'kagoshima_down' },
+  { ja: '中津', en: 'Nakatsu', line: 'kagoshima_up' },
+  { ja: '行橋', en: 'Yukuhashi', line: 'kagoshima_up' },
   { ja: '博多', en: 'Hakata' },
 ]);
 
@@ -63,18 +97,30 @@ export function findDestination(ja) {
 
 /** 列車愛称マスタ（暫定）。defaultType は愛称選択時に自動設定する種別。 */
 export const TRAIN_NAMES = Object.freeze([
-  { ja: 'ソニック', en: 'Sonic', defaultType: 'ltd_exp' },
-  { ja: 'きらめき', en: 'Kirameki', defaultType: 'ltd_exp' },
-  { ja: 'リレーかもめ', en: 'Relay Kamome', defaultType: 'ltd_exp' },
-  { ja: 'みどり', en: 'Midori', defaultType: 'ltd_exp' },
-  { ja: 'ハウステンボス', en: 'Huis Ten Bosch', defaultType: 'ltd_exp' },
-  { ja: 'かいおう', en: 'Kaiou', defaultType: 'ltd_exp' },
-  { ja: 'ゆふ', en: 'Yufu', defaultType: 'ltd_exp' },
-  { ja: 'ゆふいんの森', en: 'Yufuin no Mori', defaultType: 'ltd_exp' },
+  { ja: 'ソニック', en: 'Sonic', defaultType: 'ltd_exp', line: 'kagoshima_up' },
+  { ja: 'きらめき', en: 'Kirameki', defaultType: 'ltd_exp', line: 'kagoshima_up' },
+  { ja: 'リレーかもめ', en: 'Relay Kamome', defaultType: 'ltd_exp', line: 'nagasaki' },
+  { ja: 'みどり', en: 'Midori', defaultType: 'ltd_exp', line: 'nagasaki' },
+  { ja: 'ハウステンボス', en: 'Huis Ten Bosch', defaultType: 'ltd_exp', line: 'nagasaki' },
+  { ja: 'かいおう', en: 'Kaiou', defaultType: 'ltd_exp', line: 'other' },
+  { ja: 'ゆふ', en: 'Yufu', defaultType: 'ltd_exp', line: 'kagoshima_down' },
+  { ja: 'ゆふいんの森', en: 'Yufuin no Mori', defaultType: 'ltd_exp', line: 'kagoshima_down' },
 ]);
 
 export function findTrainName(ja) {
   return TRAIN_NAMES.find((n) => n.ja === ja) || null;
+}
+
+/**
+ * 路線区分の推定（愛称 → 行先 の順）。推定できない場合は 'other'。
+ * 大分・別府行きはソニック（上り）とゆふ（下り）の双方があり得るため行先だけでは決めない。
+ */
+export function inferLine(train) {
+  const n = train && train.name && train.name.ja ? findTrainName(train.name.ja) : null;
+  if (n && n.line) return n.line;
+  const d = train && train.dest && train.dest.ja ? findDestination(train.dest.ja) : null;
+  if (d && d.line) return d.line;
+  return 'other';
 }
 
 /** 在来線のりば（暫定：1〜8番）。実際の番線と方面の対応は確認していない。 */

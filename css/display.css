@@ -178,3 +178,39 @@ body.embed .board { border-width: 1px; }
 .display-ctrl a:active { background: #43484c; }
 
 .noscript { color: #f66; padding: 20px; }
+
+/* 初回アクセス時の案内（js/common/first-run.js） */
+.first-run {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, 92vw);
+  background: #e7e8e5;
+  color: #111417;
+  border: 1px solid #23313c;
+  border-top: 6px solid #23313c;
+  padding: 16px 20px;
+  z-index: 20;
+  font: 15px/1.6 "Hiragino Sans", "Noto Sans JP", "IPAGothic", sans-serif;
+}
+.first-run[hidden] { display: none; }
+.first-run-title { font-weight: 700; font-size: 17px; margin: 0 0 6px; }
+.first-run-text { margin: 0 0 12px; color: #3b4247; }
+.first-run-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.first-run-btn {
+  font: inherit;
+  font-weight: 700;
+  background: #1d5fa8;
+  color: #fff;
+  border: 1px solid #0e3a69;
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  padding: 10px 16px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.first-run-link { color: #1d5fa8; min-height: 44px; display: inline-flex; align-items: center; }
+.first-run-err { color: #b3261e; font-weight: 700; margin: 8px 0 0; }
+.first-run-err:empty { display: none; }
+

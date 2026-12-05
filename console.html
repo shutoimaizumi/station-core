@@ -15,6 +15,7 @@
   <div class="sysbar-id">
     <span class="sys-name">STATION CORE</span>
     <span class="sys-sub">旅客案内操作卓</span>
+    <select class="sys-station-sel" id="station-select" aria-label="駅の選択"></select>
     <span class="sys-station" id="sys-station">博多駅 在来線</span>
   </div>
   <div class="sysbar-clock">
@@ -23,16 +24,21 @@
   </div>
   <div class="sysbar-right">
     <span class="save-state" id="save-state">未保存</span>
-    <a class="sys-link" href="display.html" target="stationcore-display">表示画面を開く</a>
+    <span class="screen-ind" id="screen-ind" title="発車標に表示中の画面">画面 -</span>
+    <a class="sys-link" href="board.html" target="stationcore-board">発車標を開く</a>
+    <a class="sys-link" href="display.html" target="stationcore-display">LED表示</a>
     <a class="sys-link" href="index.html">メニュー</a>
   </div>
 </header>
 
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" class="tab" data-tab="ops" aria-selected="true"><kbd>F1</kbd>列車操作</button>
-  <button type="button" role="tab" class="tab" data-tab="dia" aria-selected="false"><kbd>F2</kbd>ダイヤ管理</button>
-  <button type="button" role="tab" class="tab" data-tab="msg" aria-selected="false"><kbd>F3</kbd>案内文</button>
-  <button type="button" role="tab" class="tab" data-tab="cfg" aria-selected="false"><kbd>F4</kbd>設定</button>
+  <button type="button" role="tab" class="tab" data-tab="opinfo" aria-selected="false"><kbd>F2</kbd>運行情報<span class="tab-flag" id="tab-flag-op" hidden>障害</span></button>
+  <button type="button" role="tab" class="tab" data-tab="view" aria-selected="false"><kbd>F3</kbd>表示設定</button>
+  <button type="button" role="tab" class="tab" data-tab="preview" aria-selected="false"><kbd>F4</kbd>表示確認</button>
+  <button type="button" role="tab" class="tab" data-tab="dia" aria-selected="false"><kbd>F5</kbd>ダイヤ管理</button>
+  <button type="button" role="tab" class="tab" data-tab="msg" aria-selected="false"><kbd>F6</kbd>案内文</button>
+  <button type="button" role="tab" class="tab" data-tab="cfg" aria-selected="false"><kbd>F7</kbd>設定</button>
 </nav>
 
 <main class="workspace">
@@ -42,6 +48,13 @@
       <div class="panel-head">
         <h2>列車一覧</h2>
         <div class="panel-tools">
+          <div class="seg seg-sm" id="line-filter" role="group" aria-label="路線">
+            <button type="button" data-line="all" aria-pressed="true">全線</button>
+            <button type="button" data-line="kagoshima_up" aria-pressed="false">鹿児島上り</button>
+            <button type="button" data-line="kagoshima_down" aria-pressed="false">鹿児島下り</button>
+            <button type="button" data-line="nagasaki" aria-pressed="false">長崎</button>
+            <button type="button" data-line="other" aria-pressed="false">対象外</button>
+          </div>
           <label class="chk"><input type="checkbox" id="chk-hide-departed">発車済みを隠す</label>
           <span class="count" id="train-count">0 本</span>
           <button type="button" class="btn btn-primary" id="btn-new">新規登録</button>
@@ -52,6 +65,7 @@
           <thead>
             <tr>
               <th class="c-time">発時刻</th>
+              <th class="c-line">路線</th>
               <th class="c-type">種別</th>
               <th class="c-no">列番</th>
               <th class="c-name">列車名</th>
@@ -63,7 +77,7 @@
           </thead>
           <tbody id="train-tbody"></tbody>
         </table>
-        <p class="empty" id="table-empty" hidden>列車が登録されていません。「新規登録」または「ダイヤ管理」からサンプルダイヤを登録してください。</p>
+        <div class="empty" id="table-empty" hidden><p>列車が登録されていません。試験用ダイヤ（架空）を登録すると、すぐに発車標で表示を確認できます。</p><button type="button" class="btn btn-primary btn-lg" id="btn-empty-demo">試験用ダイヤを登録する</button><p>個別の列車は「新規登録」、ダイヤの読込・書出しは「ダイヤ管理」から行います。</p></div>
       </div>
     </div>
 
@@ -101,6 +115,15 @@
             <div class="plat-ctl" id="plat-ctl"></div>
           </div>
 
+          <div class="op-row">
+            <div class="op-label">行先</div>
+            <div class="dest-ctl">
+              <input type="text" id="op-dest" list="dl-dests" maxlength="12" placeholder="変更後の行先" aria-label="変更後の行先">
+              <button type="button" class="btn" id="btn-dest-change">行先変更</button>
+              <button type="button" class="btn" id="btn-dest-restore">元に戻す</button>
+            </div>
+          </div>
+
           <div class="op-row op-row-actions">
             <button type="button" class="btn btn-warn" id="btn-cancel-toggle">運休設定</button>
             <button type="button" class="btn" id="btn-edit">編集</button>
@@ -110,9 +133,106 @@
       </div>
 
       <div class="panel preview-panel">
-        <div class="panel-head"><h2>表示確認</h2><span class="hint">発車案内表示画面と同じ内容</span></div>
-        <div class="preview-box"><iframe id="preview" src="display.html?embed=1" title="発車案内表示プレビュー" tabindex="-1"></iframe></div>
+        <div class="panel-head"><h2>表示確認</h2>
+          <div class="seg seg-sm" id="mini-preview-sel" role="group" aria-label="プレビュー画面">
+            <button type="button" data-src="board.html?embed=1" aria-pressed="true">発車標（巡回）</button>
+            <button type="button" data-src="board.html?embed=1&amp;screen=A" aria-pressed="false">A</button>
+            <button type="button" data-src="board.html?embed=1&amp;screen=B" aria-pressed="false">B</button>
+            <button type="button" data-src="board.html?embed=1&amp;screen=C" aria-pressed="false">C</button>
+          </div>
+        </div>
+        <div class="preview-fit" id="mini-preview-box"><iframe id="preview" data-vw="1920" data-vh="1080" src="board.html?embed=1" title="発車標プレビュー" tabindex="-1"></iframe></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== 運行情報 ===== -->
+  <section class="tabpanel" id="tab-opinfo" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>路線別 運行状況</h2><span class="hint">平常運転以外の路線があると、発車標は A→B→C（運行情報）の巡回になります</span></div>
+      <div class="opline-grid" id="opline-grid"></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="btn-op-save">運行状況を反映</button>
+        <button type="button" class="btn" id="btn-op-normal">全線 平常運転に戻す</button>
+        <span class="log" id="op-log" role="status"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>模擬輸送障害</h2><span class="hint">試験用。実際の運行情報ではありません</span></div>
+      <div class="dia-actions">
+        <div class="action-group">
+          <h3>鹿児島本線下り 運転見合わせ</h3>
+          <p class="note">原因「架空の設備点検」、再開見込は現在時刻の60分後。下り列車に遅延を設定します。</p>
+          <button type="button" class="btn btn-warn" id="btn-sim-disrupt">模擬障害を発生させる</button>
+        </div>
+        <div class="action-group">
+          <h3>模擬障害の解除</h3>
+          <p class="note">全線を平常運転に戻し、模擬障害で設定した遅延を解除します。</p>
+          <button type="button" class="btn" id="btn-sim-clear">模擬障害を解除する</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 表示設定 ===== -->
+  <section class="tabpanel" id="tab-view" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>発車標の画面切替</h2><span class="hint" id="view-now"></span></div>
+      <div class="form-grid">
+        <div class="field">
+          <span class="field-label">切替方式</span>
+          <div class="seg" id="board-mode-seg">
+            <button type="button" data-mode="auto">自動切替</button>
+            <button type="button" data-mode="A">画面A固定</button>
+            <button type="button" data-mode="B">画面B固定</button>
+            <button type="button" data-mode="C">画面C固定</button>
+          </div>
+          <span class="hint">A：鹿児島本線上り／B：鹿児島本線下り・長崎本線／C：運行情報（LED）</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="board-interval">切替間隔（10〜120秒）</label>
+          <div class="inline">
+            <input type="number" id="board-interval" min="10" max="120" step="1" inputmode="numeric">
+            <button type="button" class="btn btn-primary" id="btn-interval-save">反映</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">運行情報画面</span>
+          <label class="chk"><input type="checkbox" id="board-force-info">輸送障害がなくても運行情報画面（C）を巡回に含める</label>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>表示言語</h2><span class="hint">LCD発車標・LED表示の両方に適用。画面切替とは独立して動作します</span></div>
+      <div class="form-grid">
+        <div class="field">
+          <span class="field-label">言語モード</span>
+          <div class="seg" id="lang-seg">
+            <button type="button" data-lang="ja">日本語固定</button>
+            <button type="button" data-lang="en">英語固定</button>
+            <button type="button" data-lang="auto">日英自動切替</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="lang-ja-sec">日英自動切替：日本語 秒</label>
+          <input type="number" id="lang-ja-sec" min="1" max="60" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label class="field-label" for="lang-en-sec">日英自動切替：英語 秒</label>
+          <input type="number" id="lang-en-sec" min="1" max="60" inputmode="numeric">
+        </div>
+      </div>
+      <div class="form-actions"><button type="button" class="btn btn-primary" id="btn-lang-save">秒数を反映</button><span class="log" id="view-log" role="status"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== 表示確認 ===== -->
+  <section class="tabpanel" id="tab-preview" role="tabpanel" hidden>
+    <div class="preview-grid">
+      <div class="panel"><div class="panel-head"><h2>画面A　鹿児島本線上り</h2></div><div class="preview-fit"><iframe data-lazy="board.html?embed=1&amp;screen=A" data-vw="1920" data-vh="1080" title="画面A" tabindex="-1"></iframe></div></div>
+      <div class="panel"><div class="panel-head"><h2>画面B　鹿児島本線下り・長崎本線</h2></div><div class="preview-fit"><iframe data-lazy="board.html?embed=1&amp;screen=B" data-vw="1920" data-vh="1080" title="画面B" tabindex="-1"></iframe></div></div>
+      <div class="panel"><div class="panel-head"><h2>画面C　運行情報（LED）</h2></div><div class="preview-fit"><iframe data-lazy="board.html?embed=1&amp;screen=C" data-vw="1920" data-vh="1080" title="画面C" tabindex="-1"></iframe></div></div>
+      <div class="panel"><div class="panel-head"><h2>LED発車案内表示（Phase 1）</h2></div><div class="preview-fit"><iframe data-lazy="display.html?embed=1" data-vw="1000" data-vh="300" title="LED発車案内表示" tabindex="-1"></iframe></div></div>
     </div>
   </section>
 
@@ -237,9 +357,7 @@
       <form id="cfg-form" class="form-grid" autocomplete="off">
         <div class="field"><label class="field-label" for="cfg-station-ja">駅名（日本語）</label><input id="cfg-station-ja" name="stationJa" maxlength="12"></div>
         <div class="field"><label class="field-label" for="cfg-station-en">駅名（英語）</label><input id="cfg-station-en" name="stationEn" maxlength="24"></div>
-        <div class="field"><label class="field-label" for="cfg-rows">表示行数（列車）</label><input id="cfg-rows" name="boardRows" type="number" min="1" max="10" inputmode="numeric"></div>
-        <div class="field"><label class="field-label" for="cfg-ja-sec">日本語表示 秒</label><input id="cfg-ja-sec" name="langJaSec" type="number" min="1" max="60" inputmode="numeric"></div>
-        <div class="field"><label class="field-label" for="cfg-en-sec">英語表示 秒（0で英語なし）</label><input id="cfg-en-sec" name="langEnSec" type="number" min="0" max="60" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="cfg-rows">LED表示 行数（列車）</label><input id="cfg-rows" name="boardRows" type="number" min="1" max="10" inputmode="numeric"></div>
         <div class="field"><label class="field-label" for="cfg-grace">発車時刻後の表示猶予 秒</label><input id="cfg-grace" name="graceSec" type="number" min="0" max="600" inputmode="numeric"></div>
         <div class="field"><label class="field-label" for="cfg-hold">「発車」操作後の表示 秒</label><input id="cfg-hold" name="departedHoldSec" type="number" min="0" max="600" inputmode="numeric"></div>
         <div class="field"><label class="field-label" for="cfg-daystart">営業日の区切り 時</label><input id="cfg-daystart" name="dayStartHour" type="number" min="0" max="6" inputmode="numeric"></div>
@@ -255,13 +373,18 @@
       </form>
       <div class="form-actions">
         <button type="button" class="btn btn-primary" id="btn-cfg-save">設定を保存</button>
-        <button type="button" class="btn btn-danger" id="btn-reset-all">全データ初期化</button>
+        <button type="button" class="btn btn-danger" id="btn-reset-all">この駅のデータを初期化</button>
         <span class="log" id="cfg-log" role="status"></span>
       </div>
     </div>
     <div class="panel">
+      <div class="panel-head"><h2>音声</h2><span class="hint">初期設定はすべて OFF。発車標の表示更新とは独立しており、消音中も表示は更新されます</span></div>
+      <table class="kv pad" id="audio-status"></table>
+      <p class="note pad">音声の再生機能（駅放送・発車メロディー・機械式発車標の動作音）は未実装です。設定の構造のみを用意しています（放送対象：全列車／優等列車のみ／手動放送のみ／完全消音）。実在事業者の放送音源・チャイムは使用しません。</p>
+    </div>
+    <div class="panel">
       <div class="panel-head"><h2>本システムについて</h2></div>
-      <p class="note pad">STATION CORE は非公式の趣味用シミュレーターです。実際の鉄道運行・旅客案内・保安装置の制御には使用できません。表示の配色・書体・欄構成・英語表記などは実物の仕様を確認したものではなく、暫定の設計です。</p>
+      <p class="note pad">STATION CORE は非公式の趣味用シミュレーターです。LCD発車標は JR九州 博多駅の実物写真を参考に再現していますが、公式の仕様ではありません。実際の鉄道運行・旅客案内・保安装置の制御には使用できません。表示の配色・書体・欄構成・英語表記などは実物の仕様を確認したものではなく、暫定の設計です。</p>
     </div>
   </section>
 </main>
@@ -289,7 +412,16 @@
       <div class="field"><label class="field-label" for="f-delay">遅延（分）</label><input id="f-delay" name="delay" type="number" min="0" max="999" inputmode="numeric"></div>
       <div class="field"><label class="field-label" for="f-remark">備考（日本語）</label><input id="f-remark" name="remarkJa" maxlength="8" placeholder="例：4両"></div>
       <div class="field"><label class="field-label" for="f-remark-en">備考（英語）</label><input id="f-remark-en" name="remarkEn" maxlength="14" placeholder="e.g. 4 cars"></div>
+      <div class="field">
+        <label class="field-label" for="f-line">路線区分</label>
+        <select id="f-line" name="line"></select>
+      </div>
       <div class="field"><span class="field-label">運休</span><label class="chk"><input type="checkbox" id="f-cancelled" name="cancelled">運休とする</label></div>
+      <div class="field"></div>
+      <div class="field"><label class="field-label" for="f-c-name">併結列車 愛称</label><input id="f-c-name" name="cNameJa" list="dl-names" maxlength="12" placeholder="併結なし"></div>
+      <div class="field"><label class="field-label" for="f-c-number">併結列車 号数</label><input id="f-c-number" name="cNumber" type="number" min="1" max="999" inputmode="numeric"></div>
+      <div class="field"><label class="field-label" for="f-c-dest">併結列車 行先</label><input id="f-c-dest" name="cDestJa" list="dl-dests" maxlength="12"></div>
+      <p class="note field-wide">併結列車を入力すると、LCD発車標の列車名・行先欄が2段表示になります（例：みどり／(リレーかもめ)、佐世保／(長崎)）。英語表記はマスタから補完します。</p>
     </div>
     <ul class="errors" id="edit-errors" role="alert"></ul>
     <div class="dialog-actions">

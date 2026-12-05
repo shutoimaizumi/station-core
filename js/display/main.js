@@ -1,21 +1,28 @@
 /**
  * 発車案内表示画面（display.html）
  */
-import { createStore } from '../core/store.js';
+import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
 import { clockNow } from '../core/time.js';
-import { langAt } from '../core/schedule.js';
+import { langFor } from '../core/schedule.js';
 import { createCanvasRasterizer } from '../led/font.js';
 import { LedPanel } from '../led/renderer.js';
 import { Bitmap } from '../led/bitmap.js';
+import { setupFirstRun } from '../common/first-run.js';
 import { BOARD_W, CLOCK_W, LINE_H, FIELDS, FIELD_ORDER } from './layout.js';
-import { composeBoard, composeMessage } from './board.js';
+import { composeBoard, composeMessage, composeInfoBoard } from './board.js';
 
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
 if (EMBED) document.body.classList.add('embed');
+/** view=info：運行情報表示（発車標の画面C）。既定は Phase 1 の発車案内表示。 */
+const INFO_VIEW = params.get('view') === 'info';
+if (INFO_VIEW) document.body.classList.add('view-info');
 
-const store = createStore(window.localStorage);
+const station = openStation();
+await haltIfUnavailable(station);
+const store = station.store;
 store.subscribeExternal(window);
+applyStationLinks(station);
 
 const raster = createCanvasRasterizer(() => document.createElement('canvas'), {
   weight: store.state.settings.fontWeight,
@@ -103,17 +110,17 @@ function tick(force = false) {
   }
   const real = Date.now();
   const now = clockNow(st.clock, real);
-  const lang = langAt(real, s.langJaSec, s.langEnSec);
+  const lang = langFor(s, real);
   const blinkOn = Math.floor(real / 500) % 2 === 0;
-  const b = composeBoard(raster, st, now, lang, blinkOn);
+  const b = (INFO_VIEW ? composeInfoBoard : composeBoard)(raster, st, now, lang, blinkOn);
   clockPanel.render(b.clock, 0, { force });
   b.rows.forEach((bmp, i) => rowPanels[i] && rowPanels[i].render(bmp, 0, { force }));
 
-  const title = `${s.stationName.ja}駅 在来線 発車案内`;
+  const title = INFO_VIEW ? `${s.stationName.ja}駅 在来線 運行情報` : `${s.stationName.ja}駅 在来線 発車案内`;
   if (title !== lastTitle) {
     lastTitle = title;
     el.title.querySelector('.ja').textContent = title;
-    el.title.querySelector('.en').textContent = `${s.stationName.en} Station  Departures`;
+    el.title.querySelector('.en').textContent = INFO_VIEW ? `${s.stationName.en} Station  Service Information` : `${s.stationName.en} Station  Departures`;
   }
   el.sim.hidden = st.clock.mode !== 'sim';
   if (st.clock.mode === 'sim') el.sim.textContent = st.clock.paused ? '模擬時刻（停止中）' : `模擬時刻 ×${st.clock.rate}`;
@@ -125,9 +132,15 @@ const scroll = { bmp: null, lang: 'ja', start: 0, reset: true, lastOffset: null 
 function nextMessage(real) {
   const st = store.state;
   const now = clockNow(st.clock, real);
-  // 日本語 → 英語 → 日本語 … の順。片方が空なら他方のみ。
-  const order = scroll.lang === 'ja' ? ['en', 'ja'] : ['ja', 'en'];
-  if (scroll.reset) order.reverse();
+  // 表示言語が固定ならその言語のみ。日英自動切替では 日本語 → 英語 → … の順（片方が空なら他方のみ）。
+  const mode = st.settings.langMode;
+  let order;
+  if (mode === 'en') order = ['en'];
+  else if (mode !== 'auto') order = ['ja'];
+  else {
+    order = scroll.lang === 'ja' ? ['en', 'ja'] : ['ja', 'en'];
+    if (scroll.reset) order = ['ja', 'en'];
+  }
   scroll.bmp = null;
   for (const lang of order) {
     const bmp = composeMessage(raster, st, now, lang);
@@ -139,6 +152,7 @@ function nextMessage(real) {
   }
   scroll.start = real;
   scroll.reset = false;
+  scroll.langMode = mode;
 }
 
 let frameRunning = false;
@@ -222,11 +236,12 @@ store.subscribe((st, source) => {
   raster.configure({ weight: st.settings.fontWeight, threshold: st.settings.glyphThreshold });
   tick(true);
   // 案内文が無くなった場合は即時に消す。新しい内容は現在のスクロールが終わってから反映する。
-  if (!scroll.bmp) scroll.reset = true;
+  if (!scroll.bmp || st.settings.langMode !== scroll.langMode) scroll.reset = true;
   else if (!composeMessage(raster, st, clockNow(st.clock, Date.now()), scroll.lang)) scroll.reset = true;
 });
 
 buildColumnPlate();
+if (!INFO_VIEW) setupFirstRun(store, { station }, { embed: EMBED });
 window.addEventListener('resize', () => layout());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {

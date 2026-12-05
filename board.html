@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<title>発車標 | STATION CORE</title>
+<link rel="stylesheet" href="css/board.css">
+</head>
+<body class="board-page">
+<main id="stage" class="stage" aria-label="発車標"></main>
+<span id="sim-badge" class="sim-badge" hidden>模擬時刻</span>
+<div id="ctrl" class="board-ctrl" hidden>
+  <button type="button" id="btn-fullscreen">全画面 切替（F）</button>
+  <a href="console.html">旅客案内操作卓</a>
+  <a href="index.html">メニュー</a>
+  <button type="button" id="btn-close-ctrl">閉じる</button>
+</div>
+<noscript><p class="noscript">JavaScript を有効にしてください。</p></noscript>
+<script type="module" src="js/board/main.js"></script>
+</body>
+</html>

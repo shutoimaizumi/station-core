@@ -13,13 +13,16 @@
 
 - HTML5 / CSS3 / Vanilla JavaScript（ES Modules）。**ビルド工程・フレームワーク・実行時の外部依存を追加しない。**
 - GitHub Pages（静的配信）で動作すること。有料 API・有料ライブラリ・外部サーバーを使わない。CDN からの読み込みもしない。
-- 保存は LocalStorage（キー `stationcore:v1:state`）。スキーマ変更時は `schemaVersion` を上げ、`js/core/store.js` の `migrateState` に移行処理を書く。
+- 保存は LocalStorage。駅ごとにキー `stationcore:v2:station:<駅ID>`（`js/stations/registry.js` の `stationStorageKey`）。旧キー `stationcore:v1:state` は博多駅へ複写して引き継ぐ（削除しない）。スキーマ変更時は `schemaVersion` を上げ、`js/core/store.js` の `migrateState` に移行処理を書く。
 - 主要対象は **iPad Safari 横画面**（iPadOS 15.4 以降を想定）。Safari 非対応の API（例：Canvas の `ctx.filter`）を使わない。タッチ対象は 44px 以上、入力欄の文字は 16px 以上（自動拡大防止）。
 - 依存パッケージ（devDependencies を含む）は原則追加しない。テストは `node:test`、ブラウザテストは環境にある Playwright を使う。
 
 ## 設計方針
 
-- `js/core/` と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js` は **DOM 非依存** を保ち、単体テストで検証する。
+- `js/core/` と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js`、`js/lcd/spec.js`・`content.js`、`js/board/rotation.js`、`js/stations/`、`js/audio/config.js` は **DOM 非依存** を保ち、単体テストで検証する。
+- LCD発車標の寸法・配色・書体は `js/lcd/spec.js` だけに置く。写真で確認できない値には `provisional: true` を付ける。
+- 複数駅：駅ごとの設定は駅プロファイル（`js/stations/`）と駅ごとの状態に置く。準備中の駅には設備仕様（路線・のりば・表示器構成）を作らない。
+- 音声は初期設定ですべて OFF。表示の生成・更新は音声設定を参照しない。実在事業者の放送音源・チャイム・既存の駅音源を同梱しない（利用者が登録する方式。`docs/04_音響機能設計方針.md`）。
 - 表示内容の生成（`schedule.js` / `board.js`）と描画（`led/renderer.js`）を分ける。新しい表示器はこの分離に従って追加する。
 - 状態変更は必ず `store.update()` を経由する。表示画面は状態を書き込まない。
 - 列車状態の変更は `model.setStatus()`、番線変更は `model.changePlatform()` を入口とする（将来の連動装置・CTC・模型連携からも同じ入口を使う）。
@@ -37,7 +40,7 @@
 
 ```bash
 npm test            # 単体テスト
-npm run test:e2e    # ブラウザテスト（Playwright/Chromium、tests/e2e/output にスクリーンショット）
+npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run.cjs、Phase 2: phase2.cjs。tests/e2e/output にスクリーンショット）
 ```
 
 - 機能追加・不具合修正時は単体テストを追加し、両テストが通ることを確認してからコミットする。
@@ -45,7 +48,7 @@ npm run test:e2e    # ブラウザテスト（Playwright/Chromium、tests/e2e/ou
 
 ## 文書
 
-- `docs/01_基本設計書.md`、`docs/02_機能仕様書.md`、`docs/03_データ構造定義書.md` を実装と同期させる（日本語）。
+- `docs/01_基本設計書.md`、`docs/02_機能仕様書.md`、`docs/03_データ構造定義書.md`、`docs/04_音響機能設計方針.md` を実装と同期させる（日本語）。
 - 変更は `CHANGELOG.md` に記録する。
 
 ## ブランチ運用
