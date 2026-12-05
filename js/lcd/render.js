@@ -3,7 +3,8 @@
  *
  * - 盤面は論理解像度（1920×1080）で組み、外側で一括して拡大縮小する（stage.js）。
  *   欄の位置・文字の大きさはすべて論理px のため、画面サイズが変わっても配置は崩れない。
- * - 文字が欄に収まらない場合は横方向にだけ縮小する（実機の長体表示に相当）。
+ * - 文字が欄に収まらない場合は横方向に縮小する（実機の長体表示に相当）。横幅が minScale を下回る極端に長い文字列は、
+ *   字形がそれ以上細くならないよう縦も縮め、欄からはみ出さないことを優先する。
  * - 内容が変わった行だけを書き換える。
  */
 import { LCD_SPEC } from './spec.js';
@@ -32,7 +33,9 @@ export function fitInline(inner, avail, base = 1, align = 'left', minScale = LCD
   const natural = inner.offsetWidth;
   // 文書が描画されていない（非表示の iframe 内など）と幅を測れない。0 を返し、呼び出し側で次回に再配置する
   if (!natural) return inner.textContent ? 0 : 1;
-  const s = Math.max(minScale, Math.min(base, avail / natural));
+  // 横方向の倍率。欄に必ず収める。minScale より細くなる場合は、字形がそれ以上細くならないよう縦も同じ比率で縮める
+  const s = Math.min(base, avail / natural);
+  const sy = s < minScale ? s / minScale : 1;
   // 縮小前の配置位置（text-align による）
   const free = Math.max(0, avail - natural);
   const before = align === 'right' ? free : align === 'center' ? free / 2 : 0;
@@ -40,7 +43,7 @@ export function fitInline(inner, avail, base = 1, align = 'left', minScale = LCD
   const want = align === 'right' ? avail - scaled : align === 'center' ? (avail - scaled) / 2 : 0;
   const dx = Math.round((want - before) * 100) / 100;
   inner.style.transformOrigin = 'left center';
-  inner.style.transform = s === 1 && dx === 0 ? '' : `translateX(${dx}px) scaleX(${s})`;
+  inner.style.transform = s === 1 && dx === 0 ? '' : sy === 1 ? `translateX(${dx}px) scaleX(${s})` : `translateX(${dx}px) scale(${s}, ${sy})`;
   return s;
 }
 

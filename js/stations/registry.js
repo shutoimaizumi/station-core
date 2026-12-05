@@ -10,6 +10,10 @@
  * available: false の駅は「準備中」。駅名・事業者名のみを登録し、設備仕様（番線・路線・
  * 表示器の構成など）は確認できる資料が得られるまで定義しない（架空の仕様を作らない）。
  *
+ * 年代（edition）：同じ駅の異なる年代・ダイヤ改正を station.editions に持ち、URL の ?edition=<id> で指定する。
+ * 年代ごとにダイヤ・発車標・番線・音響仕様を独立して持ち、保存先も年代ごとに分ける。
+ * 既定の年代（defaultEdition）の保存先は年代なしのキーと同じにして、既存データを移行なしで使えるようにする。
+ *
  * 表示する駅は端末ごとに URL の ?station=<id> で指定する。指定がない場合は、この端末で
  * 最後に選択した駅（SELECTED_STATION_KEY）、それもなければ既定の駅を使う。
  * これにより、複数の端末が同時に別々の駅を表示する運用に拡張できる。
@@ -52,18 +56,43 @@ export function stationLabel(station, lang = 'ja') {
     : `${station.operator.ja} ${station.name.ja}駅`;
 }
 
-/** 駅ごとの保存キー */
-export function stationStorageKey(id) {
-  return `stationcore:v2:station:${id}`;
+/** 年代を探す（未指定なら既定の年代）。年代を持たない駅は null */
+export function findEdition(station, editionId) {
+  if (!station || !Array.isArray(station.editions)) return null;
+  const id = editionId || station.defaultEdition;
+  return station.editions.find((e) => e.id === id) || null;
+}
+
+/**
+ * 駅・年代ごとの保存キー。
+ * 既定の年代（または年代未指定）は `stationcore:v2:station:<駅ID>`、それ以外は `...:<駅ID>@<年代ID>`。
+ */
+export function stationStorageKey(id, editionId = null) {
+  const st = findStation(id);
+  const isDefault = !editionId || (st && editionId === st.defaultEdition);
+  return isDefault ? `stationcore:v2:station:${id}` : `stationcore:v2:station:${id}@${editionId}`;
 }
 
 /**
  * 表示する駅を決める。
- * @returns {{ id: string, station: object|null, source: 'url'|'saved'|'default', unavailable: boolean, unknown: boolean }}
- *   unknown：URL で登録簿にない駅が指定された。unavailable：準備中の駅が指定された。
- *   いずれの場合も station は返すが（unknown は null）、画面は駅の表示を行わず案内を出す。
+ * @returns {{ id: string, station: object|null, edition: object|null, editionId: string|null,
+ *   source: 'url'|'saved'|'default', unavailable: boolean, unknown: boolean, unknownEdition: boolean }}
+ *   unknown：URL で登録簿にない駅が指定された。unavailable：準備中の駅（または準備中の年代）が指定された。
+ *   unknownEdition：駅にない年代が指定された。これらの場合、画面は駅の表示を行わず案内を出す。
  */
 export function resolveStation(search, storage) {
+  const r = resolveStationOnly(search, storage);
+  const params = new URLSearchParams(search || '');
+  const reqEdition = params.get('edition');
+  const edition = r.station && r.station.available ? findEdition(r.station, reqEdition) : null;
+  r.edition = edition;
+  r.editionId = edition ? edition.id : reqEdition;
+  r.unknownEdition = Boolean(r.station && r.station.available && !edition);
+  if (edition && edition.available === false) r.unavailable = true;
+  return r;
+}
+
+function resolveStationOnly(search, storage) {
   const params = new URLSearchParams(search || '');
   const fromUrl = params.get('station');
   if (fromUrl) {
@@ -107,8 +136,8 @@ export function migrateLegacyStorage(storage) {
   }
 }
 
-/** 同じ駅を指定したまま別画面へ移るための URL を作る */
-export function withStation(href, id) {
+/** 同じ駅（・年代）を指定したまま別画面へ移るための URL を作る。既定の年代は付けない。 */
+export function withStation(href, id, editionId = null) {
   if (!id) return href;
   const hashAt = href.indexOf('#');
   const hash = hashAt >= 0 ? href.slice(hashAt) : '';
@@ -117,5 +146,8 @@ export function withStation(href, id) {
   const path = q >= 0 ? base.slice(0, q) : base;
   const params = new URLSearchParams(q >= 0 ? base.slice(q + 1) : '');
   params.set('station', id);
+  const st = findStation(id);
+  if (editionId && !(st && editionId === st.defaultEdition)) params.set('edition', editionId);
+  else params.delete('edition');
   return `${path}?${params.toString()}${hash}`;
 }

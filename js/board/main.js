@@ -27,7 +27,7 @@ const store = station.store;
 store.subscribeExternal(window);
 applyStationLinks(station);
 /** 駅ごとの発車標デザイン仕様・画面構成 */
-const LCD_SPEC = station.station.lcd;
+const LCD_SPEC = station.profile.lcd;
 
 const stage = document.getElementById('stage');
 stage.style.width = `${LCD_SPEC.width}px`;

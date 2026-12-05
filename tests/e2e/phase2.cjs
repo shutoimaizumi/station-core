@@ -293,6 +293,10 @@ const rowTexts = (page, screen) =>
     assert.match(await p.textContent('.station-unavailable'), /平成筑豊鉄道 直方駅は準備中/);
     await p.goto(`${base}/board.html?station=unknown-x`);
     assert.match(await p.textContent('.station-unavailable'), /登録されていません/);
+    await p.goto(`${base}/board.html?station=${HAKATA}&edition=1978-10`);
+    assert.match(await p.textContent('.station-unavailable'), /年代「1978-10」は登録されていません/);
+    await p.goto(`${base}/board.html?station=${HAKATA}&edition=current`);
+    await p.waitForFunction(() => document.body.dataset.station === 'jrkyushu-hakata');
     await p.close();
     assert.equal(await con.evaluate((KEY) => localStorage.getItem(KEY), KEY), before);
     const keys = await con.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('stationcore:v2:station:')));
@@ -320,6 +324,23 @@ const rowTexts = (page, screen) =>
       assert.deepEqual(await clippedTexts(board), []);
     }
     await board.setViewportSize({ width: 1180, height: 820 });
+  });
+
+  await step('スマートフォン縦画面（390×844）：操作卓・メニューが横にはみ出さない', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 1 });
+    const q = await c.newPage();
+    watch(q, 'phone');
+    await q.goto(`${base}/console.html`);
+    await q.click('#btn-empty-demo');
+    await q.waitForFunction(() => window.__stationCoreConsole.store.state.trains.length > 100);
+    await q.click('#train-tbody tr');
+    for (const u of ['console.html', 'index.html']) {
+      await q.goto(`${base}/${u}`);
+      await q.waitForTimeout(500);
+      const r = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth }));
+      assert.ok(r.sw <= r.w + 1, `${u} ${JSON.stringify(r)}`);
+    }
+    await c.close();
   });
 
   await step('ページエラーなし', async () => {

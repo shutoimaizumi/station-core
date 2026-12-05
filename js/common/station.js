@@ -23,9 +23,11 @@ export function openStation(win = window) {
   const storage = win.localStorage;
   migrateLegacyStorage(storage);
   const ctx = resolveStation(win.location.search, storage);
-  ctx.ok = !ctx.unknown && !ctx.unavailable;
-  ctx.store = ctx.ok ? createStore(storage, { key: stationStorageKey(ctx.id) }) : null;
-  ctx.link = (href) => (ctx.ok ? withStation(href, ctx.id) : href);
+  ctx.ok = !ctx.unknown && !ctx.unavailable && !ctx.unknownEdition;
+  ctx.store = ctx.ok ? createStore(storage, { key: stationStorageKey(ctx.id, ctx.editionId) }) : null;
+  /** この画面で使う年代の設定（発車標仕様・路線・試験用ダイヤ） */
+  ctx.profile = ctx.ok ? ctx.edition : null;
+  ctx.link = (href) => (ctx.ok ? withStation(href, ctx.id, ctx.editionId) : href);
   return ctx;
 }
 
@@ -34,17 +36,17 @@ export function applyStationLinks(ctx, root = document) {
   if (!ctx.ok) return;
   for (const a of root.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href');
-    if (PAGE_RE.test(href)) a.setAttribute('href', withStation(href, ctx.id));
+    if (PAGE_RE.test(href)) a.setAttribute('href', ctx.link(href));
   }
   for (const f of root.querySelectorAll('iframe')) {
     for (const attr of ['src', 'data-lazy']) {
       const v = f.getAttribute(attr);
-      if (v && PAGE_RE.test(v)) f.setAttribute(attr, withStation(v, ctx.id));
+      if (v && PAGE_RE.test(v)) f.setAttribute(attr, ctx.link(v));
     }
   }
   for (const b of root.querySelectorAll('[data-src]')) {
     const v = b.getAttribute('data-src');
-    if (PAGE_RE.test(v)) b.setAttribute('data-src', withStation(v, ctx.id));
+    if (PAGE_RE.test(v)) b.setAttribute('data-src', ctx.link(v));
   }
 }
 
@@ -64,6 +66,7 @@ export function fillStationSelect(select, ctx, win = window) {
     if (!saveSelectedStation(win.localStorage, id)) return;
     const url = new URL(win.location.href);
     url.searchParams.set('station', id);
+    url.searchParams.delete('edition'); // 年代は駅ごとに異なるため、駅を変えたら既定の年代に戻す
     win.location.href = url.toString();
   });
 }
@@ -77,10 +80,12 @@ export function renderStationUnavailable(ctx, doc = document) {
   title.className = 'station-unavailable-title';
   title.textContent = ctx.unknown
     ? `指定された駅（${ctx.id}）は登録されていません`
-    : `${stationLabel(ctx.station)}は準備中です`;
+    : ctx.unknownEdition
+      ? `${stationLabel(ctx.station)}の年代「${ctx.editionId}」は登録されていません`
+      : `${stationLabel(ctx.station)}${ctx.edition ? `（${ctx.edition.label.ja}）` : ''}は準備中です`;
   const text = doc.createElement('p');
-  text.textContent = ctx.unknown
-    ? '駅の指定（URL の station=）を確認してください。'
+  text.textContent = ctx.unknown || ctx.unknownEdition
+    ? '駅・年代の指定（URL の station= / edition=）を確認してください。'
     : 'この駅の発車標・路線・ダイヤは、確認できる資料が得られてから実装します。現在利用できるのは JR九州 博多駅のみです。';
   const a = doc.createElement('a');
   a.href = 'index.html';

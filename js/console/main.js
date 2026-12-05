@@ -506,7 +506,7 @@ for (const b of document.querySelectorAll('[data-skip]')) {
 
 /* ======================= ダイヤ管理：データ ======================= */
 async function loadSample() {
-  return loadSampleTimetable(undefined, station.station.sampleUrl);
+  return loadSampleTimetable(undefined, station.profile.sampleUrl);
 }
 
 async function applySample(merge) {

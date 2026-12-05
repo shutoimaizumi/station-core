@@ -465,3 +465,17 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .seg button:focus
 .kv { border-collapse: collapse; margin: 8px 12px; font-size: 14px; }
 .kv th { text-align: left; font-weight: 700; padding: 4px 16px 4px 0; color: var(--ink-sub); }
 .kv td { padding: 4px 0; font-family: var(--mono); }
+
+/* 狭い画面：横方向にはみ出さない（一覧表だけは枠内で横スクロール） */
+@media (max-width: 980px) {
+  #tab-ops { grid-template-columns: minmax(0, 1fr); }
+  .ops-left, .ops-right { min-width: 0; }
+  .ops-left .panel-head { flex-wrap: wrap; height: auto; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+  .ops-left .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 600px) {
+  .sysbar-id { min-width: 0; flex-wrap: wrap; }
+  .sys-station-sel { max-width: 100%; min-width: 0; width: 100%; }
+  .panel-tools { flex-wrap: wrap; }
+  .c-line { width: auto; }
+}

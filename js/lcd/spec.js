@@ -58,7 +58,7 @@ export const LCD_SPEC = Object.freeze({
 
   /**
    * 列車行の欄（x, w は論理px）。scaleX は文字の横幅の基準倍率（写真の字形の縦横比）。
-   * 欄に収まらない場合は、さらに横方向へ縮小する（minScale まで）。
+   * 欄に収まらない場合は、さらに横方向へ縮小する（minScale まで。それでも収まらない場合は縦も縮める）。
    */
   columns: Object.freeze({
     /** 種別：左揃え。2文字種別は字間を空ける（写真「快 速」「特 急」） */
@@ -70,7 +70,7 @@ export const LCD_SPEC = Object.freeze({
     /** 行先：左揃え */
     dest: Object.freeze({ x: 1080, w: 560, wWithRemark: 330, fontSize: 76, fontWeight: 800, scaleX: 1 }),
     /** 異常時の備考（暫定：写真に該当表示なし） */
-    remark: Object.freeze({ x: 1420, w: 236, fontSize: 50, fontWeight: 800, scaleX: 0.9, provisional: true }),
+    remark: Object.freeze({ x: 1420, w: 216, fontSize: 50, fontWeight: 800, scaleX: 0.9, provisional: true }),
     /** のりば：右揃え。数字は時刻と同じ大きさ、「のりば」は横に詰める（写真「6のりば」） */
     platform: Object.freeze({ x: 1660, w: 228, numSize: 96, labelSize: 72, labelScaleX: 0.7, fontWeight: 800 }),
   }),
@@ -84,6 +84,7 @@ export const LCD_SPEC = Object.freeze({
     fullWidthDigits: true,
   }),
 
+  /** 横縮小の下限（字形の縦横比）。これより細くなる長い文字列は縦も縮めて欄に収める */
   minScale: 0.45,
 
   /**

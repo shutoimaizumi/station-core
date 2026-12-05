@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore, createMemoryStorage, migrateState, defaultState } from '../../js/core/store.js';
 import {
   STATIONS, findStation, resolveStation, stationStorageKey, migrateLegacyStorage,
-  saveSelectedStation, withStation, LEGACY_STORAGE_KEY, SELECTED_STATION_KEY, DEFAULT_STATION_ID,
+  saveSelectedStation, withStation, LEGACY_STORAGE_KEY, SELECTED_STATION_KEY, DEFAULT_STATION_ID, findEdition,
 } from '../../js/stations/registry.js';
 import { defaultAudioConfig, migrateAudioConfig, channelEnabled, shouldAnnounceTrain } from '../../js/audio/config.js';
 import { screenSequence, currentScreen, clampInterval, isDisrupted } from '../../js/board/rotation.js';
@@ -67,6 +67,43 @@ test('駅：withStation はクエリ・ハッシュを保つ', () => {
   assert.equal(withStation('board.html', 'x'), 'board.html?station=x');
   assert.equal(withStation('board.html?embed=1&screen=A', 'x'), 'board.html?embed=1&screen=A&station=x');
   assert.equal(withStation('board.html?station=y#a', 'x'), 'board.html?station=x#a');
+});
+
+test('年代：既定の年代（現代）の保存先は年代なしのキーと同じ（既存データを移行なしで使える）', () => {
+  const h = findStation(DEFAULT_STATION_ID);
+  assert.equal(h.defaultEdition, 'current');
+  assert.equal(findEdition(h).id, 'current');
+  assert.equal(findEdition(h).revisionDate, null); // 改正日を推測で入れない
+  assert.equal(stationStorageKey(DEFAULT_STATION_ID), 'stationcore:v2:station:jrkyushu-hakata');
+  assert.equal(stationStorageKey(DEFAULT_STATION_ID, 'current'), 'stationcore:v2:station:jrkyushu-hakata');
+  assert.equal(stationStorageKey(DEFAULT_STATION_ID, '1986-11'), 'stationcore:v2:station:jrkyushu-hakata@1986-11');
+});
+
+test('年代：URL の edition で年代を決める。未登録の年代は案内のみ', () => {
+  const st = createMemoryStorage();
+  const r = resolveStation('?station=jrkyushu-hakata', st);
+  assert.equal(r.editionId, 'current');
+  assert.ok(r.edition.lcd);
+  assert.equal(resolveStation('?station=jrkyushu-hakata&edition=current', st).unknownEdition, false);
+  const x = resolveStation('?station=jrkyushu-hakata&edition=1978-10', st);
+  assert.equal(x.unknownEdition, true);
+  assert.equal(x.edition, null);
+  assert.equal(resolveStation('?station=jrkyushu-nogata', st).unknownEdition, false);
+});
+
+test('年代：リンクには既定以外の年代だけを付ける', () => {
+  assert.equal(withStation('board.html', DEFAULT_STATION_ID, 'current'), 'board.html?station=jrkyushu-hakata');
+  assert.equal(withStation('board.html?edition=x', DEFAULT_STATION_ID), 'board.html?station=jrkyushu-hakata');
+  assert.equal(withStation('board.html', DEFAULT_STATION_ID, '1995'), 'board.html?station=jrkyushu-hakata&edition=1995');
+});
+
+test('年代：年代ごとの保存先は独立する', () => {
+  const st = createMemoryStorage();
+  const now = createStore(st, { key: stationStorageKey(DEFAULT_STATION_ID) });
+  const old = createStore(st, { key: stationStorageKey(DEFAULT_STATION_ID, '1986-11') });
+  now.update((s) => { s.message.ja = '現代'; });
+  old.update((s) => { s.message.ja = '1986'; });
+  assert.equal(createStore(st, { key: stationStorageKey(DEFAULT_STATION_ID) }).state.message.ja, '現代');
 });
 
 /* ---------- 音声設定 ---------- */

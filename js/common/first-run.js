@@ -26,7 +26,7 @@ export function setupFirstRun(store, { embed = false, station = null } = {}) {
   async function load() {
     err.textContent = '';
     try {
-      await ensureDemoTimetable(store, undefined, station && station.station ? station.station.sampleUrl : undefined);
+      await ensureDemoTimetable(store, undefined, station && station.profile ? station.profile.sampleUrl : undefined);
     } catch (e) {
       err.textContent = `試験用ダイヤを読み込めませんでした（${e.message}）。`;
     }
