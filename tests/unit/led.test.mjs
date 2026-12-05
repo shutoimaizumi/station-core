@@ -1,3 +1,4 @@
+import { jstMs } from '../../js/core/time.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -94,7 +95,7 @@ test('列車行の合成：点滅中は備考が消える', () => {
 test('盤面合成：行数と空行、列車なしの案内', () => {
   const st = defaultState();
   st.settings.boardRows = 4;
-  const now = new Date(2026, 11, 5, 8, 0).getTime();
+  const now = jstMs(2026, 12, 5, 8, 0);
   st.trains = [normalizeTrain({ dep: '08:10', dest: '小倉', platform: '1' })];
   const b = composeBoard(fakeRaster, st, now, 'ja', true);
   assert.equal(b.rows.length, 4);

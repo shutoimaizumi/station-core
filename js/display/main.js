@@ -2,7 +2,7 @@
  * 発車案内表示画面（display.html）
  */
 import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
-import { clockNow } from '../core/time.js';
+import { displayNowMs, isKiosk, dataSourceNotice } from '../core/timetable.js';
 import { langFor } from '../core/schedule.js';
 import { createCanvasRasterizer } from '../led/font.js';
 import { LedPanel } from '../led/renderer.js';
@@ -13,6 +13,7 @@ import { composeBoard, composeMessage, composeInfoBoard } from './board.js';
 
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
+const KIOSK = params.get('kiosk') === '1';
 if (EMBED) document.body.classList.add('embed');
 /** view=info：運行情報表示（発車標の画面C）。既定は Phase 1 の発車案内表示。 */
 const INFO_VIEW = params.get('view') === 'info';
@@ -38,6 +39,7 @@ const el = {
   msg: document.getElementById('led-msg'),
   ctrl: document.getElementById('ctrl'),
   sim: document.getElementById('sim-badge'),
+  src: document.getElementById('source-badge'),
 };
 
 const clockPanel = new LedPanel(el.clock, CLOCK_W, LINE_H);
@@ -109,7 +111,7 @@ function tick(force = false) {
     return;
   }
   const real = Date.now();
-  const now = clockNow(st.clock, real);
+  const now = displayNowMs(st, real, KIOSK);
   const lang = langFor(s, real);
   const blinkOn = Math.floor(real / 500) % 2 === 0;
   const b = (INFO_VIEW ? composeInfoBoard : composeBoard)(raster, st, now, lang, blinkOn);
@@ -122,7 +124,10 @@ function tick(force = false) {
     el.title.querySelector('.ja').textContent = title;
     el.title.querySelector('.en').textContent = INFO_VIEW ? `${s.stationName.en} Station  Service Information` : `${s.stationName.en} Station  Departures`;
   }
-  el.sim.hidden = st.clock.mode !== 'sim';
+  el.sim.hidden = isKiosk(st, KIOSK) || st.clock.mode !== 'sim';
+  const notice = dataSourceNotice(st, 'ja');
+  if (el.src.textContent !== notice) el.src.textContent = notice;
+  el.src.hidden = EMBED;
   if (st.clock.mode === 'sim') el.sim.textContent = st.clock.paused ? '模擬時刻（停止中）' : `模擬時刻 ×${st.clock.rate}`;
 }
 
@@ -131,7 +136,7 @@ const scroll = { bmp: null, lang: 'ja', start: 0, reset: true, lastOffset: null 
 
 function nextMessage(real) {
   const st = store.state;
-  const now = clockNow(st.clock, real);
+  const now = displayNowMs(st, real, KIOSK);
   // 表示言語が固定ならその言語のみ。日英自動切替では 日本語 → 英語 → … の順（片方が空なら他方のみ）。
   const mode = st.settings.langMode;
   let order;
@@ -237,11 +242,11 @@ store.subscribe((st, source) => {
   tick(true);
   // 案内文が無くなった場合は即時に消す。新しい内容は現在のスクロールが終わってから反映する。
   if (!scroll.bmp || st.settings.langMode !== scroll.langMode) scroll.reset = true;
-  else if (!composeMessage(raster, st, clockNow(st.clock, Date.now()), scroll.lang)) scroll.reset = true;
+  else if (!composeMessage(raster, st, displayNowMs(st, Date.now(), KIOSK), scroll.lang)) scroll.reset = true;
 });
 
 buildColumnPlate();
-if (!INFO_VIEW) setupFirstRun(store, { station }, { embed: EMBED });
+if (!INFO_VIEW) setupFirstRun(store, { station, embed: EMBED, kiosk: KIOSK });
 window.addEventListener('resize', () => layout());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {

@@ -3,7 +3,7 @@
  * 色はキー（'text' | 'rapid' | 'limited' | 'alert' | 'alertSub'）で返し、実際の色は spec で決める。
  */
 import { findType, findLine, findLineStatus } from '../core/masters.js';
-import { upcomingTrains } from '../core/schedule.js';
+import { boardTrains } from '../core/timetable.js';
 import { LCD_SPEC } from './spec.js';
 
 const TYPE_COLOR = { local: 'text', rapid: 'rapid', section_rapid: 'rapid', ltd_exp: 'limited', special: 'limited' };
@@ -62,7 +62,10 @@ export function lcdRow(train, lang) {
     name: { lines: nameLines.filter((l, i) => l || i === 0), color: 'limited' },
     time: train.dep,
     dest: { lines: destLines },
-    platform: en
+    // 番線が未確認（空）の列車は推測せず空欄にする
+    platform: !train.platform
+      ? { pre: '', num: '', post: '', changed: false }
+      : en
       ? { pre: 'Track ', num: train.platform, post: '', changed: Boolean(train.originalPlatform) }
       : { pre: '', num: train.platform, post: 'のりば', changed: Boolean(train.originalPlatform) },
     remark,
@@ -96,11 +99,12 @@ export function lcdHeading(lineId, operation, lang) {
  * @param {object} opts scheduleOptions
  */
 export function lcdScreenContent(screen, state, nowMs, lang, opts) {
-  const upcoming = upcomingTrains(state.trains, nowMs, opts);
+  const upcoming = boardTrains(state, nowMs, opts);
   return {
     id: screen.id,
     sections: screen.sections.map((sec) => {
-      const trains = upcoming.filter((t) => t.line === sec.line).slice(0, sec.rows);
+      const lines = sec.lines || [sec.line];
+      const trains = upcoming.filter((t) => lines.includes(t.line)).slice(0, sec.rows);
       const rows = [];
       for (let i = 0; i < sec.rows; i++) rows.push(trains[i] ? lcdRow(trains[i], lang) : null);
       return { heading: lcdHeading(sec.line, state.operation, lang), rows };

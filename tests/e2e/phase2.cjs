@@ -333,6 +333,8 @@ const rowTexts = (page, screen) =>
     await q.goto(`${base}/console.html`);
     await q.click('#btn-empty-demo');
     await q.waitForFunction(() => window.__stationCoreConsole.store.state.trains.length > 100);
+    // 実行時刻によっては全列車が発車済みになるため、発車済みも一覧に出す
+    if (await q.isChecked('#chk-hide-departed')) await q.uncheck('#chk-hide-departed');
     await q.click('#train-tbody tr');
     for (const u of ['console.html', 'index.html']) {
       await q.goto(`${base}/${u}`);

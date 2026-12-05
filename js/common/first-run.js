@@ -6,7 +6,7 @@
  */
 import { ensureDemoTimetable } from '../core/demo.js';
 
-export function setupFirstRun(store, { embed = false, station = null } = {}) {
+export function setupFirstRun(store, { embed = false, station = null, kiosk = false } = {}) {
   if (embed) return;
   const params = new URLSearchParams(location.search);
   const box = document.createElement('div');
@@ -38,7 +38,9 @@ export function setupFirstRun(store, { embed = false, station = null } = {}) {
   box.addEventListener('click', (e) => e.stopPropagation());
 
   const sync = () => {
-    box.hidden = store.state.trains.length > 0;
+    const st = store.state;
+    // 常設表示（キオスク）・実ダイヤ表示中は出さない（実ダイヤで列車がない時間帯に試験用ダイヤを勧めない）
+    box.hidden = kiosk || st.settings.kiosk || st.dataMode === 'real' || st.trains.length > 0;
   };
   store.subscribe(sync);
   sync();

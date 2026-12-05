@@ -236,7 +236,8 @@ async function step(name, fn) {
 
   await step('模擬時刻：倍速・一時停止・時刻送り・実時間復帰', async () => {
     await con.selectOption('#sim-rate', '60');
-    await con.waitForTimeout(1100);
+    // ×60 なら約1秒で1分進む（負荷で描画が遅れても判定できるよう、最大5秒待つ）
+    await con.waitForFunction(() => document.getElementById('clock-time').textContent >= '08:01', null, { timeout: 5000 }).catch(() => {});
     const t1 = await con.textContent('#clock-time');
     assert.ok(t1 >= '08:01', `倍速で進んでいない: ${t1}`);
     await con.click('#btn-sim-pause');

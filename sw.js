@@ -1,0 +1,94 @@
+/**
+ * STATION CORE オフライン対応（Service Worker）
+ *
+ * 常設表示で通信が途切れても、登録済みのデータ（LocalStorage）で表示を続けられるよう、
+ * 画面を構成するファイルを端末に保存する。
+ * - 方式：ネットワーク優先。取得できたら保存し、取得できない（オフライン）ときは保存済みのものを返す。
+ * - 外部への通信は行わない（同一オリジンのファイルのみ対象）。時刻表データ自体は LocalStorage にあり、ここでは扱わない。
+ */
+const CACHE = 'stationcore-v3';
+const CORE = [
+  './',
+  'index.html',
+  'board.html',
+  'display.html',
+  'console.html',
+  'manifest.webmanifest',
+  'assets/favicon.svg',
+  'css/board.css',
+  'css/console.css',
+  'css/display.css',
+  'css/index.css',
+  'data/sample-timetable.json',
+  'js/audio/config.js',
+  'js/board/main.js',
+  'js/board/rotation.js',
+  'js/common/first-run.js',
+  'js/common/offline.js',
+  'js/common/station.js',
+  'js/console/main.js',
+  'js/console/timetable-panel.js',
+  'js/core/backup.js',
+  'js/core/demo.js',
+  'js/core/holidays.js',
+  'js/core/io.js',
+  'js/core/masters.js',
+  'js/core/model.js',
+  'js/core/schedule.js',
+  'js/core/store.js',
+  'js/core/time.js',
+  'js/core/timetable.js',
+  'js/display/board.js',
+  'js/display/layout.js',
+  'js/display/main.js',
+  'js/index/main.js',
+  'js/lcd/content.js',
+  'js/lcd/render.js',
+  'js/lcd/spec.js',
+  'js/led/bitmap.js',
+  'js/led/digits.js',
+  'js/led/font.js',
+  'js/led/renderer.js',
+  'js/stations/jrkyushu-hakata.js',
+  'js/stations/registry.js',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(CORE))
+      .catch(() => {})
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('stationcore-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() =>
+        // 画面は URL パラメータ（駅・画面指定）が違っても同じファイル
+        caches.match(req, { ignoreSearch: true }).then((hit) => hit || Promise.reject(new Error('offline'))),
+      ),
+  );
+});

@@ -5,7 +5,7 @@
  * 通常時 A→B、輸送障害時 A→B→C。切替は実時刻（端末時計）を周期で割って決めるため、
  * 複数の表示端末で同じ画面がそろい、画面切替によって時刻や列車状態がリセットされない。
  */
-import { LCD_LINE_IDS } from '../core/masters.js';
+import { TARGET_LINE_IDS } from '../core/masters.js';
 
 export const SCREEN_IDS = Object.freeze(['A', 'B', 'C']);
 
@@ -14,7 +14,7 @@ export function isDisrupted(state) {
   const op = state.operation;
   if (!op) return false;
   if (op.simulated) return true;
-  return LCD_LINE_IDS.some((id) => op.lines[id] && op.lines[id].status !== 'normal');
+  return TARGET_LINE_IDS.some((id) => op.lines[id] && op.lines[id].status !== 'normal');
 }
 
 /** 巡回する画面の並び */

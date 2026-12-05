@@ -6,9 +6,10 @@
  *   embed=1       操作卓プレビュー用（メニュー・初回案内を出さない）
  *   demo=1        列車が未登録なら試験用ダイヤ（架空）を自動登録
  *   station=<id>  表示する駅（js/stations/registry.js）。端末ごとに別の駅を表示できる
+ *   kiosk=1       常設表示：常に実時刻（日本時間）で表示し、初回案内を出さない（操作卓の設定でも指定可）
  */
 import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
-import { clockNow } from '../core/time.js';
+import { displayNowMs, isKiosk, dataSourceNotice } from '../core/timetable.js';
 import { langFor } from '../core/schedule.js';
 import { LcdScreen } from '../lcd/render.js';
 import { lcdScreenContent } from '../lcd/content.js';
@@ -18,6 +19,7 @@ import { setupFirstRun } from '../common/first-run.js';
 
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
+const KIOSK = params.get('kiosk') === '1';
 const FIXED = SCREEN_IDS.includes(params.get('screen')) ? params.get('screen') : null;
 if (EMBED) document.body.classList.add('embed');
 
@@ -50,7 +52,7 @@ const ledFrame = document.createElement('iframe');
 ledFrame.className = 'led-frame-c';
 ledFrame.title = '運行情報表示（LED）';
 ledFrame.tabIndex = -1;
-ledFrame.src = station.link('display.html?embed=1&view=info');
+ledFrame.src = station.link(`display.html?embed=1&view=info${KIOSK ? '&kiosk=1' : ''}`);
 holders.C.appendChild(ledFrame);
 
 /* ---------- 拡大縮小：論理解像度の盤面を画面に合わせて相似拡縮 ---------- */
@@ -70,7 +72,7 @@ let shown = null;
 function tick() {
   const st = store.state;
   const real = Date.now();
-  const now = clockNow(st.clock, real);
+  const now = displayNowMs(st, real, KIOSK);
   const lang = langFor(st.settings, real);
   const opts = scheduleOptions(st.settings);
   lcd.A.update(lcdScreenContent(LCD_SPEC.screens.A, st, now, lang, opts));
@@ -85,7 +87,12 @@ function tick() {
   document.body.dataset.lang = lang;
   document.body.dataset.sequence = cur.sequence.join('');
   const sim = document.getElementById('sim-badge');
-  sim.hidden = EMBED || st.clock.mode !== 'sim';
+  sim.hidden = EMBED || isKiosk(st, KIOSK) || st.clock.mode !== 'sim';
+  const src = document.getElementById('source-badge');
+  const notice = dataSourceNotice(st, 'ja');
+  if (src.textContent !== notice) src.textContent = notice;
+  src.hidden = EMBED;
+  src.dataset.mode = st.dataMode;
 }
 
 store.subscribe(() => tick());
@@ -153,7 +160,7 @@ if (!EMBED) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
   });
-  setupFirstRun(store, { station });
+  setupFirstRun(store, { station, kiosk: KIOSK });
 }
 
 document.body.dataset.station = station.id;

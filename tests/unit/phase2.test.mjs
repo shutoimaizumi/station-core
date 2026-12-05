@@ -1,3 +1,4 @@
+import { jstMs } from '../../js/core/time.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, createMemoryStorage, migrateState, defaultState } from '../../js/core/store.js';
@@ -135,7 +136,7 @@ test('音声：全体スイッチと個別設定の両方が ON のときだけ�
 test('音声：消音中も表示内容は同じ（表示は音声設定に依存しない）', async () => {
   const st = createStore(createMemoryStorage());
   await ensureDemoTimetable(st, fakeFetch);
-  const now = new Date(2026, 11, 5, 9, 0, 0).getTime();
+  const now = jstMs(2026, 12, 5, 9, 0, 0);
   const muted = lcdScreenContent(LCD_SPEC.screens.B, st.state, now, 'ja');
   const loud = lcdScreenContent(LCD_SPEC.screens.B, { ...st.state, audio: { ...defaultAudioConfig(), master: true } }, now, 'ja');
   assert.deepEqual(muted, loud);
@@ -211,11 +212,11 @@ test('LCD：運休・遅延・のりば変更・行先変更の表示', () => {
 test('LCD：発車済み列車は表示から外れ、繰り上がる', async () => {
   const st = createStore(createMemoryStorage());
   await ensureDemoTimetable(st, fakeFetch);
-  const t0 = new Date(2026, 11, 5, 9, 0, 0).getTime();
+  const t0 = jstMs(2026, 12, 5, 9, 0, 0);
   const a = lcdScreenContent(LCD_SPEC.screens.B, st.state, t0, 'ja').sections[0].rows;
   const first = a[0];
   const [hh, mm] = first.time.split(':').map(Number);
-  const after = new Date(2026, 11, 5, hh, mm, 0).getTime() + 2 * 60000;
+  const after = jstMs(2026, 12, 5, hh, mm, 0) + 2 * 60000;
   const b = lcdScreenContent(LCD_SPEC.screens.B, st.state, after, 'ja').sections[0].rows;
   assert.notEqual(b[0].id, first.id);
   assert.equal(b[0].id, a[1].id);
@@ -224,7 +225,7 @@ test('LCD：発車済み列車は表示から外れ、繰り上がる', async ()
 test('LCD：各画面には対象路線の列車だけを表示', async () => {
   const st = createStore(createMemoryStorage());
   await ensureDemoTimetable(st, fakeFetch);
-  const now = new Date(2026, 11, 5, 12, 0, 0).getTime();
+  const now = jstMs(2026, 12, 5, 12, 0, 0);
   const byId = new Map(st.state.trains.map((t) => [t.id, t]));
   for (const sc of Object.values(LCD_SPEC.screens)) {
     const c = lcdScreenContent(sc, st.state, now, 'ja');

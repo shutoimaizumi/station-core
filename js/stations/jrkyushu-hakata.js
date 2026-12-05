@@ -10,7 +10,7 @@
  * （改正日・設備仕様を推測で登録しない）。追加方法は docs/01_基本設計書.md 8.5 を参照。
  */
 import { LCD_SPEC } from '../lcd/spec.js';
-import { LCD_LINE_IDS } from '../core/masters.js';
+import { TARGET_LINE_IDS } from '../core/masters.js';
 
 /** 年代：現代（Phase 2 の LCD発車標） */
 const CURRENT = Object.freeze({
@@ -20,7 +20,7 @@ const CURRENT = Object.freeze({
   revisionDate: null,
   available: true,
   /** 表示対象の路線（js/core/masters.js の LINES の id） */
-  lines: LCD_LINE_IDS,
+  lines: TARGET_LINE_IDS,
   /** 発車標（LCD）のデザイン仕様と画面構成 */
   lcd: LCD_SPEC,
   /** 試験用ダイヤ（架空） */

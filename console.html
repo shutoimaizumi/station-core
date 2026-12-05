@@ -19,6 +19,7 @@
     <span class="sys-station" id="sys-station">博多駅 在来線</span>
   </div>
   <div class="sysbar-clock">
+    <span class="data-mode" id="data-mode" data-mode="sample" title="発車標の表示に使っているダイヤ">試験ダイヤ</span>
     <span class="clock-mode" id="clock-mode">実時間</span>
     <span class="clock-time" id="clock-time">--:--:--</span>
   </div>
@@ -39,6 +40,7 @@
   <button type="button" role="tab" class="tab" data-tab="dia" aria-selected="false"><kbd>F5</kbd>ダイヤ管理</button>
   <button type="button" role="tab" class="tab" data-tab="msg" aria-selected="false"><kbd>F6</kbd>案内文</button>
   <button type="button" role="tab" class="tab" data-tab="cfg" aria-selected="false"><kbd>F7</kbd>設定</button>
+  <button type="button" role="tab" class="tab" data-tab="tt" aria-selected="false"><kbd>F8</kbd>実ダイヤ</button>
 </nav>
 
 <main class="workspace">
@@ -53,6 +55,8 @@
             <button type="button" data-line="kagoshima_up" aria-pressed="false">鹿児島上り</button>
             <button type="button" data-line="kagoshima_down" aria-pressed="false">鹿児島下り</button>
             <button type="button" data-line="nagasaki" aria-pressed="false">長崎</button>
+            <button type="button" data-line="kyudai" aria-pressed="false">久大</button>
+            <button type="button" data-line="fukuhoku" aria-pressed="false">福北</button>
             <button type="button" data-line="other" aria-pressed="false">対象外</button>
           </div>
           <label class="chk"><input type="checkbox" id="chk-hide-departed">発車済みを隠す</label>
@@ -78,6 +82,7 @@
           <tbody id="train-tbody"></tbody>
         </table>
         <div class="empty" id="table-empty" hidden><p>列車が登録されていません。試験用ダイヤ（架空）を登録すると、すぐに発車標で表示を確認できます。</p><button type="button" class="btn btn-primary btn-lg" id="btn-empty-demo">試験用ダイヤを登録する</button><p>個別の列車は「新規登録」、ダイヤの読込・書出しは「ダイヤ管理」から行います。</p></div>
+        <div class="empty" id="table-empty-real" hidden><p>実ダイヤを表示中ですが、本日（営業日）に運転する列車が登録されていません。時刻表の登録・暦は「実ダイヤ」（F8）で行います。</p></div>
       </div>
     </div>
 
@@ -369,6 +374,17 @@
             <option value="700">太字</option>
           </select>
         </div>
+        <div class="field">
+          <label class="field-label" for="cfg-afterlast">実ダイヤ：終電後の表示</label>
+          <select id="cfg-afterlast" name="afterLastTrain">
+            <option value="next">翌営業日の始発から続けて表示（暫定）</option>
+            <option value="blank">表示しない</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="field-label">常設表示（キオスク）</span>
+          <label class="chk"><input type="checkbox" id="cfg-kiosk" name="kiosk">発車標は常に実時刻で表示し、初回案内を出さない</label>
+        </div>
         <div class="field"><label class="field-label" for="cfg-threshold">LED文字の点灯しきい値（0.2〜0.7）</label><input id="cfg-threshold" name="glyphThreshold" type="number" min="0.2" max="0.7" step="0.02" inputmode="decimal"></div>
       </form>
       <div class="form-actions">
@@ -385,6 +401,126 @@
     <div class="panel">
       <div class="panel-head"><h2>本システムについて</h2></div>
       <p class="note pad">STATION CORE は非公式の趣味用シミュレーターです。LCD発車標は JR九州 博多駅の実物写真を参考に再現していますが、公式の仕様ではありません。実際の鉄道運行・旅客案内・保安装置の制御には使用できません。表示の配色・書体・欄構成・英語表記などは実物の仕様を確認したものではなく、暫定の設計です。</p>
+    </div>
+  </section>
+
+  <!-- ===== 実ダイヤ（時刻表ベース） ===== -->
+  <section class="tabpanel" id="tab-tt" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>表示に使うダイヤ</h2><span class="hint" id="tt-mode-now"></span></div>
+      <div class="form-grid">
+        <div class="field">
+          <span class="field-label">ダイヤの区分</span>
+          <div class="seg" id="datamode-seg">
+            <button type="button" data-mode="sample">試験用・手動ダイヤ（架空）</button>
+            <button type="button" data-mode="real">実ダイヤ（時刻表ベース）</button>
+          </div>
+        </div>
+        <div class="field field-wide">
+          <table class="kv" id="tt-summary"></table>
+        </div>
+      </div>
+      <p class="note pad">実ダイヤは、利用者が自身で確認・登録した時刻表に基づく表示です。実際の運行状況（遅れ・運休・番線変更）は反映されません。登録したデータはこの端末のブラウザ内（駅・年代ごと）にのみ保存され、外部へ送信されません。時刻表の著作権・利用条件を確認のうえ、私的な範囲で利用してください（<code>docs/05_情報源と利用条件.md</code>）。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>時刻表の一括登録</h2><span class="hint">CSV または JSON。登録前に内容を確認します</span></div>
+      <div class="dia-actions">
+        <div class="action-group">
+          <h3>読込</h3>
+          <div class="inline">
+            <label class="btn file-btn">ファイルを選択<input type="file" id="tt-file" accept=".csv,.json,text/csv,application/json"></label>
+            <button type="button" class="btn" id="btn-tt-check">下欄の内容を確認</button>
+          </div>
+        </div>
+        <div class="action-group">
+          <h3>ひな形・書出し</h3>
+          <div class="inline">
+            <button type="button" class="btn" id="btn-tt-template">CSV ひな形</button>
+            <button type="button" class="btn" id="btn-tt-export-csv">登録済みを CSV で保存</button>
+          </div>
+        </div>
+        <div class="action-group">
+          <h3>ダイヤ情報（登録時に保存）</h3>
+          <div class="inline tt-meta">
+            <label class="field"><span class="field-label">改正日</span><input type="text" id="tt-revision" placeholder="2026-03-14" maxlength="10" inputmode="numeric"></label>
+            <label class="field"><span class="field-label">データ確認日</span><input type="text" id="tt-confirmed" placeholder="2026-12-05" maxlength="10" inputmode="numeric"></label>
+            <label class="field"><span class="field-label">情報取得元</span><input type="text" id="tt-source" maxlength="120" placeholder="例：駅掲出の時刻表（手入力）"></label>
+          </div>
+        </div>
+      </div>
+      <textarea id="tt-area" class="json-area" spellcheck="false" placeholder="時刻表の CSV または JSON を貼り付けて「下欄の内容を確認」を押します"></textarea>
+      <div class="log" id="tt-log" role="status"></div>
+      <div id="tt-preview" hidden>
+        <div class="tt-preview-head">
+          <span id="tt-preview-sum"></span>
+          <label class="chk"><input type="checkbox" id="tt-only-issues">問題のある行だけ表示</label>
+        </div>
+        <ul class="tt-file-errors" id="tt-file-errors"></ul>
+        <div class="table-wrap tt-preview-wrap">
+          <table class="grid" id="tt-preview-table">
+            <thead><tr><th>行</th><th>列車ID</th><th>発時刻</th><th>路線</th><th>種別</th><th>列番</th><th>列車名</th><th>行先</th><th>番線</th><th>運転日</th><th>確認結果</th></tr></thead>
+            <tbody id="tt-preview-tbody"></tbody>
+          </table>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="btn-tt-replace">置き換えて登録</button>
+          <button type="button" class="btn" id="btn-tt-merge">統合して登録（同じ列車IDは更新）</button>
+          <button type="button" class="btn" id="btn-tt-discard">取消</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-danger" id="btn-tt-clear">登録済みの時刻表を削除</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>暦・運転日</h2><span class="hint">営業日は日本時間の午前4時（設定の「営業日の区切り」）で切り替わります</span></div>
+      <div class="form-grid">
+        <div class="field field-wide"><table class="kv" id="cal-now"></table></div>
+        <div class="field">
+          <label class="field-label" for="cal-date">日付</label>
+          <input type="text" id="cal-date" placeholder="2026-12-31" maxlength="10" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label class="field-label" for="cal-type">適用するダイヤ</label>
+          <select id="cal-type">
+            <option value="">暦どおり（曜日・祝日）</option>
+            <option value="weekday">平日</option>
+            <option value="saturday">土曜</option>
+            <option value="sunday">日曜</option>
+            <option value="holiday">祝日</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="field-label">&nbsp;</span>
+          <button type="button" class="btn btn-primary" id="btn-cal-set">指定</button>
+        </div>
+      </div>
+      <table class="kv" id="cal-list"></table>
+      <div class="log" id="cal-log" role="status"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>バックアップ・復元</h2><span class="hint">この駅・年代のデータ全体（試験用ダイヤ・実ダイヤ・暦・運行情報・案内文・設定）</span></div>
+      <div class="dia-actions">
+        <div class="action-group">
+          <h3>バックアップ</h3>
+          <div class="inline"><button type="button" class="btn" id="btn-backup">ファイルに保存</button></div>
+        </div>
+        <div class="action-group">
+          <h3>復元</h3>
+          <div class="inline"><label class="btn file-btn">ファイルを選択<input type="file" id="restore-file" accept=".json,application/json"></label></div>
+        </div>
+      </div>
+      <div id="restore-preview" hidden>
+        <table class="kv" id="restore-sum"></table>
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger" id="btn-restore-apply">この内容で復元</button>
+          <button type="button" class="btn" id="btn-restore-cancel">取消</button>
+        </div>
+      </div>
+      <div class="log" id="backup-log" role="status"></div>
     </div>
   </section>
 </main>

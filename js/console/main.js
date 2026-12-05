@@ -5,7 +5,7 @@
  */
 import { openStation, haltIfUnavailable, applyStationLinks, fillStationSelect } from '../common/station.js';
 import { clockNow, setSimTime, rebaseClock, formatHHMMSS, secOfDayFromMs, normalizeHHMM } from '../core/time.js';
-import { TRAIN_TYPES, TRAIN_NAMES, DESTINATIONS, PLATFORMS, LINES, LINE_STATUS, LCD_LINE_IDS, findType, findStatus, findTrainName, findDestination, findLine, inferLine } from '../core/masters.js';
+import { TRAIN_TYPES, TRAIN_NAMES, DESTINATIONS, PLATFORMS, LINES, LINE_STATUS, TARGET_LINE_IDS, findType, findStatus, findTrainName, findDestination, findLine, inferLine } from '../core/masters.js';
 import { normalizeTrain, validateTrain, changePlatform, changeDestination, setStatus } from '../core/model.js';
 import { sortTrains, isDeparted, expectedServiceSec } from '../core/schedule.js';
 import { exportTimetableText, importTimetable, mergeTrains } from '../core/io.js';
@@ -13,6 +13,8 @@ import { scheduleOptions } from '../display/board.js';
 import { currentScreen, isDisrupted, clampInterval } from '../board/rotation.js';
 import { loadSampleTimetable } from '../core/demo.js';
 import { ANNOUNCE_MODES, AUDIO_CHANNELS } from '../audio/config.js';
+import { activeTrains, updateActiveTrain } from '../core/timetable.js';
+import { initTimetablePanel } from './timetable-panel.js';
 
 // 駅ごとの保存先を使う（準備中の駅が指定された場合は案内のみを表示して停止）
 const station = openStation();
@@ -42,15 +44,23 @@ function log(elId, text, kind = 'ok') {
   el.dataset.kind = kind;
 }
 
+// 係員操作の入口。実ダイヤでは営業日ごとの上書き、試験用ダイヤでは列車データを更新する
 function updateTrain(id, fn) {
-  store.update((s) => {
-    const i = s.trains.findIndex((t) => t.id === id);
-    if (i >= 0) s.trains[i] = fn(s.trains[i]);
-  });
+  const now = nowMs();
+  store.update((s) => updateActiveTrain(s, id, fn, now));
+}
+
+function isReal() {
+  return store.state.dataMode === 'real';
+}
+
+/** 操作卓で扱う列車（実ダイヤは当営業日に運転する列車） */
+function currentTrains() {
+  return activeTrains(store.state, nowMs());
 }
 
 function selectedTrain() {
-  return store.state.trains.find((t) => t.id === selectedId) || null;
+  return currentTrains().find((t) => t.id === selectedId) || null;
 }
 
 /* ======================= タブ ======================= */
@@ -65,10 +75,11 @@ function showTab(name) {
   layoutPreviews();
   if (name === 'msg') fillMessageForm();
   if (name === 'cfg') fillSettingsForm();
+  if (name === 'tt') ttPanel.render();
 }
 tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 document.addEventListener('keydown', (e) => {
-  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg' };
+  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg', F8: 'tt' };
   if (map[e.key] && !$('edit-dialog').open) {
     e.preventDefault();
     showTab(map[e.key]);
@@ -89,6 +100,10 @@ function renderSysbar() {
     modeEl.dataset.mode = 'real';
   }
   $('sys-station').textContent = `${st.settings.stationName.ja}駅 在来線`;
+  const dm = $('data-mode');
+  dm.textContent = st.dataMode === 'real' ? '実ダイヤ' : '試験ダイヤ';
+  dm.title = st.dataMode === 'real' ? '発車標は実ダイヤ（時刻表ベース）で表示中' : '発車標は試験用・手動ダイヤ（架空）で表示中';
+  dm.dataset.mode = st.dataMode;
   $('save-state').textContent = st.revision ? `保存済 #${st.revision}` : '未保存';
   const cur = currentScreen(st, Date.now());
   $('screen-ind').textContent = `画面 ${cur.id}（${cur.sequence.join('→')}）`;
@@ -111,7 +126,8 @@ function renderTable() {
   const now = nowMs();
   const hide = st.settings.hideDepartedInConsole;
   $('chk-hide-departed').checked = hide;
-  const sorted = sortTrains(st.trains, opts.dayStartSec);
+  const all = activeTrains(st, now);
+  const sorted = sortTrains(all, opts.dayStartSec);
   const rows = [];
   let shown = 0;
   let nextMarked = false;
@@ -133,7 +149,9 @@ function renderTable() {
     if (t.coupled) name += `<span class="coupled">＋${esc(t.coupled.name.ja)}</span>`;
     const plat = t.originalPlatform
       ? `<span class="plat-chg">${esc(t.platform)}</span><span class="plat-orig">${esc(t.originalPlatform)}</span>`
-      : esc(t.platform);
+      : t.platform
+        ? esc(t.platform)
+        : '<span class="plat-unk" title="番線未確認">－</span>';
     rows.push(
       `<tr data-id="${esc(t.id)}" class="${cls}">` +
         `<td class="c-time num">${esc(t.dep)}</td>` +
@@ -149,8 +167,11 @@ function renderTable() {
     );
   }
   $('train-tbody').innerHTML = rows.join('');
-  $('table-empty').hidden = st.trains.length > 0;
-  $('train-count').textContent = `${shown} 本表示／全 ${st.trains.length} 本`;
+  $('table-empty').hidden = all.length > 0 || isReal();
+  $('table-empty-real').hidden = all.length > 0 || !isReal();
+  $('train-count').textContent = `${shown} 本表示／全 ${all.length} 本${isReal() ? '（本日運転分）' : ''}`;
+  // 実ダイヤでは時刻表そのものは操作卓から編集しない（一括登録で管理）
+  $('btn-new').disabled = isReal();
   for (const b of $('line-filter').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.line === lineFilter));
 }
 
@@ -162,7 +183,7 @@ $('train-tbody').addEventListener('click', (e) => {
 });
 $('train-tbody').addEventListener('dblclick', (e) => {
   const tr = e.target.closest('tr[data-id]');
-  if (tr) openEditor(tr.dataset.id);
+  if (tr && !isReal()) openEditor(tr.dataset.id);
 });
 $('line-filter').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-line]');
@@ -201,7 +222,7 @@ function renderOps() {
     `<span class="sum-time num">${esc(t.dep)}</span>${expected ? `<span class="sum-exp">${esc(expected)}</span>` : ''}` +
     `<span class="type-tag type-${esc(t.type)}">${esc(type.ja)}</span>` +
     `<span class="sum-name">${esc(name)}</span><span class="sum-dest">${esc(t.dest.ja)}行</span>` +
-    `<span class="sum-plat">${esc(t.platform)}番線${t.originalPlatform ? `（変更前 ${esc(t.originalPlatform)}）` : ''}</span>` +
+    `<span class="sum-plat">${t.platform ? `${esc(t.platform)}番線` : '番線未確認'}${t.originalPlatform ? `（変更前 ${esc(t.originalPlatform)}）` : ''}</span>` +
     (t.originalDest ? `<span class="sum-exp">行先変更（元 ${esc(t.originalDest.ja)}）</span>` : '') +
     (t.coupled ? `<span class="sum-plat">併結 ${esc(t.coupled.name.ja)} ${esc(t.coupled.dest.ja)}行</span>` : '') +
     `<span class="line-tag line-${esc(t.line)}">${esc(findLine(t.line).short)}</span>` +
@@ -212,6 +233,8 @@ function renderOps() {
     b.disabled = t.cancelled && b.dataset.status !== 'none';
   }
   $('btn-dest-restore').disabled = !t.originalDest;
+  $('btn-edit').disabled = isReal();
+  $('btn-delete').disabled = isReal();
   $('btn-cancel-toggle').textContent = t.cancelled ? '運休解除' : '運休設定';
   $('btn-cancel-toggle').classList.toggle('on', t.cancelled);
   renderPlatformButtons(t);
@@ -219,7 +242,7 @@ function renderOps() {
 
 function renderPlatformButtons(t) {
   const set = new Set(PLATFORMS);
-  if (t) set.add(t.platform);
+  if (t && t.platform) set.add(t.platform);
   const list = [...set].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
   $('plat-ctl').innerHTML =
     list
@@ -261,7 +284,7 @@ $('btn-cancel-toggle').addEventListener('click', () => {
   updateTrain(t.id, (x) => ({ ...x, cancelled: !x.cancelled, status: 'none', statusAt: null }));
 });
 
-$('btn-edit').addEventListener('click', () => selectedId && openEditor(selectedId));
+$('btn-edit').addEventListener('click', () => selectedId && !isReal() && openEditor(selectedId));
 
 $('btn-dest-change').addEventListener('click', () => {
   const t = selectedTrain();
@@ -278,7 +301,7 @@ $('btn-dest-restore').addEventListener('click', () => {
 
 $('btn-delete').addEventListener('click', () => {
   const t = selectedTrain();
-  if (!t) return;
+  if (!t || isReal()) return;
   if (!confirm(`${t.dep} ${t.dest.ja}行（${t.trainNo || '列番なし'}）を削除します。よろしいですか。`)) return;
   store.update((s) => {
     s.trains = s.trains.filter((x) => x.id !== t.id);
@@ -420,7 +443,7 @@ form.addEventListener('submit', (e) => {
   scrollToSelected();
 });
 
-$('btn-new').addEventListener('click', () => openEditor(null));
+$('btn-new').addEventListener('click', () => !isReal() && openEditor(null));
 
 function scrollToSelected() {
   const tr = document.querySelector(`#train-tbody tr[data-id="${CSS.escape(selectedId || '')}"]`);
@@ -576,6 +599,12 @@ $('btn-import-text').addEventListener('click', () => applyImport($('json-area').
 $('btn-clear-status').addEventListener('click', () => {
   store.update((s) => {
     s.trains = s.trains.map((t) => ({ ...t, status: 'none', statusAt: null }));
+    // 実ダイヤの係員操作（状態）も解除する
+    for (const [k, o] of Object.entries(s.overrides || {})) {
+      delete o.status;
+      delete o.statusAt;
+      if (!Object.keys(o).length) delete s.overrides[k];
+    }
   });
   log('dia-log', '全列車の状態を解除しました。');
 });
@@ -648,6 +677,8 @@ function fillSettingsForm() {
     cfg[k].value = s[k];
   }
   cfg.fontWeight.value = s.fontWeight;
+  cfg.afterLastTrain.value = s.afterLastTrain;
+  cfg.kiosk.checked = s.kiosk;
 }
 
 function clampNum(v, min, max, def) {
@@ -656,7 +687,7 @@ function clampNum(v, min, max, def) {
   return Math.min(max, Math.max(min, n));
 }
 
-$('btn-cfg-save').addEventListener('click', () => {
+function saveSettings() {
   const d = store.state.settings;
   store.update((s) => {
     s.settings = {
@@ -669,10 +700,21 @@ $('btn-cfg-save').addEventListener('click', () => {
       scrollDotsPerSec: Math.round(clampNum(cfg.scrollDotsPerSec.value, 8, 200, d.scrollDotsPerSec)),
       fontWeight: cfg.fontWeight.value === '400' ? '400' : '700',
       glyphThreshold: clampNum(cfg.glyphThreshold.value, 0.2, 0.7, d.glyphThreshold),
+      afterLastTrain: cfg.afterLastTrain.value === 'blank' ? 'blank' : 'next',
+      kiosk: cfg.kiosk.checked,
     };
   });
+}
+
+$('btn-cfg-save').addEventListener('click', () => {
+  saveSettings();
   fillSettingsForm();
   log('cfg-log', '設定を保存しました。');
+});
+// 設定は変更した時点で自動保存する（常設利用で保存忘れを防ぐ）
+cfg.addEventListener('change', () => {
+  saveSettings();
+  log('cfg-log', '設定を自動保存しました。');
 });
 
 $('btn-reset-all').addEventListener('click', () => {
@@ -758,7 +800,7 @@ $('btn-lang-save').addEventListener('click', () => {
 
 /* ======================= 運行情報 ======================= */
 function buildOperationForm() {
-  $('opline-grid').innerHTML = LCD_LINE_IDS.map((id) => {
+  $('opline-grid').innerHTML = TARGET_LINE_IDS.map((id) => {
     const l = findLine(id);
     return `<div class="opline" data-line="${id}">
       <h3>${esc(l.ja)}<span class="hint">${esc(l.dirJa)}</span></h3>
@@ -812,7 +854,7 @@ $('btn-op-save').addEventListener('click', () => {
 
 $('btn-op-normal').addEventListener('click', () => {
   store.update((s) => {
-    for (const id of LCD_LINE_IDS) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
+    for (const id of TARGET_LINE_IDS) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
     s.operation.simulated = false;
   });
   fillOperationForm();
@@ -829,12 +871,13 @@ $('btn-sim-disrupt').addEventListener('click', () => {
     s.operation.lines.kagoshima_down = { status: 'suspended', reason: { ja: '架空の設備点検', en: 'a simulated inspection' }, resumeEta: eta };
     const saved = s.operation.simDelays || {};
     let n = 0;
-    s.trains = s.trains.map((t) => {
-      if (t.line !== 'kagoshima_down' || isDeparted(t, now, opts) || n >= 6) return t;
+    const targets = sortTrains(activeTrains(s, now), opts.dayStartSec).filter((t) => t.line === 'kagoshima_down' && !isDeparted(t, now, opts)).slice(0, 6);
+    for (const t of targets) {
       n += 1;
       if (!(t.id in saved)) saved[t.id] = t.delay;
-      return { ...t, delay: Math.max(t.delay, 15 + n * 5) };
-    });
+      const d = Math.max(t.delay, 15 + n * 5);
+      updateActiveTrain(s, t.id, (x) => ({ ...x, delay: d }), now);
+    }
     s.operation.simDelays = saved;
   });
   fillOperationForm();
@@ -846,8 +889,9 @@ $('btn-sim-clear').addEventListener('click', () => {
     const saved = s.operation.simDelays || {};
     s.operation.simulated = false;
     s.operation.simDelays = {};
-    for (const id of LCD_LINE_IDS) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
-    s.trains = s.trains.map((t) => (t.id in saved ? { ...t, delay: saved[t.id] } : t));
+    for (const id of TARGET_LINE_IDS) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
+    const now = nowMs();
+    for (const [id, d] of Object.entries(saved)) updateActiveTrain(s, id, (x) => ({ ...x, delay: d }), now);
   });
   fillOperationForm();
   log('op-log', '模擬輸送障害を解除しました。');
@@ -857,13 +901,15 @@ $('btn-sim-clear').addEventListener('click', () => {
 function renderAll() {
   layoutPreviews();
   renderSysbar();
-  $('dia-count').textContent = `登録 ${store.state.trains.length} 本`;
+  $('dia-count').textContent = `試験用ダイヤ 登録 ${store.state.trains.length} 本${isReal() ? '（現在は実ダイヤを表示中）' : ''}`;
+  if (!$('tab-tt').hidden) ttPanel.render();
   renderTable();
   renderOps();
   if (!$('tab-dia').hidden) renderClockControls();
   if (!$('tab-view').hidden) renderViewControls();
 }
 
+const ttPanel = initTimetablePanel({ store, station, nowMs, log, esc, onModeChange: () => (selectedId = null) });
 store.subscribe(() => renderAll());
 fillMasters();
 buildOperationForm();

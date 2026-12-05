@@ -9,7 +9,8 @@
 import { defaultAudioConfig, migrateAudioConfig } from '../audio/config.js';
 import { SCHEMA_VERSION, normalizeTrain } from './model.js';
 import { defaultClockState } from './time.js';
-import { LED_COLORS, LCD_LINE_IDS, findLineStatus } from './masters.js';
+import { LED_COLORS, TARGET_LINE_IDS, findLineStatus } from './masters.js';
+import { defaultTimetable, normalizeTimetable, defaultCalendar, AFTER_LAST_MODES } from './timetable.js';
 
 /** 旧保存先（Ver.0.1.0）。現在は各画面が駅ごとのキー（js/stations/registry.js の stationStorageKey）を指定する。 */
 export const STORAGE_KEY = 'stationcore:v1:state';
@@ -30,6 +31,10 @@ export function defaultSettings() {
     hideDepartedInConsole: true,
     /** 表示言語：'ja' 日本語固定（初期設定）／'en' 英語固定／'auto' 日英自動切替 */
     langMode: 'ja',
+    /** 終電後の表示：'next' 翌営業日の始発から続けて表示（暫定の既定）／'blank' 表示しない */
+    afterLastTrain: 'next',
+    /** 常設運転：発車標・LED表示は模擬時刻を使わず常に実時刻（日本標準時）で動作し、初回案内を出さない */
+    kiosk: false,
   };
 }
 
@@ -51,14 +56,14 @@ function defaultLineOperation() {
 /** 運行情報（路線ごとの運行状況）。手動入力・模擬輸送障害で設定する。 */
 export function defaultOperation() {
   const lines = {};
-  for (const id of LCD_LINE_IDS) lines[id] = defaultLineOperation();
+  for (const id of TARGET_LINE_IDS) lines[id] = defaultLineOperation();
   return { lines, simulated: false, simDelays: {} };
 }
 
 function migrateOperation(raw) {
   const def = defaultOperation();
   if (!raw || typeof raw !== 'object' || !raw.lines) return def;
-  for (const id of LCD_LINE_IDS) {
+  for (const id of TARGET_LINE_IDS) {
     const l = raw.lines[id] || {};
     def.lines[id] = {
       status: findLineStatus(l.status).id,
@@ -91,12 +96,21 @@ export function defaultState() {
     operation: defaultOperation(),
     /** 音声設定（初期設定はすべて OFF。表示更新とは独立） */
     audio: defaultAudioConfig(),
+    /** 表示に使うダイヤ：'sample' 試験用・手動ダイヤ（trains）／'real' 実ダイヤ（timetable から営業日ごとに展開） */
+    dataMode: 'sample',
+    /** 実ダイヤ（時刻表）。試験用ダイヤ（trains）とは別に保持し、切り替えても互いに消えない */
+    timetable: defaultTimetable(),
+    /** 実ダイヤに対する係員操作（"列車ID@営業日" → 変更項目） */
+    overrides: {},
+    /** 暦の個別指定 */
+    calendar: defaultCalendar(),
   };
 }
 
 /**
  * 保存データを現行スキーマへ正規化する（欠落項目の補完、将来の移行処理の入口）。
  * v1 → v2：列車に line / coupled / originalDest、状態に board / operation、設定に langMode を追加。
+ * v2 → v3：dataMode / timetable / overrides / calendar、設定に afterLastTrain / kiosk を追加（既定値で補完）。
  */
 export function migrateState(raw) {
   const def = defaultState();
@@ -111,7 +125,16 @@ export function migrateState(raw) {
     board: { ...def.board, ...(raw.board || {}) },
     operation: migrateOperation(raw.operation),
     audio: migrateAudioConfig(raw.audio),
+    dataMode: raw.dataMode === 'real' ? 'real' : 'sample',
+    timetable: normalizeTimetable(raw.timetable),
+    overrides: raw.overrides && typeof raw.overrides === 'object' && !Array.isArray(raw.overrides) ? raw.overrides : {},
+    calendar: {
+      dayTypeOverrides:
+        raw.calendar && raw.calendar.dayTypeOverrides && typeof raw.calendar.dayTypeOverrides === 'object' ? { ...raw.calendar.dayTypeOverrides } : {},
+    },
   };
+  if (!AFTER_LAST_MODES.some((m) => m.id === s.settings.afterLastTrain)) s.settings.afterLastTrain = 'next';
+  s.settings.kiosk = s.settings.kiosk === true;
   // schemaVersion 1 → 2：路線区分・併結・行先変更は normalizeTrain で補完される
   s.trains = Array.isArray(raw.trains) ? raw.trains.map((t) => normalizeTrain(t)) : [];
   s.revision = Number.isFinite(raw.revision) ? raw.revision : 0;

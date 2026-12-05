@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { parseHHMM, formatHHMM, normalizeHHMM, toServiceSec, clockNow, setSimTime, rebaseClock, defaultClockState } from '../../js/core/time.js';
+import { parseHHMM, formatHHMM, normalizeHHMM, toServiceSec, clockNow, setSimTime, rebaseClock, defaultClockState, jstMs } from '../../js/core/time.js';
 import { normalizeTrain, validateTrain, changePlatform, setStatus } from '../../js/core/model.js';
 import { sortTrains, isDeparted, upcomingTrains, rowContent, buildMessages, langAt } from '../../js/core/schedule.js';
 import { exportTimetable, importTimetable, mergeTrains, TIMETABLE_FORMAT } from '../../js/core/io.js';
@@ -10,7 +10,7 @@ import { createStore, createMemoryStorage, migrateState, STORAGE_KEY } from '../
 import { LED_COLORS } from '../../js/core/masters.js';
 
 /** ローカル時刻 h:m:s のミリ秒（日付は固定） */
-const at = (h, m, s = 0) => new Date(2026, 11, 5, h, m, s).getTime();
+const at = (h, m, s = 0) => jstMs(2026, 12, 5, h, m, s);
 const train = (o) => normalizeTrain({ type: 'local', dest: { ja: '小倉', en: 'Kokura' }, platform: '1', ...o });
 
 /* ---------- time ---------- */

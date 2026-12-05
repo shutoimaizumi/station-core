@@ -4,8 +4,9 @@
  */
 import { Bitmap } from '../led/bitmap.js';
 import { drawText, composeLine } from '../led/font.js';
-import { LED_COLORS, LCD_LINE_IDS, findLine, findLineStatus } from '../core/masters.js';
-import { upcomingTrains, rowContent, buildMessages } from '../core/schedule.js';
+import { LED_COLORS, TARGET_LINE_IDS, findLine, findLineStatus } from '../core/masters.js';
+import { rowContent, buildMessages } from '../core/schedule.js';
+import { boardTrains } from '../core/timetable.js';
 import { formatHHMM, secOfDayFromMs } from '../core/time.js';
 import { BOARD_W, CLOCK_W, LINE_H, FIELDS, FIELD_ORDER } from './layout.js';
 
@@ -55,7 +56,7 @@ export function composeNotice(raster, text) {
  */
 export function composeBoard(raster, state, nowMs, lang, blinkOn) {
   const s = state.settings;
-  const trains = upcomingTrains(state.trains, nowMs, scheduleOptions(s));
+  const trains = boardTrains(state, nowMs, scheduleOptions(s));
   const n = Math.max(1, Math.min(10, s.boardRows | 0));
   const shown = trains.slice(0, n);
   const rows = [];
@@ -72,8 +73,15 @@ export function composeBoard(raster, state, nowMs, lang, blinkOn) {
 /** スクロール表示する案内文の横長ビットマップ。案内がなければ null。 */
 export function composeMessage(raster, state, nowMs, lang) {
   const s = state.settings;
-  const trains = upcomingTrains(state.trains, nowMs, scheduleOptions(s));
+  const trains = boardTrains(state, nowMs, scheduleOptions(s));
   const segs = buildMessages(trains, state.message, lang, { autoNotices: s.autoNotices, operation: state.operation });
+  // 実ダイヤ表示中は、時刻表に基づく表示であることを案内に含める
+  if (state.dataMode === 'real') {
+    segs.push({
+      text: lang === 'en' ? 'Departure times are based on the timetable and may differ from actual operations.' : 'この表示は時刻表に基づくもので、実際の運行状況とは異なる場合があります。',
+      color: LED_COLORS.GREEN,
+    });
+  }
   if (!segs.length) return null;
   return composeLine(Bitmap, raster, segs, LINE_H, { gap: 48 });
 }
@@ -101,12 +109,12 @@ export function composeInfoBoard(raster, state, nowMs, lang, blinkOn) {
   const n = Math.max(1, Math.min(10, s.boardRows | 0));
   const rows = [];
   const op = state.operation;
-  for (const id of LCD_LINE_IDS) {
+  for (const id of TARGET_LINE_IDS) {
     const l = op && op.lines[id];
     if (l && l.status !== 'normal') rows.push(composeLineStatus(raster, id, l, lang));
   }
   if (!rows.length) rows.push(composeNotice(raster, lang === 'en' ? 'All lines: normal service' : '各線とも平常どおり運転しています'));
-  const affected = upcomingTrains(state.trains, nowMs, scheduleOptions(s)).filter(
+  const affected = boardTrains(state, nowMs, scheduleOptions(s)).filter(
     (t) => t.cancelled || t.delay > 0 || t.originalPlatform || t.originalDest,
   );
   for (const t of affected) {

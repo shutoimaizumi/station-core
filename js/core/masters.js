@@ -23,7 +23,7 @@ export function findType(id) {
 
 /**
  * 路線区分（LCD発車標の表示対象）。
- * 博多駅から見た方面区分。福北ゆたか線などの対象外の列車は 'other'。
+ * 博多駅から見た方面区分。試験用ダイヤで行先から推定できない列車は 'other'。
  * 見出しの方面表記は暫定。
  */
 export const LINES = Object.freeze([
@@ -31,10 +31,20 @@ export const LINES = Object.freeze([
   { id: 'kagoshima_up', ja: '鹿児島本線上り', en: 'Kagoshima Line', dirJa: '小倉・門司港／中津・大分方面', dirEn: 'for Kokura, Mojiko / Nakatsu, Oita', short: '鹿児島上り', provisional: true },
   { id: 'kagoshima_down', ja: '鹿児島本線下り', en: 'Kagoshima Line', dirJa: '久留米・大牟田／日田・由布院方面', dirEn: 'for Kurume, Omuta / Hita, Yufuin', short: '鹿児島下り' },
   { id: 'nagasaki', ja: '長崎本線', en: 'Nagasaki Line', dirJa: '佐賀・長崎／佐世保方面', dirEn: 'for Saga, Nagasaki / Sasebo', short: '長崎' },
+  // Phase 2B 追加。博多駅の発車標での見出し・方面表記・表示画面は未確認（暫定）
+  { id: 'kyudai', ja: '久大本線', en: 'Kyudai Line', dirJa: '久留米・日田・由布院方面', dirEn: 'for Kurume, Hita, Yufuin', short: '久大', provisional: true },
+  { id: 'fukuhoku', ja: '福北ゆたか線', en: 'Fukuhoku Yutaka Line', dirJa: '吉塚・新飯塚・直方方面', dirEn: 'for Yoshizuka, Shin-Iizuka, Nogata', short: '福北', provisional: true },
   { id: 'other', ja: '対象外', en: 'Other', dirJa: '', dirEn: '', short: '対象外' },
 ])
 
+/** LCD発車標の見出しを持つ路線（Phase 2 の画面構成） */
 export const LCD_LINE_IDS = Object.freeze(['kagoshima_up', 'kagoshima_down', 'nagasaki']);
+
+/**
+ * 管理対象の路線（運行情報・実ダイヤの路線区分）。
+ * 実ダイヤでは路線を行先から推定せず、データで明示する。
+ */
+export const TARGET_LINE_IDS = Object.freeze(['kagoshima_up', 'kagoshima_down', 'nagasaki', 'kyudai', 'fukuhoku']);
 
 export function findLine(id) {
   return LINES.find((l) => l.id === id) || null;

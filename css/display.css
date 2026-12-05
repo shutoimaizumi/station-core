@@ -214,3 +214,18 @@ body.embed .board { border-width: 1px; }
 .first-run-err { color: #b3261e; font-weight: 700; margin: 8px 0 0; }
 .first-run-err:empty { display: none; }
 
+
+/* 表示しているダイヤの区分（実ダイヤ：時刻表に基づく表示／試験用ダイヤ：架空） */
+.source-badge {
+  position: fixed;
+  left: 6px;
+  bottom: 4px;
+  font: 11px/1.4 "Hiragino Sans", "Noto Sans JP", "IPAGothic", sans-serif;
+  color: #9fb0bc;
+  border: 1px solid #3a4650;
+  background: #000;
+  padding: 0 6px;
+  z-index: 20;
+  pointer-events: none;
+}
+.embed .source-badge { display: none; }

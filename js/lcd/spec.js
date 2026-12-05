@@ -98,7 +98,8 @@ export const LCD_SPEC = Object.freeze({
       id: 'B',
       label: '鹿児島本線下り・長崎本線',
       sections: [
-        { line: 'kagoshima_down', rows: 5 },
+        // 見出しの方面表記（写真：日田・由布院方面を含む）から、久大本線直通列車もこの欄に表示する
+        { line: 'kagoshima_down', lines: ['kagoshima_down', 'kyudai'], rows: 5 },
         { line: 'nagasaki', rows: 2 },
       ],
     }),

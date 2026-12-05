@@ -2,6 +2,9 @@
  * メニュー（index.html）：駅の選択と各画面へのリンク
  */
 import { STATIONS, resolveStation, saveSelectedStation, migrateLegacyStorage, withStation } from '../stations/registry.js';
+import { registerOffline } from '../common/offline.js';
+
+registerOffline();
 
 const storage = window.localStorage;
 migrateLegacyStorage(storage);

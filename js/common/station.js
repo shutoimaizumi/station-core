@@ -17,9 +17,12 @@ import {
   saveSelectedStation,
 } from '../stations/registry.js';
 
+import { registerOffline } from './offline.js';
+
 const PAGE_RE = /^(?:\.\/)?(?:index|console|board|display)\.html(?:[?#]|$)/;
 
 export function openStation(win = window) {
+  registerOffline(win);
   const storage = win.localStorage;
   migrateLegacyStorage(storage);
   const ctx = resolveStation(win.location.search, storage);
