@@ -5,7 +5,7 @@
 import { findType, findStatus, PLATFORMS, findLine, inferLine } from './masters.js';
 import { normalizeHHMM } from './time.js';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 let idSeq = 0;
 export function generateId(now = Date.now()) {

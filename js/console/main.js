@@ -12,7 +12,10 @@ import { exportTimetableText, importTimetable, mergeTrains } from '../core/io.js
 import { scheduleOptions } from '../display/board.js';
 import { currentScreen, isDisrupted, clampInterval } from '../board/rotation.js';
 import { loadSampleTimetable } from '../core/demo.js';
-import { ANNOUNCE_MODES, AUDIO_CHANNELS } from '../audio/config.js';
+import { initAudioPanel } from './audio-panel.js';
+import { interiorStatusKey } from '../common/interior.js';
+import { stationStorageKey } from '../stations/registry.js';
+import { validHHMM } from '../audio/config.js';
 import { activeTrains, updateActiveTrain } from '../core/timetable.js';
 import { initTimetablePanel } from './timetable-panel.js';
 
@@ -76,10 +79,14 @@ function showTab(name) {
   if (name === 'msg') fillMessageForm();
   if (name === 'cfg') fillSettingsForm();
   if (name === 'tt') ttPanel.render();
+  if (name === 'audio') {
+    audioPanel.render();
+    audioPanel.refreshSounds();
+  }
 }
 tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 document.addEventListener('keydown', (e) => {
-  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg', F8: 'tt' };
+  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg', F8: 'tt', F9: 'audio' };
   if (map[e.key] && !$('edit-dialog').open) {
     e.preventDefault();
     showTab(map[e.key]);
@@ -659,17 +666,75 @@ $('btn-msg-save').addEventListener('click', () => {
 
 /* ======================= 設定 ======================= */
 const cfg = $('cfg-form');
-function renderAudioStatus() {
-  const a = store.state.audio;
-  const on = (b) => (b ? 'ON' : 'OFF');
-  const mode = ANNOUNCE_MODES.find((m) => m.id === a.announce.mode);
-  const rows = [['音声全体', on(a.master)], ['列車放送の対象', mode ? mode.ja : '-']];
-  for (const c of AUDIO_CHANNELS) rows.push([c.ja, `${on(a.channels[c.id].enabled)}（音量 ${a.channels[c.id].volume}）`]);
-  $('audio-status').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+const intForm = $('int-form');
+function fillInteriorForm() {
+  const i = store.state.interior;
+  intForm.keepAwake.checked = i.keepAwake;
+  intForm.dimEnabled.checked = i.dim.enabled;
+  if (document.activeElement !== intForm.dimFrom) intForm.dimFrom.value = i.dim.from;
+  if (document.activeElement !== intForm.dimTo) intForm.dimTo.value = i.dim.to;
+  if (document.activeElement !== intForm.dimLevel) intForm.dimLevel.value = i.dim.level;
+  intForm.reloadEnabled.checked = i.dailyReload.enabled;
+  if (document.activeElement !== intForm.reloadAt) intForm.reloadAt.value = i.dailyReload.at;
 }
+const WAKE_JA = {
+  active: '有効（画面を消灯させません）',
+  released: '解除されました（画面に触れると取り直します）',
+  denied: 'ブラウザに拒否されました（省電力モード・電池残量などが原因のことがあります）',
+  unsupported: '非対応のブラウザです（端末の自動ロックを「なし」にしてください）',
+  off: '使用していません（設定が OFF）',
+};
+function renderCompat() {
+  const yn = (b) => (b ? '対応' : '非対応');
+  const rows = [];
+  rows.push(['このブラウザ：画面スリープ抑止（Wake Lock）', yn('wakeLock' in navigator)]);
+  rows.push(['このブラウザ：全画面表示', yn(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)]);
+  rows.push(['このブラウザ：音声出力（Web Audio）', yn(globalThis.AudioContext || globalThis.webkitAudioContext)]);
+  const voices = 'speechSynthesis' in window && speechSynthesis.getVoices ? speechSynthesis.getVoices().filter((v) => /^ja(-|_|$)/i.test(v.lang)).length : 0;
+  rows.push(['このブラウザ：音声合成（日本語の声）', 'speechSynthesis' in window ? (voices ? `対応（日本語の声 ${voices} 件）` : '日本語の声が見つかりません') : '非対応']);
+  rows.push(['このブラウザ：音源の保存（IndexedDB）', yn('indexedDB' in window)]);
+  rows.push(['このブラウザ：オフライン（Service Worker）', yn('serviceWorker' in navigator)]);
+  let board = null;
+  try {
+    board = JSON.parse(localStorage.getItem(interiorStatusKey(stationStorageKey(station.id, station.editionId))) || 'null');
+  } catch {
+    board = null;
+  }
+  if (board && Date.now() - board.at < 90000) {
+    rows.push([`発車標の画面（${board.page}）：画面スリープ抑止`, board.wakeSupported ? WAKE_JA[board.wake] || board.wake : WAKE_JA.unsupported]);
+  } else {
+    rows.push(['発車標の画面：画面スリープ抑止', '発車標の画面が開かれていないため確認できません（同じ端末のブラウザで発車標を開くと表示されます）']);
+  }
+  $('int-compat').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  $('int-compat-note').textContent = '非対応の端末でも、表示は通常どおり続きます（機能だけが働きません）';
+}
+setInterval(() => {
+  if (!$('tab-cfg').hidden) renderCompat();
+}, 3000);
+
+intForm.addEventListener('change', (ev) => {
+  if (ev && ev.target === intForm.reloadEnabled && intForm.reloadEnabled.checked && store.state.audio.master) {
+    if (!confirm('定時再読み込みを ON にします。再読み込みのたびにブラウザの仕様で音声再生の許可が失われ、発車標の画面を一度タップするまで音響が鳴らなくなります（表示は続きます）。よろしいですか。')) {
+      intForm.reloadEnabled.checked = false;
+      return;
+    }
+  }
+  store.update((s) => {
+    const i = s.interior;
+    i.keepAwake = intForm.keepAwake.checked;
+    i.dim.enabled = intForm.dimEnabled.checked;
+    if (validHHMM(intForm.dimFrom.value)) i.dim.from = intForm.dimFrom.value;
+    if (validHHMM(intForm.dimTo.value)) i.dim.to = intForm.dimTo.value;
+    i.dim.level = Math.round(clampNum(intForm.dimLevel.value, 0, 90, i.dim.level));
+    i.dailyReload.enabled = intForm.reloadEnabled.checked;
+    if (validHHMM(intForm.reloadAt.value)) i.dailyReload.at = intForm.reloadAt.value;
+  });
+  log('int-log', '常設表示の設定を保存しました。');
+});
 
 function fillSettingsForm() {
-  renderAudioStatus();
+  fillInteriorForm();
+  renderCompat();
   const s = store.state.settings;
   cfg.stationJa.value = s.stationName.ja;
   cfg.stationEn.value = s.stationName.en;
@@ -903,12 +968,14 @@ function renderAll() {
   renderSysbar();
   $('dia-count').textContent = `試験用ダイヤ 登録 ${store.state.trains.length} 本${isReal() ? '（現在は実ダイヤを表示中）' : ''}`;
   if (!$('tab-tt').hidden) ttPanel.render();
+  if (!$('tab-audio').hidden) audioPanel.render();
   renderTable();
   renderOps();
   if (!$('tab-dia').hidden) renderClockControls();
   if (!$('tab-view').hidden) renderViewControls();
 }
 
+const audioPanel = initAudioPanel({ store, station, currentTrains, log, esc });
 const ttPanel = initTimetablePanel({ store, station, nowMs, log, esc, onModeChange: () => (selectedId = null) });
 store.subscribe(() => renderAll());
 fillMasters();
@@ -927,4 +994,4 @@ setInterval(() => {
   }
 }, 250);
 
-window.__stationCoreConsole = { store };
+window.__stationCoreConsole = { store, audioPanel };

@@ -498,3 +498,26 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .seg button:focus
 .issues .warn { color: var(--warn); }
 .btn-sm { min-height: 44px; padding: 2px 10px; font-size: 14px; }
 #restore-preview { padding: 0 0 8px; }
+
+/* ---------- 音響（F9） ---------- */
+#tab-audio > .panel, #tab-cfg > .panel { flex-shrink: 0; }
+.seg-wrap { flex-wrap: wrap; }
+.au-channels { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; }
+.au-ch { display: grid; grid-template-columns: minmax(180px, 1fr) auto minmax(220px, 1fr); gap: 12px; align-items: center; border: 1px solid var(--line-soft); background: #f3f4f2; padding: 6px 10px; }
+.au-ch-name { font-weight: 700; }
+.au-vol { display: flex; align-items: center; gap: 8px; }
+.au-vol input[type=range] { flex: 1; min-height: 44px; }
+.au-vol output { width: 3ch; text-align: right; }
+.au-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; padding: 8px 12px 12px; }
+.au-tpl textarea { width: 100%; font: inherit; font-size: 16px; resize: vertical; }
+.au-lib-wrap { max-height: 280px; flex: none; }
+.au-act { white-space: nowrap; text-align: right; }
+.au-act .btn { margin-left: 6px; min-height: 44px; }
+#au-filter[hidden] { display: none; }
+#tab-audio input[type=time], #tab-audio input[type=number], #tab-audio input[type=text], #tab-audio select, #int-form input { font-size: 16px; min-height: 44px; }
+.au-tpl { display: flex; flex-direction: column; gap: 4px; }
+.au-preview { margin: 0 12px 8px; padding: 8px 10px; background: #fff; border: 1px solid var(--line-soft); font-size: 14px; line-height: 1.7; min-height: 1.5em; }
+.au-preview:empty { display: none; }
+.au-builtin { margin: 0 12px 10px; font-size: 14px; }
+.au-builtin summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+#int-compat th { text-align: left; font-weight: 700; padding-right: 16px; white-space: nowrap; vertical-align: top; }

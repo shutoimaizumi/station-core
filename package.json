@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/unit/*.test.mjs",
-    "test:e2e": "node tests/e2e/run.cjs && node tests/e2e/phase2.cjs && node tests/e2e/phase2b.cjs",
+    "test:e2e": "node tests/e2e/run.cjs && node tests/e2e/phase2.cjs && node tests/e2e/phase2b.cjs && node tests/e2e/phase3.cjs && node tests/e2e/phase3b.cjs",
     "serve": "node tools/serve.mjs",
-    "sample": "node tools/generate-sample.mjs > data/sample-timetable.json"
+    "sample": "node tools/generate-sample.mjs > data/sample-timetable.json",
+    "test:soak": "node tests/e2e/soak.cjs"
   },
   "engines": {
     "node": ">=20"

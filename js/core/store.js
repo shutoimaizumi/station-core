@@ -10,6 +10,7 @@ import { defaultAudioConfig, migrateAudioConfig } from '../audio/config.js';
 import { SCHEMA_VERSION, normalizeTrain } from './model.js';
 import { defaultClockState } from './time.js';
 import { LED_COLORS, TARGET_LINE_IDS, findLineStatus } from './masters.js';
+import { defaultInterior, migrateInterior } from './interior.js';
 import { defaultTimetable, normalizeTimetable, defaultCalendar, AFTER_LAST_MODES } from './timetable.js';
 
 /** 旧保存先（Ver.0.1.0）。現在は各画面が駅ごとのキー（js/stations/registry.js の stationStorageKey）を指定する。 */
@@ -96,6 +97,8 @@ export function defaultState() {
     operation: defaultOperation(),
     /** 音声設定（初期設定はすべて OFF。表示更新とは独立） */
     audio: defaultAudioConfig(),
+    /** 常設インテリア機能（画面スリープ抑止・夜間輝度調整・定時再読み込み。初期設定はすべて OFF） */
+    interior: defaultInterior(),
     /** 表示に使うダイヤ：'sample' 試験用・手動ダイヤ（trains）／'real' 実ダイヤ（timetable から営業日ごとに展開） */
     dataMode: 'sample',
     /** 実ダイヤ（時刻表）。試験用ダイヤ（trains）とは別に保持し、切り替えても互いに消えない */
@@ -111,6 +114,8 @@ export function defaultState() {
  * 保存データを現行スキーマへ正規化する（欠落項目の補完、将来の移行処理の入口）。
  * v1 → v2：列車に line / coupled / originalDest、状態に board / operation、設定に langMode を追加。
  * v2 → v3：dataMode / timetable / overrides / calendar、設定に afterLastTrain / kiosk を追加（既定値で補完）。
+ * v3 → v4：音声設定を拡張（放送の種類・タイミング・対象・文面・発車音響・音源の割り当て・夜間消音）、interior を追加。
+ *          旧版の master・announce.mode・channels の値は引き継ぐ（いずれも初期値は OFF）。
  */
 export function migrateState(raw) {
   const def = defaultState();
@@ -125,6 +130,7 @@ export function migrateState(raw) {
     board: { ...def.board, ...(raw.board || {}) },
     operation: migrateOperation(raw.operation),
     audio: migrateAudioConfig(raw.audio),
+    interior: migrateInterior(raw.interior),
     dataMode: raw.dataMode === 'real' ? 'real' : 'sample',
     timetable: normalizeTimetable(raw.timetable),
     overrides: raw.overrides && typeof raw.overrides === 'object' && !Array.isArray(raw.overrides) ? raw.overrides : {},

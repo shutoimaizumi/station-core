@@ -21,6 +21,7 @@ import {
   normalizeTimetable,
 } from '../core/timetable.js';
 import { backupText, parseBackup } from '../core/backup.js';
+import { parseQuickEntry, quickEntryToJson, QUICK_ENTRY_EXAMPLE } from '../core/quickentry.js';
 
 const DAY_JA = Object.fromEntries(DAY_TYPES.map((d) => [d.id, d.ja]));
 const WEEK_JA = ['日', '月', '火', '水', '木', '金', '土'];
@@ -99,6 +100,27 @@ export function initTimetablePanel({ store, station, nowMs, log, esc, onModeChan
     e.target.value = '';
   });
   $('btn-tt-check').addEventListener('click', () => analyze($('tt-area').value, '入力欄'));
+
+  /* ---------- クイック入力（時ごとの分をまとめて入力）→ 一括登録欄へ変換 ---------- */
+  $('btn-qe-example').addEventListener('click', () => {
+    $('qe-area').value = QUICK_ENTRY_EXAMPLE;
+    log('qe-log', '架空の入力例を入れました。「変換して確認欄へ」を押してください。');
+  });
+  $('btn-qe-convert').addEventListener('click', () => {
+    const r = parseQuickEntry($('qe-area').value);
+    $('qe-errors').innerHTML = [...r.errors.map((e) => `<li>${e.line} 行目：${esc(e.message)}</li>`)].join('');
+    if (r.errors.length) {
+      log('qe-log', `エラーが ${r.errors.length} 件あります。直してからもう一度変換してください（変換していません）。`, 'error');
+      return;
+    }
+    if (!r.entries.length) {
+      log('qe-log', '変換する列車がありません。', 'warn');
+      return;
+    }
+    $('tt-area').value = quickEntryToJson(r.entries);
+    analyze($('tt-area').value, 'クイック入力');
+    log('qe-log', `${r.entries.length} 本に変換し、下の一括登録の確認欄に入れました（登録はまだ行っていません。内容を確認して登録してください）。`);
+  });
   $('tt-only-issues').addEventListener('change', renderPreview);
   $('btn-tt-discard').addEventListener('click', () => {
     pending = null;
