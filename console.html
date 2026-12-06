@@ -327,16 +327,38 @@
     <div class="panel">
       <div class="panel-head"><h2>案内文（スクロール表示）</h2></div>
       <div class="form-grid">
-        <div class="field field-wide">
+        <div class="field field-wide msg-field" data-lang="ja">
           <label class="field-label" for="msg-ja">日本語</label>
           <textarea id="msg-ja" rows="3" maxlength="300"></textarea>
+          <div class="msg-tools" id="msg-tools-ja">
+            <span class="msg-tools-label">選択範囲の色</span>
+            <button type="button" class="btn msg-c msg-c-1" data-color="1">赤</button>
+            <button type="button" class="btn msg-c msg-c-2" data-color="2">緑</button>
+            <button type="button" class="btn msg-c msg-c-3" data-color="3">橙</button>
+            <button type="button" class="btn" data-color="0">色の指定を解除</button>
+            <button type="button" class="btn" data-clear-all>すべて解除</button>
+            <span class="hint" id="msg-sel-ja">文字列を選択してください</span>
+          </div>
+          <div class="msg-view" id="msg-view-ja" aria-label="設定色の確認（日本語）"></div>
+          <div class="msg-meta"><span class="hint" id="msg-count-ja"></span><span class="hint msg-hint" id="msg-hint-ja" role="status"></span></div>
         </div>
-        <div class="field field-wide">
+        <div class="field field-wide msg-field" data-lang="en">
           <label class="field-label" for="msg-en">英語</label>
           <textarea id="msg-en" rows="3" maxlength="300"></textarea>
+          <div class="msg-tools" id="msg-tools-en">
+            <span class="msg-tools-label">選択範囲の色</span>
+            <button type="button" class="btn msg-c msg-c-1" data-color="1">赤</button>
+            <button type="button" class="btn msg-c msg-c-2" data-color="2">緑</button>
+            <button type="button" class="btn msg-c msg-c-3" data-color="3">橙</button>
+            <button type="button" class="btn" data-color="0">色の指定を解除</button>
+            <button type="button" class="btn" data-clear-all>すべて解除</button>
+            <span class="hint" id="msg-sel-en">文字列を選択してください</span>
+          </div>
+          <div class="msg-view" id="msg-view-en" aria-label="設定色の確認（英語）"></div>
+          <div class="msg-meta"><span class="hint" id="msg-count-en"></span><span class="hint msg-hint" id="msg-hint-en" role="status"></span></div>
         </div>
         <div class="field">
-          <label class="field-label" for="msg-color">表示色</label>
+          <label class="field-label" for="msg-color">全体の表示色（色を指定していない部分）</label>
           <select id="msg-color">
             <option value="3">橙</option>
             <option value="2">緑</option>
@@ -351,8 +373,18 @@
       </div>
       <div class="form-actions">
         <button type="button" class="btn btn-primary" id="btn-msg-save">反映</button>
-        <span class="hint">日本語と英語を交互にスクロール表示します。新しい案内文は表示中のスクロールが終わってから切り替わります。</span>
+        <span class="hint">日本語と英語を交互にスクロール表示します。新しい案内文は表示中のスクロールが終わってから切り替わります。文字列を選択して色を付けると、設定色の確認欄とプレビューに反映されます（「反映」で発車標に保存）。</span>
       </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>発車標の表示プレビュー（LED・スクロール）</h2><span class="hint">編集中の内容を、発車標と同じ描画で表示します</span></div>
+      <div class="msg-pv-ctrl">
+        <div class="seg" id="msg-pv-lang"><button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="en" aria-pressed="false">英語</button></div>
+        <button type="button" class="btn" id="msg-pv-play">一時停止</button>
+        <label class="chk"><input type="checkbox" id="msg-pv-auto">自動案内・実ダイヤの注記も含めて表示（実際の表示と同じ）</label>
+      </div>
+      <div class="msg-led-box" id="msg-led-box"><canvas id="msg-led" aria-label="発車標の案内文プレビュー"></canvas></div>
+      <p class="note pad" id="msg-led-note"></p>
     </div>
   </section>
 

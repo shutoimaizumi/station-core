@@ -18,6 +18,7 @@ import { stationStorageKey } from '../stations/registry.js';
 import { validHHMM } from '../audio/config.js';
 import { activeTrains, updateActiveTrain } from '../core/timetable.js';
 import { initTimetablePanel } from './timetable-panel.js';
+import { initMessagePanel } from './msg-panel.js';
 
 // 駅ごとの保存先を使う（準備中の駅が指定された場合は案内のみを表示して停止）
 const station = openStation();
@@ -76,7 +77,8 @@ function showTab(name) {
   if (name === 'view') renderViewControls();
   if (name === 'preview') loadLazyPreviews();
   layoutPreviews();
-  if (name === 'msg') fillMessageForm();
+  if (name === 'msg') msgPanel.show();
+  else msgPanel.hide();
   if (name === 'cfg') fillSettingsForm();
   if (name === 'tt') ttPanel.render();
   if (name === 'audio') {
@@ -641,28 +643,7 @@ $('btn-clear-all').addEventListener('click', () => {
 });
 
 /* ======================= 案内文 ======================= */
-function fillMessageForm() {
-  const m = store.state.message;
-  $('msg-ja').value = m.ja;
-  $('msg-en').value = m.en;
-  $('msg-color').value = String(m.color);
-  $('msg-enabled').checked = m.enabled !== false;
-  $('msg-auto').checked = store.state.settings.autoNotices;
-}
-
-$('btn-msg-save').addEventListener('click', () => {
-  store.update((s) => {
-    s.message = {
-      ...s.message,
-      ja: $('msg-ja').value.replace(/\s*\n\s*/g, '　').trim(),
-      en: $('msg-en').value.replace(/\s*\n\s*/g, ' ').trim(),
-      color: Number($('msg-color').value),
-      enabled: $('msg-enabled').checked,
-    };
-    s.settings.autoNotices = $('msg-auto').checked;
-  });
-  fillMessageForm();
-});
+const msgPanel = initMessagePanel({ store, $, nowMs });
 
 /* ======================= 設定 ======================= */
 const cfg = $('cfg-form');
