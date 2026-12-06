@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 未公開：Phase 5 の凍結（v15）
+
+- 所有者の方針変更により、通信・遠隔操作（Phase 5）の開発を凍結。`js/sync/`・`tools/relay.mjs`・同期の単体テストを main から外した（作業ブランチ `claude/phase5b-device-management` に保存）。運用は GitHub Pages の URL を各端末で開く方式のまま。
+- `sw.js` を v15 に（同期ファイルを保存対象から除外）。docs/09（開発状況・優先課題・再開手順）・docs/10（凍結の注記）・CLAUDE.md を更新。
+
 本プロジェクトの変更を記録します。版番号は [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
 ## 未公開：Phase 5 設計・同期の試験実装・開発状況の整理
