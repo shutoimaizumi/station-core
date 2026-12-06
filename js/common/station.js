@@ -19,7 +19,7 @@ import {
 
 import { registerOffline } from './offline.js';
 
-const PAGE_RE = /^(?:\.\/)?(?:index|console|board|display)\.html(?:[?#]|$)/;
+const PAGE_RE = /^(?:\.\/)?(?:index|console|board|display|flap-board)\.html(?:[?#]|$)/;
 
 export function openStation(win = window) {
   registerOffline(win);
@@ -74,6 +74,40 @@ export function fillStationSelect(select, ctx, win = window) {
   });
 }
 
+/** 年代選択欄（<select>）を作る。選択すると同じ画面をその年代で開き直す。年代が 1 つだけの駅では隠す */
+export function fillEditionSelect(select, ctx, win = window) {
+  select.textContent = '';
+  const eds = ctx.station && Array.isArray(ctx.station.editions) ? ctx.station.editions : [];
+  select.hidden = eds.length < 2;
+  if (select.parentElement && select.parentElement.tagName === 'LABEL') select.parentElement.hidden = select.hidden;
+  for (const ed of eds) {
+    const o = document.createElement('option');
+    o.value = ed.id;
+    o.textContent = ed.label.ja;
+    o.selected = ed.id === ctx.editionId;
+    select.appendChild(o);
+  }
+  select.addEventListener('change', () => {
+    const url = new URL(win.location.href);
+    url.searchParams.set('station', ctx.id);
+    if (select.value === ctx.station.defaultEdition) url.searchParams.delete('edition');
+    else url.searchParams.set('edition', select.value);
+    win.location.href = url.toString();
+  });
+}
+
+/** この年代が反転フラップ式（LCD・LED の発車標を持たない）か */
+export function isFlapEdition(ctx) {
+  return Boolean(ctx && ctx.ok && ctx.profile && ctx.profile.display === 'flap');
+}
+
+/** LCD・LED 画面（board.html・display.html）でフラップ式の年代が指定されたときは案内を出して止める */
+export function haltIfFlapEdition(ctx) {
+  if (!isFlapEdition(ctx)) return null;
+  renderStationUnavailable({ ...ctx, ok: false, flap: true });
+  return new Promise(() => {});
+}
+
 /** 準備中・未登録の駅が指定されたときの案内 */
 export function renderStationUnavailable(ctx, doc = document) {
   const box = doc.createElement('div');
@@ -81,19 +115,31 @@ export function renderStationUnavailable(ctx, doc = document) {
   box.setAttribute('role', 'alert');
   const title = doc.createElement('p');
   title.className = 'station-unavailable-title';
-  title.textContent = ctx.unknown
+  title.textContent = ctx.flap
+    ? `${stationLabel(ctx.station)}（${ctx.edition.label.ja}）の発車標は反転フラップ式です`
+    : ctx.unknown
     ? `指定された駅（${ctx.id}）は登録されていません`
     : ctx.unknownEdition
       ? `${stationLabel(ctx.station)}の年代「${ctx.editionId}」は登録されていません`
       : `${stationLabel(ctx.station)}${ctx.edition ? `（${ctx.edition.label.ja}）` : ''}は準備中です`;
   const text = doc.createElement('p');
-  text.textContent = ctx.unknown || ctx.unknownEdition
+  text.textContent = ctx.flap
+    ? 'この年代には LCD 発車標・LED 表示はありません。反転フラップ式発車標のページを開いてください。'
+    : ctx.unknown || ctx.unknownEdition
     ? '駅・年代の指定（URL の station= / edition=）を確認してください。'
     : 'この駅の発車標・路線・ダイヤは、確認できる資料が得られてから実装します。現在利用できるのは JR九州 博多駅のみです。';
   const a = doc.createElement('a');
   a.href = 'index.html';
   a.textContent = 'メニューへ戻る';
-  box.append(title, text, a);
+  box.append(title, text);
+  if (ctx.flap) {
+    const f = doc.createElement('a');
+    f.href = 'flap-board.html';
+    f.textContent = '反転フラップ式発車標を開く';
+    Object.assign(f.style, { display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: '#1d5fa8', marginRight: '24px' });
+    box.append(f);
+  }
+  box.append(a);
   Object.assign(box.style, {
     maxWidth: '640px',
     margin: '10vh auto',

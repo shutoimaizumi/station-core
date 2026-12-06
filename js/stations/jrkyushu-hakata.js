@@ -27,6 +27,24 @@ const CURRENT = Object.freeze({
   sampleUrl: 'data/sample-timetable.json',
 });
 
+/**
+ * 年代：1974年（昭和49年）・国鉄博多駅（暫定）。山陽新幹線博多開業（1975年）の前年の在来線のみの博多駅を想定する。
+ * 表示器は反転フラップ式（js/flap/）。LCD・LED の発車標は持たない（lcd: null）。
+ * 歴史考証・確認区分は docs/08。時刻は架空、番線は未確認の暫定。試験用ダイヤは js/flap/hakata1974.js が生成する（sampleUrl なし）。
+ */
+const JNR1974 = Object.freeze({
+  id: 'jnr1974',
+  label: Object.freeze({ ja: '1974年・国鉄（暫定）', en: '1974 JNR (provisional)' }),
+  revisionDate: null,
+  available: true,
+  provisional: true,
+  /** 'flap'：反転フラップ式発車標（flap-board.html）。未指定は LCD 発車標（board.html） */
+  display: 'flap',
+  lines: Object.freeze(['kagoshima_down', 'kagoshima_up', 'fukuhoku']),
+  lcd: null,
+  sampleUrl: null,
+});
+
 export const HAKATA = Object.freeze({
   id: 'jrkyushu-hakata',
   name: Object.freeze({ ja: '博多', en: 'Hakata' }),
@@ -35,7 +53,7 @@ export const HAKATA = Object.freeze({
   /** 初期の駅名表示（設定画面で変更可能） */
   stationName: Object.freeze({ ja: '博多', en: 'Hakata' }),
   /** 年代。先頭が既定（URL で ?edition= を指定しない場合） */
-  editions: Object.freeze([CURRENT]),
+  editions: Object.freeze([CURRENT, JNR1974]),
   defaultEdition: CURRENT.id,
   // 互換：既定の年代の設定を駅から直接参照できるようにする
   lines: CURRENT.lines,

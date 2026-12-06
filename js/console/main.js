@@ -3,9 +3,13 @@
  * すべての操作は store.update() を通して LocalStorage に保存され、
  * 発車案内表示画面へは storage イベントで即時に反映される。
  */
-import { openStation, haltIfUnavailable, applyStationLinks, fillStationSelect } from '../common/station.js';
+import { openStation, haltIfUnavailable, applyStationLinks, fillStationSelect, fillEditionSelect, isFlapEdition } from '../common/station.js';
+import { initFlapPanel } from './flap-panel.js';
+import { seedHakata1974, resetHakata1974Trains } from '../flap/seed.js';
+import { DESTS_1974, sectionOf, HAKATA_1974 } from '../flap/hakata1974.js';
 import { clockNow, setSimTime, rebaseClock, switchClockMode, clockLabel, isRealClock, CLOCK_MODE_LABELS, formatHHMMSS, secOfDayFromMs, normalizeHHMM, jstParts } from '../core/time.js';
 import { TRAIN_TYPES, TRAIN_NAMES, DESTINATIONS, PLATFORMS, LINES, LINE_STATUS, TARGET_LINE_IDS, findType, findStatus, findTrainName, findDestination, findLine, inferLine } from '../core/masters.js';
+import { trains1974 } from '../flap/hakata1974.js';
 import { normalizeTrain, validateTrain, changePlatform, changeDestination, setStatus } from '../core/model.js';
 import { sortTrains, isDeparted, expectedServiceSec } from '../core/schedule.js';
 import { exportTimetableText, importTimetable, mergeTrains } from '../core/io.js';
@@ -29,6 +33,17 @@ applyStationLinks(station);
 
 const $ = (id) => document.getElementById(id);
 fillStationSelect($('station-select'), station);
+fillEditionSelect($('edition-select'), station);
+/** 反転フラップ式の年代（1974年）：LCD・LED 用の画面を隠し、フラップ発車標の管理を出す */
+const FLAP = isFlapEdition(station);
+if (FLAP) {
+  document.body.classList.add('ed-flap');
+  seedHakata1974(store, localStorage);
+  $('lnk-board').setAttribute('href', 'flap-board.html');
+  $('lnk-board').textContent = 'フラップ発車標を開く';
+  $('lnk-board').target = 'stationcore-flap';
+  $('screen-ind').hidden = true;
+}
 let selectedId = null;
 let editingId = null; // null = 新規
 let lineFilter = 'all';
@@ -69,13 +84,15 @@ function selectedTrain() {
 
 /* ======================= タブ ======================= */
 const tabs = [...document.querySelectorAll('.tab')];
+const flapPanel = FLAP ? initFlapPanel({ store, log, esc }) : null;
 function showTab(name) {
   for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === name));
   for (const p of document.querySelectorAll('.tabpanel')) p.hidden = p.id !== `tab-${name}`;
   if (name === 'dia') renderClockControls();
   if (name === 'opinfo') fillOperationForm();
   if (name === 'view') renderViewControls();
-  if (name === 'preview') loadLazyPreviews();
+  if (name === 'preview' || name === 'flap') loadLazyPreviews();
+  if (name === 'flap' && flapPanel) flapPanel.render();
   layoutPreviews();
   if (name === 'msg') msgPanel.show();
   else msgPanel.hide();
@@ -88,8 +105,9 @@ function showTab(name) {
 }
 tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 document.addEventListener('keydown', (e) => {
-  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg', F8: 'tt', F9: 'audio' };
-  if (map[e.key] && !$('edit-dialog').open) {
+  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg', F8: 'tt', F9: 'audio', F10: 'flap' };
+  const btn = map[e.key] && document.querySelector(`.tab[data-tab="${map[e.key]}"]`);
+  if (btn && btn.offsetParent !== null && !$('edit-dialog').open) {
     e.preventDefault();
     showTab(map[e.key]);
   }
@@ -105,7 +123,7 @@ function renderSysbar() {
   modeEl.dataset.mode = isRealClock(c) ? 'real' : c.mode;
   const eff = isRealClock(c) ? 'real' : c.mode;
   for (const b of $('sys-clock-seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mode === eff));
-  $('sys-station').textContent = `${st.settings.stationName.ja}駅 在来線`;
+  $('sys-station').textContent = FLAP ? HAKATA_1974.label : `${st.settings.stationName.ja}駅 在来線`;
   const dm = $('data-mode');
   dm.textContent = st.dataMode === 'real' ? '実ダイヤ' : '試験ダイヤ';
   dm.title = st.dataMode === 'real' ? '発車標は実ダイヤ（時刻表ベース）で表示中' : '発車標は試験用・手動ダイヤ（架空）で表示中';
@@ -296,6 +314,13 @@ $('btn-dest-change').addEventListener('click', () => {
   const t = selectedTrain();
   const ja = $('op-dest').value.trim();
   if (!t || !ja) return;
+  if (FLAP) {
+    const sec = sectionOf(t);
+    if (!sec || !(DESTS_1974[sec] || []).includes(ja)) {
+      log('ops-log', `「${ja}」の羽根はこの区画にありません（変更できる行先：${(DESTS_1974[sec] || []).join('・')}）。`, 'err');
+      return;
+    }
+  }
   const m = findDestination(ja);
   updateTrain(t.id, (x) => changeDestination(x, { ja, en: m ? m.en : '' }));
   $('op-dest').value = '';
@@ -320,7 +345,7 @@ $('btn-delete').addEventListener('click', () => {
 function fillMasters() {
   $('f-type').innerHTML = TRAIN_TYPES.map((t) => `<option value="${t.id}">${esc(t.ja)}</option>`).join('');
   $('dl-names').innerHTML = TRAIN_NAMES.map((n) => `<option value="${esc(n.ja)}">`).join('');
-  $('dl-dests').innerHTML = DESTINATIONS.map((d) => `<option value="${esc(d.ja)}">${esc(d.en)}</option>`).join('');
+  $('dl-dests').innerHTML = (FLAP ? [...new Set(Object.values(DESTS_1974).flat())].map((ja) => ({ ja, en: '' })) : DESTINATIONS).map((d) => `<option value="${esc(d.ja)}">${esc(d.en)}</option>`).join('');
   $('dl-platforms').innerHTML = PLATFORMS.map((p) => `<option value="${p}">`).join('');
   $('f-line').innerHTML = `<option value="">自動判定</option>` + LINES.map((l) => `<option value="${l.id}">${esc(l.ja)}</option>`).join('');
 }
@@ -547,6 +572,7 @@ for (const b of document.querySelectorAll('[data-skip]')) {
 
 /* ======================= ダイヤ管理：データ ======================= */
 async function loadSample() {
+  if (FLAP) return { trains: trains1974() }; // 1974年の暫定ダイヤ（時刻は架空）
   return loadSampleTimetable(undefined, station.profile.sampleUrl);
 }
 

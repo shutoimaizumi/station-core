@@ -1,7 +1,7 @@
 /**
  * 発車案内表示画面（display.html）
  */
-import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
+import { openStation, haltIfUnavailable, haltIfFlapEdition, applyStationLinks } from '../common/station.js';
 import { displayNowMs, isKiosk, dataSourceNotice } from '../core/timetable.js';
 import { isRealClock, clockLabel } from '../core/time.js';
 import { langFor } from '../core/schedule.js';
@@ -28,6 +28,7 @@ if (INFO_VIEW) document.body.classList.add('view-info');
 
 const station = openStation();
 await haltIfUnavailable(station);
+await haltIfFlapEdition(station);
 const store = station.store;
 store.subscribeExternal(window);
 applyStationLinks(station);

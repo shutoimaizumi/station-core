@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/unit/*.test.mjs",
-    "test:e2e": "node tests/e2e/run.cjs && node tests/e2e/phase2.cjs && node tests/e2e/phase2b.cjs && node tests/e2e/phase3.cjs && node tests/e2e/phase3b.cjs && node tests/e2e/msgcolor.cjs && node tests/e2e/clock.cjs && node tests/e2e/clock-audio.cjs && node tests/e2e/random-audio.cjs && node tests/e2e/flap-sound.cjs && node tests/e2e/flap-board.cjs",
+    "test:e2e": "node tests/e2e/run.cjs && node tests/e2e/phase2.cjs && node tests/e2e/phase2b.cjs && node tests/e2e/phase3.cjs && node tests/e2e/phase3b.cjs && node tests/e2e/msgcolor.cjs && node tests/e2e/clock.cjs && node tests/e2e/clock-audio.cjs && node tests/e2e/random-audio.cjs && node tests/e2e/flap-sound.cjs && node tests/e2e/flap-console.cjs && node tests/e2e/flap-stability.cjs && node tests/e2e/flap-board.cjs",
     "serve": "node tools/serve.mjs",
     "sample": "node tools/generate-sample.mjs > data/sample-timetable.json",
     "test:soak": "node tests/e2e/soak.cjs"

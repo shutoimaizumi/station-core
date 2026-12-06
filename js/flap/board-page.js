@@ -8,13 +8,16 @@
  *   - 音響：audio/station-audio.js（自動放送・発車メロディー・簡易ランダム再生・夜間消音）。登録音源は端末の音源ライブラリを共用
  * このページ固有なのは、区画の選択・フラップの機構（engine.js）と描画（render-ref.js）・動作音の同期だけ。
  */
-import { createStore, defaultState } from '../core/store.js';
-import { migrateAudioConfig, isNightMuted } from '../audio/config.js';
+import { createStore } from '../core/store.js';
+import { isNightMuted } from '../audio/config.js';
 import { stationStorageKey } from '../stations/registry.js';
 import { startStationAudio } from '../audio/station-audio.js';
 import { autoPolicy } from '../audio/scheduler.js';
 import { listSounds, getSoundData } from '../audio/library.js';
 import { registerOffline } from '../common/offline.js';
+import { applyInterior, interiorStatusKey, restoreOnLaunch } from '../common/interior.js';
+import { PREFS_KEY, loadPrefs, savePrefs as writePrefs, normalizePrefs } from './prefs.js';
+import { seedHakata1974 } from './seed.js';
 import { clockLabel, isRealClock, rebaseClock, setSimTime, switchClockMode, secOfDayFromMs, formatHHMMSS, serviceDateOf } from '../core/time.js';
 import { displayNowMs, updateActiveTrain, rolloverOps } from '../core/timetable.js';
 import { changePlatform, changeDestination, setStatus } from '../core/model.js';
@@ -23,69 +26,31 @@ import { FlapBoard } from './engine.js';
 import { buildRefSpec, refRowData } from './ref-spec.js';
 import { RefCanvasRenderer } from './render-ref.js';
 import { FlapSound } from './sound.js';
-import { HAKATA_1974, SECTIONS_1974, DESTS_1974, flapSectionDefs, trains1974, sectionOf } from './hakata1974.js';
+import { HAKATA_1974, SECTIONS_1974, DESTS_1974, flapSectionDefs } from './hakata1974.js';
 import { trainsBySection } from './board-model.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const KIOSK = q.get('kiosk') === '1';
-const PREFS_KEY = 'stationcore:flap:prefs:v1';
+const EMBED = q.has('embed');
 const STATION = { id: HAKATA_1974.stationId, editionId: HAKATA_1974.editionId };
+
+if (restoreOnLaunch()) await new Promise(() => {});
 
 registerOffline(window);
 const storage = window.localStorage;
 const store = createStore(storage, { key: stationStorageKey(STATION.id, STATION.editionId) });
 store.subscribeExternal(window);
 
-/* ---------- 端末ごとの表示設定（状態ではない） ---------- */
-function loadPrefs() {
-  let p = {};
-  try {
-    p = JSON.parse(storage.getItem(PREFS_KEY) || '{}') || {};
-  } catch {
-    p = {};
-  }
-  const ids = SECTIONS_1974.map((s) => s.id);
-  const fromUrl = (q.get('sections') || '').split(',').filter((x) => ids.includes(x));
-  const secs = (fromUrl.length ? fromUrl : Array.isArray(p.sections) ? p.sections.filter((x) => ids.includes(x)) : []).slice(0, 5);
-  return {
-    sections: secs.length ? secs : ['kdx', 'kdl', 'kux'],
-    rows: Math.min(6, Math.max(3, Number(q.get('rows')) || Number(p.rows) || 4)),
-    speed: [0.5, 1, 1.6].includes(Number(p.speed)) ? Number(p.speed) : 1,
-    sound: typeof p.sound === 'string' ? p.sound : '',
-    soundOn: p.soundOn === true,
-  };
-}
-const prefs = loadPrefs();
+/* ---------- 端末ごとの表示設定（状態ではない。操作卓と共用：js/flap/prefs.js） ---------- */
+const prefs = loadPrefs(storage, location.search);
 function savePrefs() {
-  try {
-    storage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    /* 保存できなくても表示は続ける */
-  }
+  writePrefs(storage, prefs);
 }
 
 /* ---------- 初回：1974年の暫定ダイヤを試験用ダイヤとして登録 ---------- */
-function seed() {
-  if (store.state.trains.some((t) => sectionOf(t))) return false;
-  let audio = null;
-  try {
-    const raw = JSON.parse(storage.getItem(stationStorageKey(STATION.id)) || 'null');
-    if (raw && raw.audio) audio = migrateAudioConfig(raw.audio); // 現代の博多駅で設定した音響（登録音源の割り当て・簡易ランダム）を引き継ぐ
-  } catch {
-    audio = null;
-  }
-  store.update((s) => {
-    s.trains = trains1974();
-    s.dataMode = 'sample';
-    s.settings.stationName = { ja: '博多', en: 'Hakata' };
-    s.settings.langMode = 'ja';
-    if (audio) s.audio = audio;
-    rolloverOps(s, Date.now());
-  });
-  return true;
-}
-seed();
+seedHakata1974(store, storage);
+const interior = applyInterior(store, { embed: EMBED, statusKey: interiorStatusKey(stationStorageKey(STATION.id, STATION.editionId)) });
 
 const nowMs = () => displayNowMs(store.state, Date.now(), KIOSK);
 
@@ -117,8 +82,8 @@ function refresh(instant = false) {
   const rows = currentRows();
   const sig = JSON.stringify(rows);
   if (sig === lastSig && !instant) return rows;
-  lastSig = sig;
   board.apply(refRowData(board.spec, rows), { stagger: instant ? 0 : undefined });
+  lastSig = sig; // 適用に成功してから記録する（失敗したら次の周期で再試行）
   if (instant) {
     board.settle();
     renderer.invalidateAll();
@@ -129,6 +94,7 @@ function refresh(instant = false) {
 
 /* ---------- 回転の進行・動作音 ---------- */
 const sound = new FlapSound();
+let errTotal = 0;
 let raf = 0;
 let last = 0;
 function kick() {
@@ -148,10 +114,15 @@ function loop(ts) {
   raf = 0;
   const dt = Math.min(0.1, Math.max(0, (ts - last) / 1000));
   last = ts;
-  const offs = [];
-  board.step(dt, (u, off) => offs.push(off));
-  renderer.render();
-  if (offs.length && soundAllowed()) sound.play(offs, dt);
+  try {
+    const offs = [];
+    board.step(dt, (u, off) => offs.push(off));
+    renderer.render();
+    if (offs.length && soundAllowed()) sound.play(offs, dt);
+  } catch (e) {
+    errTotal++; // 1 コマの失敗で止めない（続けば周期処理が盤を作り直す）
+    console.error('flap frame', e);
+  }
   if (board.busy) raf = requestAnimationFrame(loop);
 }
 
@@ -327,6 +298,7 @@ $('btn-sound').addEventListener('click', async () => {
 
 /* ---------- 画面（全画面・操作部の非表示・寸法） ---------- */
 function fit() {
+  if (stage.clientWidth < 80 || stage.clientHeight < 80) return; // 非表示・読み込み直後などで大きさがないときは描かない
   renderer.resize(stage.clientWidth - 12, stage.clientHeight - 12);
   renderer.invalidateAll();
   renderer.render();
@@ -338,6 +310,7 @@ function fitSoon() {
 }
 addEventListener('resize', fitSoon);
 $('btn-full').addEventListener('click', () => {
+  interior.wakeNow(); // 全画面にしたときも画面を消灯させない（対応端末）
   const el = document.documentElement;
   const on = document.fullscreenElement || document.webkitFullscreenElement;
   if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -353,6 +326,7 @@ addEventListener('keydown', (e) => {
 });
 stage.addEventListener('dblclick', () => setHidden(!document.body.classList.contains('hide-ui')));
 if (KIOSK) document.body.classList.add('kiosk');
+if (EMBED) document.body.classList.add('embed');
 if (q.get('hide') === '1') document.body.classList.add('hide-ui');
 
 /* ---------- 起動・周期処理 ---------- */
@@ -364,7 +338,8 @@ loadSoundList();
 startStationAudio({ store, station: STATION, role: 'board', kiosk: KIOSK });
 
 let lastTick = Date.now();
-function tick() {
+let errStreak = 0;
+function tickBody() {
   const real = Date.now();
   const gap = real - lastTick;
   lastTick = real;
@@ -375,6 +350,23 @@ function tick() {
   refresh(gap > 5000); // スリープ復帰・休止からの復帰：回転せずに現在の表示へ置き換える
   syncClockUi();
 }
+/** 常設運用：周期処理で例外が出ても止めない。続けて失敗したら盤を作り直す（回復できなければ再読み込み） */
+function tick() {
+  try {
+    tickBody();
+    errStreak = 0;
+  } catch (e) {
+    errTotal++;
+    errStreak++;
+    console.error('flap tick', e);
+    try {
+      if (errStreak === 3) rebuild();
+      if (errStreak >= 12) location.reload();
+    } catch {
+      /* 次の周期で再試行 */
+    }
+  }
+}
 setInterval(tick, 500);
 setInterval(fillOps, 4000);
 store.subscribe((s, source) => {
@@ -384,11 +376,45 @@ store.subscribe((s, source) => {
     syncClockUi();
   }
 });
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) tick();
-});
+/** 画面に戻ったとき（タブ切替・スリープ復帰・戻る進む）：描画を作り直して現在の表示へ置き換える */
+function resumeView() {
+  if (document.hidden) return;
+  lastTick = 0; // 休止からの復帰として扱い、回転せずに置き換える
+  tick();
+  fitSoon();
+  if (renderer) {
+    renderer.invalidateAll();
+    renderer.render();
+  }
+}
+document.addEventListener('visibilitychange', resumeView);
+addEventListener('pageshow', (e) => e.persisted && resumeView());
 if (prefs.soundOn) {
   $('btn-sound').textContent = '動作音：ボタンを押して有効化';
 }
 
-window.__fb = { store, get board() { return board; }, get renderer() { return renderer; }, sound, prefs, refresh, rebuild, nowMs, ready: true };
+/* ---------- 操作卓からの設定変更（同じブラウザ内。storage イベント） ---------- */
+addEventListener('storage', (e) => {
+  if (e.key !== PREFS_KEY) return;
+  let raw = {};
+  try {
+    raw = JSON.parse(e.newValue || '{}');
+  } catch {
+    raw = {};
+  }
+  const n = normalizePrefs(raw);
+  const layoutChanged = n.rows !== prefs.rows || n.speed !== prefs.speed || n.sections.join() !== prefs.sections.join();
+  const soundChanged = n.sound !== prefs.sound;
+  Object.assign(prefs, n);
+  syncSecUi();
+  if (soundChanged) {
+    $('in-snd').value = [...$('in-snd').options].some((o) => o.value === prefs.sound) ? prefs.sound : '';
+    applySoundSource();
+  }
+  if (layoutChanged) {
+    rebuild();
+    fillOps();
+  }
+});
+
+window.__fb = { store, get board() { return board; }, get renderer() { return renderer; }, sound, prefs, interior, refresh, get errors() { return errTotal; }, rebuild, nowMs, ready: true };

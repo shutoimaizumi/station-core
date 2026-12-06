@@ -65,12 +65,12 @@ export function reloadDue(interior, loadedMs, nowMs) {
 /* ---------- 起動時の自動復元（端末ごと） ---------- */
 
 export const AUTOSTART_KEY = 'stationcore:autostart';
-const RESTORABLE = /^(?:board|display)\.html\?/;
+const RESTORABLE = /^(?:board|display|flap-board)\.html\?/;
 
 /** 起動時に開く画面として保存できる URL（相対：board.html?… / display.html?…）に整える。保存できなければ null */
 export function autostartUrl(pathname, search) {
   const page = String(pathname || '').split('/').pop();
-  if (page !== 'board.html' && page !== 'display.html') return null;
+  if (page !== 'board.html' && page !== 'display.html' && page !== 'flap-board.html') return null;
   const p = new URLSearchParams(search || '');
   p.delete('embed');
   p.delete('demo');

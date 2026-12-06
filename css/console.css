@@ -576,3 +576,14 @@ body[data-au-simple="1"] .au-detail { display: none; }
 .au-rgroup input[type="number"] { max-width: 160px; }
 #au-rsounds select { min-height: 44px; font-size: 16px; }
 @media (max-width: 700px) { .au-rgroups { grid-template-columns: 1fr; } }
+
+/* 年代による出し分け：反転フラップ式の年代では LCD・LED 用の画面を隠し、フラップ用の画面を出す */
+body.ed-flap [data-lcd-only], body:not(.ed-flap) [data-flap-only] { display: none !important; }
+body.ed-flap #btn-new, body.ed-flap #btn-edit, body.ed-flap #btn-delete { display: none; }
+.chk-list { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.chk-list label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; }
+.chk-list input[type=checkbox] { width: 22px; height: 22px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+#tab-flap .preview-fit { aspect-ratio: 16 / 9; flex: none; max-height: 56vh; margin: 0 auto; width: 100%; }
+#edition-select { max-width: 190px; }
+@media (max-width: 1320px) { .sysbar-id .sys-station, .sysbar-id .sys-sub { display: none; } .sys-station-sel { max-width: 200px; } }

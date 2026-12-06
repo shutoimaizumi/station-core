@@ -11,7 +11,7 @@
  * 音響（js/audio/station-audio.js）と常設インテリア機能（js/common/interior.js）は表示処理と独立して動く。
  * URL の指定なしで起動した場合は、この端末で「起動時に開く」に指定した画面を開く（自動復元）。
  */
-import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
+import { openStation, haltIfUnavailable, haltIfFlapEdition, applyStationLinks } from '../common/station.js';
 import { displayNowMs, isKiosk, dataSourceNotice } from '../core/timetable.js';
 import { isRealClock, clockLabel } from '../core/time.js';
 import { langFor } from '../core/schedule.js';
@@ -35,6 +35,7 @@ if (EMBED) document.body.classList.add('embed');
 
 const station = openStation();
 await haltIfUnavailable(station);
+await haltIfFlapEdition(station);
 const store = station.store;
 store.subscribeExternal(window);
 applyStationLinks(station);
