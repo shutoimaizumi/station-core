@@ -22,7 +22,7 @@
 - `js/core/`（`timetable.js`・`holidays.js`・`backup.js` を含む）と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js`、`js/lcd/spec.js`・`content.js`、`js/board/rotation.js`、`js/stations/`、`js/core/interior.js`、`js/audio/` の `config.js`・`scheduler.js`・`queue.js`・`texts.js`・`reading.js`・`synth.js`・`leader.js`、`js/core/quickentry.js` は **DOM 非依存** を保ち、単体テストで検証する。
 - LCD発車標の寸法・配色・書体は `js/lcd/spec.js` だけに置く。写真で確認できない値には `provisional: true` を付ける。
 - 複数駅：駅ごとの設定は駅プロファイル（`js/stations/`）と駅ごとの状態に置く。準備中の駅には設備仕様（路線・のりば・表示器構成）を作らない。
-- 音声・夜間輝度・スリープ抑止などは初期設定ですべて OFF。表示の生成・更新は音声設定を参照しない。音声の外部 API・有料サービスを使わない（音声合成はブラウザ内蔵のもの）。実在事業者の放送音源・チャイム・既存の駅音源を同梱しない（利用者が登録する方式。`docs/04_音響機能設計方針.md`）。
+- 音声・夜間輝度・スリープ抑止などは初期設定ですべて OFF。表示の生成・更新は音声設定を参照しない。音声の外部 API・有料サービスを使わない（音声合成・標準の生成音は一切使わない。再生は利用者登録の MP3・WAV のみで、未登録・読込失敗は無音）。実在事業者の放送音源・チャイム・既存の駅音源を同梱しない（利用者が登録する方式。`docs/04_音響機能設計方針.md`）。
 - 表示内容の生成（`schedule.js` / `board.js`）と描画（`led/renderer.js`）を分ける。新しい表示器はこの分離に従って追加する。
 - 状態変更は必ず `store.update()` を経由する。表示画面は状態を書き込まない。
 - 列車状態の変更は `model.setStatus()`、番線変更は `model.changePlatform()` を入口とする（将来の連動装置・CTC・模型連携からも同じ入口を使う）。

@@ -49,7 +49,7 @@ const INIT = () => {
   window.__au = { starts: 0, spoken: [], cancels: 0 };
   const orig = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...a) {
-    window.__au.starts += 1;
+    if (!this.buffer || this.buffer.length > 1) window.__au.starts += 1; // unlock の無音 1 サンプルは数えない
     return orig.apply(this, a);
   };
   const voice = { name: 'テスト用の声', lang: 'ja-JP', voiceURI: 'test-ja', localService: true, default: true };
@@ -123,15 +123,17 @@ async function patchState(page, fn, arg) {
     assert.equal((await au(con)).starts, 0);
   });
 
-  await step('ブラウザの自動再生制限：許可前は鳴らず、操作後に標準音を試聴できる', async () => {
+  await step('ブラウザの自動再生制限：許可後も、登録音源がなければ標準音は鳴らない（音源一覧に標準音はない）', async () => {
     await con.click('#au-master button[data-v=on]');
     await con.click('#au-output button[data-v=console]');
     await con.click('#au-channels [data-ch=melody] .seg button[data-v=on]');
     await con.click('#btn-au-unlock');
     await con.waitForFunction(() => /音声出力 有効/.test(document.querySelector('#au-state').innerText), null, { timeout: 5000 });
-    const before = (await au(con)).starts;
-    await con.click('#au-lib [data-preview="builtin:melody"]');
-    await con.waitForFunction((b) => window.__au.starts > b, before);
+    assert.ok(!/標準の|自作の合成音/.test(await con.textContent('#au-lib')), '音源一覧に標準の生成音が残っている');
+    assert.ok(!(await con.$('#au-lib [data-preview^="builtin:"]')), '標準音の試聴ボタンが残っている');
+    await con.click('#btn-au-dep-melody');
+    await con.waitForTimeout(800);
+    assert.equal((await au(con)).starts, 0, '登録音源がないのに音が鳴った');
   });
 
   await step('音源登録：権利の確認が必要。WAV を登録して一覧・割り当て・試聴・削除ができる。MP3/WAV 以外は拒否', async () => {
@@ -162,12 +164,20 @@ async function patchState(page, fn, arg) {
     await con.click(`#au-lib [data-preview="${mine.v}"]`);
     await con.waitForFunction((b) => window.__au.starts > b, before);
     await con.screenshot({ path: path.join(OUT, 'p3-02-library-rules.png'), fullPage: false });
-    // 削除（割り当ては残り、標準音で代替される）
+    // 削除（割り当ては残るが、音源がないので無音。標準音へは代替しない）
     await con.click(`#au-lib [data-remove="${mine.v}"]`);
     await con.waitForFunction(() => !document.querySelector('#au-lib').innerText.includes('test-tone.wav'));
-    assert.match(await con.textContent('#au-rules'), /標準音で代替/);
+    assert.match(await con.textContent('#au-rules'), /無音/);
     await con.click('#au-rules [data-rule-del]');
     await con.waitForFunction(() => document.querySelector('#au-rules').innerText.includes('割り当てはありません'));
+  });
+
+  let wavId = null;
+  await step('登録音源の再登録：発車ベルと放送前チャイムに割り当てる（以降の自動放送の確認で使う）', async () => {
+    await con.setInputFiles('#au-file', { name: 'test-tone2.wav', mimeType: 'audio/wav', buffer: makeWav() });
+    await con.waitForFunction(() => document.querySelector('#au-lib').innerText.includes('test-tone2.wav'));
+    wavId = await con.$eval('#au-lib [data-preview]', (el) => el.dataset.preview);
+    assert.ok(wavId && !wavId.startsWith('builtin:'));
   });
 
   await step('バックアップに音源ファイルは含まれない（割り当ての ID のみ）', async () => {
@@ -194,8 +204,9 @@ async function patchState(page, fn, arg) {
      s.audio.channels.announcement.enabled = true; s.audio.channels.melody.enabled = true;
      s.audio.announce.mode = 'all'; s.audio.announce.chime = true;
      s.audio.announce.timing = { approachSec: 0, guidanceSec: 110, noticeLeadSec: 3600 };
-     s.audio.departure = { mode: 'bell', startOffsetSec: -100, bellDurationSec: 2, useFilter: false };`,
-    { anchor },
+     s.audio.departure = { mode: 'bell', startOffsetSec: -100, bellDurationSec: 2, useFilter: false };
+     s.audio.rules = [ { id:'rb', kind:'bell', platform:'', type:'', soundId: arg.wavId, startSec:0, endSec:0 }, { id:'rc', kind:'chime', platform:'', type:'', soundId: arg.wavId, startSec:0, endSec:0 } ];`,
+    { anchor, wavId },
   );
 
   const b1 = await ctx.newPage();
@@ -213,24 +224,21 @@ async function patchState(page, fn, arg) {
     await b1.screenshot({ path: path.join(OUT, 'p3-03-board-unlock.png') });
   });
 
-  await step('自動放送：発車案内（チャイム＋音声）が 1 回だけ鳴り、発車ベルが鳴る。再読み込みしても繰り返さない', async () => {
+  await step('自動放送：登録音源のチャイム・発車ベルだけが鳴り、音声合成は使われない。再読み込みしても繰り返さない', async () => {
     const lead = (await b1.evaluate(() => window.__stationCoreBoard.audio.leader)) ? b1 : b2;
     await lead.tap('body', { position: { x: 300, y: 300 } }).catch(() => lead.mouse.click(300, 300));
     await lead.waitForFunction(() => window.__stationCoreBoard.audio.engine.unlocked, null, { timeout: 5000 });
-    await lead.waitForFunction(() => window.__au.spoken.length >= 1, null, { timeout: 20000 });
-    const a = await au(lead);
-    assert.match(a.spoken[0], /9時2分発.*試験駅行き.*3番のりば/);
-    assert.ok(a.starts >= 1, 'チャイムの再生が始まっていない');
+    await lead.waitForFunction(() => window.__au.starts >= 1, null, { timeout: 25000 });
+    assert.equal((await au(lead)).spoken.length, 0, '音声合成が使われた');
     // 発車ベル（発車の 100 秒前＝09:00:20 ごろ）
-    const s0 = a.starts;
+    const s0 = (await au(lead)).starts;
     await lead.waitForFunction((s) => window.__au.starts > s, s0, { timeout: 30000 });
     await lead.waitForTimeout(800);
-    assert.equal((await au(lead)).spoken.filter((t) => /9時2分発/.test(t)).length, 1);
+    assert.equal((await au(lead)).spoken.length, 0);
     await lead.reload();
     await lead.waitForTimeout(1500);
-    assert.equal((await au(lead)).spoken.length, 0, '再読み込み後に放送が繰り返された');
+    assert.equal((await au(lead)).starts, 0, '再読み込み後に放送が繰り返された');
     assert.equal(await lead.evaluate(() => window.__stationCoreBoard.audio.engine.unlocked), false, '再読み込み後は操作するまで音声出力が許可されない');
-    // 再読み込み後は、画面に触れて音声出力を許可し直す
     for (const p of [b1, b2]) await p.mouse.click(300, 300);
     await lead.waitForFunction(() => window.__stationCoreBoard.audio.engine.unlocked, null, { timeout: 5000 });
   });
@@ -242,38 +250,34 @@ async function patchState(page, fn, arg) {
     // 番線 3 の列車（09:02）は対象外。放送対象の判定は単体テストで網羅している
   });
 
-  await step('変更の放送：運休・番線変更を 1 回ずつ放送。夜間消音中は鳴らさない', async () => {
+  await step('変更の通知：運休・番線変更で登録音源のチャイムだけが鳴る（音声合成なし）。夜間消音中は鳴らさない', async () => {
     const lead = (await b1.evaluate(() => window.__stationCoreBoard.audio.leader)) ? b1 : b2;
     await patchState(con, `s.audio.announce.mode='all';`);
     await lead.waitForTimeout(800);
-    await lead.evaluate(() => (window.__au.spoken.length = 0));
+    await lead.evaluate(() => (window.__au.starts = 0));
     await patchState(con, `const t = s.trains.find(x=>x.id==='e2'); t.platform='6'; t.originalPlatform='4'; s.audio.announce.timing.noticeLeadSec = 7200;`);
-    await lead.waitForFunction(() => window.__au.spoken.some((t) => /4番のりばから、6番のりばに変更/.test(t)), null, { timeout: 10000 });
-    await patchState(con, `s.trains.find(x=>x.id==='e2').cancelled = true;`);
-    await lead.waitForFunction(() => window.__au.spoken.some((t) => /運休/.test(t)), null, { timeout: 10000 });
-    // 夜間消音（現在の時刻を含む時間帯）
+    await lead.waitForFunction(() => window.__au.starts > 0, null, { timeout: 10000 });
     await patchState(con, `s.audio.night = { enabled:true, from:'00:00', to:'23:59' };`);
     await lead.waitForTimeout(600);
-    await lead.evaluate(() => (window.__au.spoken.length = 0));
+    await lead.evaluate(() => (window.__au.starts = 0));
     await patchState(con, `s.trains.push({ id:'e3', trainNo:'9003', type:'local', name:{ja:'',en:''}, number:null, dep:'09:45', dest:{ja:'試験駅三',en:'T3'}, platform:'1', originalPlatform:null, delay:0, cancelled:false, status:'none', statusAt:null, remark:{ja:'',en:''}, line:'kagoshima_down', coupled:null, originalDest:null });`);
     await lead.waitForTimeout(500);
     await patchState(con, `s.trains.find(x=>x.id==='e3').cancelled = true;`);
     await lead.waitForTimeout(2500);
-    assert.equal((await au(lead)).spoken.length, 0, '夜間消音中に放送された');
+    assert.equal((await au(lead)).starts, 0, '夜間消音中に鳴った');
+    assert.equal((await au(lead)).spoken.length, 0);
     await patchState(con, `s.audio.night.enabled = false;`);
   });
 
-  await step('手動放送：操作卓から発車標側の音響で鳴り、停止操作で止まる', async () => {
+  await step('手動放送：音声合成は使わない（読み上げず、登録音源のチャイムのみ）', async () => {
     const lead = (await b1.evaluate(() => window.__stationCoreBoard.audio.leader)) ? b1 : b2;
     await con.click('[data-tab=audio]');
     await lead.evaluate(() => (window.__au.spoken.length = 0));
     await con.fill('#au-m-text', 'これは試験放送です。');
     await con.click('#btn-au-m-text');
-    await lead.waitForFunction(() => window.__au.spoken.includes('これは試験放送です。'), null, { timeout: 8000 });
-    assert.match(await con.textContent('#au-m-log'), /発車標へ送りました/);
-    const c0 = (await au(lead)).cancels;
+    await lead.waitForTimeout(1500);
+    assert.equal((await au(lead)).spoken.length, 0, '手動放送で音声合成が使われた');
     await con.click('#btn-au-stop');
-    await lead.waitForFunction((c) => window.__au.cancels > c, c0, { timeout: 5000 });
     await con.screenshot({ path: path.join(OUT, 'p3-04-manual.png') });
   });
 
@@ -281,11 +285,12 @@ async function patchState(page, fn, arg) {
     const lead = (await b1.evaluate(() => window.__stationCoreBoard.audio.leader)) ? b1 : b2;
     const text1 = await b1.evaluate(() => document.querySelector('.screen[data-screen="B"]').innerText);
     await patchState(con, `s.audio.master = false;`);
-    await lead.evaluate(() => (window.__au.spoken.length = 0));
+    await lead.evaluate(() => { window.__au.spoken.length = 0; window.__au.starts = 0; });
     await con.fill('#au-m-text', 'OFF 中の放送');
     await con.click('#btn-au-m-text');
     await lead.waitForTimeout(1200);
     assert.equal((await au(lead)).spoken.length, 0);
+    assert.equal((await au(lead)).starts, 0);
     assert.match(text1, /試験駅/);
     const text2 = await b1.evaluate(() => document.querySelector('.screen[data-screen="B"]').innerText);
     assert.match(text2, /試験駅/);

@@ -121,7 +121,7 @@ const TR = (id, dep, plat) => `{ id:'${id}', trainNo:'${id}', type:'local', name
     assert.equal(await con.evaluate(() => window.__stationCoreConsole.store.state.audio.random.enabled), false);
     assert.equal(await con.isVisible('#au-simple'), false);
     assert.equal(await con.isVisible('#au-lib'), true);
-    assert.match(await con.textContent('#au-lib'), /標準|チャイム|ベル/, '詳細モードでは標準音が見える');
+    assert.ok(!/標準の|自作の合成音/.test(await con.textContent('#au-lib')), '標準の生成音が一覧にある');
     await con.click('#au-rmode [data-v=simple]');
     await con.waitForSelector('#au-simple:not([hidden])');
     assert.equal(await con.isVisible('.au-detail >> nth=0'), false);

@@ -47,7 +47,7 @@ const INIT = () => {
   window.__au = { starts: 0, spoken: [], cancels: 0 };
   const orig = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...a) {
-    window.__au.starts += 1;
+    if (!this.buffer || this.buffer.length > 1) window.__au.starts += 1; // unlock の無音 1 サンプルは数えない
     return orig.apply(this, a);
   };
   const voice = { name: 'テスト用の声', lang: 'ja-JP', voiceURI: 'test-ja', localService: true, default: true };
@@ -114,6 +114,14 @@ const TR = (id, dep, plat) => `{ id:'${id}', trainNo:'${id}', type:'local', name
   watch(board, 'board');
   await board.goto(`${base}/board.html?station=${HAKATA}&screen=B`);
   await board.waitForFunction(() => window.__stationCoreBoard && window.__stationCoreBoard.audio);
+  // 音声合成は使わない。放送の「放送文を作って再生に回した」ことだけを記録する（音は出ない）
+  await board.evaluate(() => {
+    const e = window.__stationCoreBoard.audio.engine;
+    e.speakSegments = (segs) => {
+      for (const g of segs) if (g.text && g.text.trim()) window.__au.spoken.push(g.text);
+      return { finished: Promise.resolve(), stop: () => {} };
+    };
+  });
 
   /** 09:00:00 から始まる時計と、09:02 発の架空の列車 3 本で音響を準備する */
   async function setup(clockJs, extra = '') {

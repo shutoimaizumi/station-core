@@ -7,7 +7,6 @@
  * - 放送・発車音響は js/audio/queue.js の順番待ち・優先順位に従って 1 つずつ鳴らす。フラップ動作音は重ねて鳴らす。
  * - 長時間稼働：作った音声データは件数を限って保持し（古いものから破棄）、鳴動が終わった音源ノードは切り離す。
  */
-import { synthesize } from './synth.js';
 import { getSoundData } from './library.js';
 import { resolveSound, channelEnabled } from './config.js';
 import { announcementPlan } from './texts.js';
@@ -39,8 +38,8 @@ export class AudioEngine {
     this.lastFlap = 0;
     this.lastError = '';
     this.playing = null;
-    this.tts = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' ? speechSynthesis : null;
-    if (this.tts && this.tts.addEventListener) this.tts.addEventListener('voiceschanged', () => this.emit());
+    // 音声合成（ブラウザ内蔵）は使わない。標準の生成音も使わない。鳴らすのは利用者が登録した MP3・WAV だけ（未登録・読込失敗は無音）
+    this.tts = null;
   }
 
   get supported() {
@@ -103,14 +102,6 @@ export class AudioEngine {
       s.buffer = b;
       s.connect(ctx.destination);
       s.start(0);
-      if (this.tts && !this.ttsPrimed) {
-        // iOS Safari：最初の読み上げは操作の中で行う必要がある
-        const u = new SpeechSynthesisUtterance(' ');
-        u.volume = 0;
-        u.lang = 'ja-JP';
-        this.tts.speak(u);
-        this.ttsPrimed = true;
-      }
     } catch (e) {
       this.lastError = String(e && e.message ? e.message : e);
     }
@@ -138,36 +129,9 @@ export class AudioEngine {
   }
 
   /** 音源（標準音または登録音源）の AudioBuffer。見つからなければ標準音で代替する */
-  async buffer(soundId, kind, opts = {}) {
-    const ctx = this.ensureCtx();
-    const key = `${soundId}|${opts.durationSec || ''}`;
-    if (this.cache.has(key)) {
-      const b = this.cache.get(key);
-      this.cache.delete(key);
-      this.cache.set(key, b);
-      return b;
-    }
-    let buf = null;
-    if (String(soundId).startsWith('builtin:')) {
-      const data = synthesize(soundId, ctx.sampleRate, opts);
-      if (data) {
-        buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
-        buf.getChannelData(0).set(data);
-      }
-    } else if (soundId) {
-      try {
-        const data = await getSoundData(soundId);
-        if (data) buf = await decode(ctx, data.slice(0));
-      } catch (e) {
-        this.lastError = `音源を読み込めませんでした（${soundId}）`;
-      }
-      if (!buf) return this.buffer(`builtin:${kind}`, kind, opts);
-    }
-    if (buf) {
-      this.cache.set(key, buf);
-      while (this.cache.size > CACHE_MAX) this.cache.delete(this.cache.keys().next().value);
-    }
-    return buf;
+  async buffer(soundId) {
+    // 利用者が登録した音源だけ。標準の生成音・音声合成へは代替しない（見つからない・読込に失敗したときは null＝無音）
+    return this.userBuffer(soundId);
   }
 
   /**
@@ -263,80 +227,13 @@ export class AudioEngine {
     };
   }
 
-  speak(text, volume) {
-    const v = this.voice();
-    if (!this.tts || !v || !text) {
-      if (this.tts && !v) this.lastError = 'この端末に日本語の音声合成の声がありません';
-      return { finished: Promise.resolve(), stop: () => {} };
-    }
-    const a = this.getAudio();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = v;
-    u.lang = v.lang || 'ja-JP';
-    u.rate = a.announce.rate || 1;
-    u.pitch = a.announce.pitch || 1;
-    u.volume = Math.max(0, Math.min(1, volume));
-    let done;
-    const finished = new Promise((r) => (done = r));
-    let ended = false;
-    const end = () => {
-      if (ended) return;
-      ended = true;
-      clearTimeout(timer);
-      done();
-    };
-    u.onend = end;
-    u.onerror = end;
-    // 終了の通知が届かない端末に備えた上限（文字数から見積もる）
-    const timer = setTimeout(end, (text.length * 0.32) / (u.rate || 1) * 1000 + 4000);
-    this.tts.cancel();
-    this.tts.speak(u);
-    return {
-      finished,
-      stop: () => {
-        this.tts.cancel();
-        end();
-      },
-    };
+  /** 音声合成は使用しない（常に無音）。放送文の読み上げは行わない */
+  speak() {
+    return { finished: Promise.resolve(), stop: () => {} };
   }
 
-  /**
-   * 区切りごとに別の発話として読み上げ、その間に待ち時間（gapSec）を入れる。
-   * @param {{text:string, gapSec:number}[]} segments
-   */
-  speakSegments(segments, volume) {
-    let stopped = false;
-    let cur = null;
-    let wake = null;
-    let timer = 0;
-    let done;
-    const finished = new Promise((r) => (done = r));
-    (async () => {
-      for (const seg of segments) {
-        if (stopped) break;
-        cur = this.speak(seg.text, volume);
-        await cur.finished;
-        if (stopped) break;
-        if (seg.gapSec > 0) {
-          await new Promise((r) => {
-            wake = r;
-            timer = setTimeout(r, seg.gapSec * 1000);
-          });
-          wake = null;
-        }
-      }
-      done();
-    })();
-    return {
-      finished,
-      stop: () => {
-        stopped = true;
-        clearTimeout(timer);
-        if (cur) cur.stop();
-        if (wake) wake();
-        done();
-      },
-    };
+  speakSegments() {
+    return { finished: Promise.resolve(), stop: () => {} };
   }
 
   /** 放送・発車音響を順番待ちに入れる */
@@ -435,7 +332,6 @@ export class AudioEngine {
   stopAll() {
     clear(this.queue);
     if (this.handle) this.handle.stop();
-    if (this.tts) this.tts.cancel();
     this.handle = null;
     this.playing = null;
     this.emit();
