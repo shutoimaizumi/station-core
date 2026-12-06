@@ -19,8 +19,15 @@
     <span class="sys-station" id="sys-station">博多駅 在来線</span>
   </div>
   <div class="sysbar-clock">
-    <span class="data-mode" id="data-mode" data-mode="sample" title="発車標の表示に使っているダイヤ">試験ダイヤ</span>
-    <span class="clock-mode" id="clock-mode">実時間</span>
+    <span class="sys-grp"><span class="sys-grp-l">ダイヤ</span><span class="data-mode" id="data-mode" data-mode="sample" title="発車標の表示に使っているダイヤ（時刻モードとは独立）">試験ダイヤ</span></span>
+    <span class="sys-grp"><span class="sys-grp-l">時刻</span>
+      <span class="seg sys-clock-seg" id="sys-clock-seg" role="group" aria-label="時刻モード（ダイヤの選択とは独立）">
+        <button type="button" data-mode="real" title="端末の実時刻を日本標準時（JST）として使う">現在時刻</button>
+        <button type="button" data-mode="manual" title="指定した時刻で止める">手動</button>
+        <button type="button" data-mode="sim" title="指定した時刻から倍率つきで進める">模擬</button>
+      </span>
+      <span class="clock-mode" id="clock-mode" data-mode="real">現在時刻連動</span>
+    </span>
     <span class="clock-time" id="clock-time">--:--:--</span>
   </div>
   <div class="sysbar-right">
@@ -245,25 +252,27 @@
   <!-- ===== ダイヤ管理 ===== -->
   <section class="tabpanel" id="tab-dia" role="tabpanel" hidden>
     <div class="panel">
-      <div class="panel-head"><h2>時計</h2></div>
+      <div class="panel-head"><h2>時刻モード</h2><span class="hint">ダイヤ（試験用・実ダイヤ）の選択とは独立です。どのダイヤでも同じ時刻モードで動きます。</span></div>
       <div class="form-grid">
         <div class="field">
           <span class="field-label">時刻モード</span>
           <div class="seg" id="mode-seg">
-            <button type="button" data-mode="real">実時間</button>
-            <button type="button" data-mode="sim">模擬時刻</button>
+            <button type="button" data-mode="real">現在時刻連動</button>
+            <button type="button" data-mode="manual">手動時刻設定</button>
+            <button type="button" data-mode="sim">模擬時刻運転</button>
           </div>
+          <p class="hint" id="mode-desc"></p>
         </div>
         <div class="field">
-          <label class="field-label" for="sim-time">模擬時刻の設定</label>
+          <label class="field-label" for="sim-time">時刻の設定（日本標準時）</label>
           <div class="inline">
             <input type="text" id="sim-time" inputmode="numeric" placeholder="08:00:00" maxlength="8" autocomplete="off">
             <button type="button" class="btn btn-primary" id="btn-sim-set">設定</button>
-            <button type="button" class="btn" id="btn-sim-now">実時刻に合わせる</button>
+            <button type="button" class="btn" id="btn-sim-now">現在時刻連動に戻す</button>
           </div>
         </div>
         <div class="field">
-          <span class="field-label">進行</span>
+          <span class="field-label">進行（模擬時刻運転のみ）</span>
           <div class="inline">
             <select id="sim-rate">
               <option value="1">等速 ×1</option>
@@ -417,6 +426,7 @@
         <div class="field">
           <span class="field-label">常設表示（キオスク）</span>
           <label class="chk"><input type="checkbox" id="cfg-kiosk" name="kiosk">発車標は常に実時刻で表示し、初回案内を出さない</label>
+          <label class="chk"><input type="checkbox" id="cfg-hide-status" name="hideStatus">発車標・LED表示の操作用ステータス（時刻モード・出典の表示）を隠す（架空ダイヤの注記は隠しません）</label>
         </div>
         <div class="field"><label class="field-label" for="cfg-threshold">LED文字の点灯しきい値（0.2〜0.7）</label><input id="cfg-threshold" name="glyphThreshold" type="number" min="0.2" max="0.7" step="0.02" inputmode="decimal"></div>
       </form>
@@ -615,6 +625,11 @@
         <div class="field">
           <span class="field-label">夜間消音</span>
           <label class="chk"><input type="checkbox" id="au-night">指定した時刻帯は鳴らさない（表示は続ける）</label>
+        </div>
+        <div class="field">
+          <span class="field-label">高速模擬運転（模擬時刻 ×2 以上）</span>
+          <label class="chk"><input type="checkbox" id="au-fast-sim">自動放送・発車音響を鳴らす（OFF のときは鳴らさない）</label>
+          <p class="hint">現在時刻連動と模擬時刻 ×1 は通常どおり鳴ります。手動時刻設定・模擬の一時停止中は自動放送を止めます（手動放送と試聴は鳴らせます）。</p>
         </div>
         <div class="field"><label class="field-label" for="au-night-from">夜間消音 開始（日本時間）</label><input id="au-night-from" type="time" step="60"></div>
         <div class="field"><label class="field-label" for="au-night-to">夜間消音 終了</label><input id="au-night-to" type="time" step="60"></div>

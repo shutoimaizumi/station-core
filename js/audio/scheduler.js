@@ -10,13 +10,41 @@
  * - 鳴らしたイベントはキー（営業日＋列車ID＋種類）で記録し、再読み込みしても同じキーは鳴らさない。
  */
 import { expectedServiceSec, scheduledServiceSec } from '../core/schedule.js';
-import { parseDate, jstMs } from '../core/time.js';
+import { parseDate, jstMs, isRealClock, serviceDateOf } from '../core/time.js';
 import { ANNOUNCE_KINDS, findAnnounceKind, shouldAnnounceTrain, shouldPlayDeparture } from './config.js';
 
 /** 実時間でこれ以上あいた場合は、休止からの復帰とみなして間のイベントを鳴らさない */
 export const MAX_REAL_GAP_MS = 5000;
 /** 表示時刻の進みが実時間×倍率をこれ以上超えた場合は、時刻の変更（飛び）とみなす */
 export const JUMP_TOLERANCE_MS = 2000;
+
+/**
+ * 時刻モードに応じた自動放送・発車音響の扱い（手動放送・試聴は時刻モードに関係なく鳴らせる）。
+ *  'normal'        現在時刻連動、常設表示、模擬時刻運転 ×1：通常どおり
+ *  'off'           手動時刻設定、模擬時刻の一時停止：自動放送・発車音響を止める（時刻が進まないため）
+ *  'fast-off'      高速模擬運転（×2 以上）で fastSim が OFF：鳴らさない（既定）
+ *  'fast-throttle' 高速模擬運転で fastSim が ON：重複・順番待ちの蓄積を防ぎ、鳴動中は新しい音を受け付けない
+ */
+export function autoPolicy(clock, kiosk, audio) {
+  if (kiosk || isRealClock(clock)) return 'normal';
+  if (clock.mode === 'manual' || clock.paused) return 'off';
+  if (!(clock.rate > 1)) return 'normal';
+  return audio && audio.fastSim === true ? 'fast-throttle' : 'fast-off';
+}
+
+/** 自動放送の扱いの説明（操作卓の表示用） */
+export const POLICY_LABELS = Object.freeze({
+  normal: '通常どおり自動放送・発車音響を鳴らします',
+  off: '自動放送・発車音響は停止中です（時刻が進まないため）。手動放送・試聴は鳴らせます',
+  'fast-off': '高速模擬運転のため自動放送・発車音響は鳴らしません（設定で変更できます）。手動放送・試聴は鳴らせます',
+  'fast-throttle': '高速模擬運転：鳴動中は新しい自動放送を受け付けず、順番待ちを作りません',
+});
+
+/** 高速模擬運転での間引き：鳴動中・順番待ちがあるときは受け付けず、空いているときは最も優先度の高い 1 件だけ */
+export function limitForFast(events, busy) {
+  if (busy || !events.length) return [];
+  return [[...events].sort((a, b) => a.priority - b.priority || a.atMs - b.atMs)[0]];
+}
 
 /** 発車音響（メロディー・ベル）の優先度と待ち時間 */
 export const DEPARTURE_PRIORITY = 3;
@@ -178,3 +206,19 @@ export function unfired(events, log) {
 }
 
 export { ANNOUNCE_KINDS };
+
+/**
+ * 確認範囲が営業日の区切り（既定 4 時）をまたぐときも、前後それぞれの営業日の列車で求める。
+ * 区切りの前後で、前の営業日の深夜の列車（24 時以降）・次の営業日の始発の放送を取りこぼさず、取り違えない。
+ * @param {(ms:number)=>object[]} trainsAt その時刻の営業日の列車を返す関数（timetable.activeTrains）
+ */
+export function timedEventsAcross(audio, trainsAt, win, dayStartSec) {
+  if (!win) return [];
+  const dates = [...new Set([serviceDateOf(win.from, dayStartSec), serviceDateOf(win.to, dayStartSec)])];
+  const out = [];
+  for (const d of dates) {
+    const at = d === serviceDateOf(win.from, dayStartSec) ? win.from : win.to;
+    out.push(...timedEvents(audio, trainsAt(at), win, { serviceDate: d, dayStartSec }));
+  }
+  return out.sort((x, y) => x.atMs - y.atMs || x.priority - y.priority);
+}

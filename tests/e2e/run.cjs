@@ -250,7 +250,7 @@ async function step(name, fn) {
     assert.notEqual(await con.textContent('#clock-time'), p1);
     await con.click('#mode-seg [data-mode=real]');
     await waitDisp(() => window.__stationCoreDisplay.store.state.clock.mode === 'real');
-    assert.equal(await con.textContent('#clock-mode'), '実時間');
+    assert.equal(await con.textContent('#clock-mode'), '現在時刻連動');
   });
 
   await step('表示行数の変更が表示画面に反映される', async () => {
