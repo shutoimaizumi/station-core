@@ -587,3 +587,18 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 #tab-flap .preview-fit { aspect-ratio: 16 / 9; flex: none; max-height: 56vh; margin: 0 auto; width: 100%; }
 #edition-select { max-width: 190px; }
 @media (max-width: 1320px) { .sysbar-id .sys-station, .sysbar-id .sys-sub { display: none; } .sys-station-sel { max-width: 200px; } }
+
+/* タッチ端末（iPad・Android）では、操作部品の大きさを 44px 以上にする（CLAUDE.md）。マウス操作の見た目は変えない */
+@media (pointer: coarse) {
+  .sys-station-sel, .sys-link, .seg button, .seg-sm button, .btn, .chk, select, button:not(.dialog-close) { min-height: 44px; min-width: 44px; }
+  .chk { padding: 0 4px; }
+  input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+}
+
+/* 画面幅が 1100px 以下（iPad 9.7/10.2 横・Android タブレット縦など）：システムバーが切れないよう、右側の操作リンクを 2 段目へ回す */
+@media (max-width: 1100px) and (min-width: 601px) {
+  .sysbar { grid-template-columns: auto 1fr; row-gap: 4px; }
+  .sysbar-clock { justify-content: flex-end; }
+  .sysbar-right { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .sys-station-sel { min-width: 150px; }
+}

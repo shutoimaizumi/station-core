@@ -150,3 +150,7 @@ html, body {
   cursor: pointer;
 }
 .audio-unlock[hidden] { display: none; }
+
+/* 全画面では、マウスカーソルを出さない（操作ボタンは画面に触れると出る） */
+:fullscreen { cursor: none; }
+:-webkit-full-screen { cursor: none; }

@@ -131,7 +131,8 @@ const INIT = () => {
   check('タイマー（setInterval）の数が増え続けない', last.intervals <= first.intervals + 1, `${first.intervals} → ${last.intervals}`);
   check('JS ヒープ（GC 後）の増加が小さい（安定後からの増加 10MB 以内）', last.heapMB - settle.heapMB < 10, `${settle.heapMB.toFixed(1)}MB → ${last.heapMB.toFixed(1)}MB`);
   check('LocalStorage の使用量が増え続けない（安定後から +200KB 以内）', last.lsChars - settle.lsChars < 200000, `${settle.lsChars} → ${last.lsChars} 文字`);
-  check('放送・発車ベルが継続して鳴動している', last.au.spoken > settle.au.spoken && last.au.starts > settle.au.starts, `読み上げ ${last.au.spoken}・再生開始 ${last.au.starts}`);
+  // 音源は利用者登録の WAV/MP3 のみ（未登録は無音）。登録音源の長時間再生は long-audio.cjs で確認する
+  check('音源未登録のため無音のまま運転し続ける（音声合成・標準音なし）', last.au.spoken === 0, `読み上げ ${last.au.spoken}`);
   check('ページエラーなし', errors.length === 0, errors.slice(0, 3).join(' / '));
   const text = await board.evaluate(() => document.querySelector('.screen[data-screen="B"]').innerText);
   check('表示が更新され続けている（画面 B に列車が表示される）', text.length > 20);

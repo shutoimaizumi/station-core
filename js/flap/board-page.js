@@ -329,6 +329,20 @@ $('btn-hide').addEventListener('click', () => setHidden(true));
 addEventListener('keydown', (e) => {
   if ((e.key === 'h' || e.key === 'H') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) setHidden(!document.body.classList.contains('hide-ui'));
 });
+// 全画面にしたら操作部を隠し、全画面を終えたら元に戻す（隠した後は、ダブルクリック／タップまたは H キーで出せる）
+let hiddenByFullscreen = false;
+function onFullscreenChange() {
+  const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  if (on && !document.body.classList.contains('hide-ui')) {
+    hiddenByFullscreen = true;
+    setHidden(true);
+  } else if (!on && hiddenByFullscreen) {
+    hiddenByFullscreen = false;
+    setHidden(false);
+  }
+}
+document.addEventListener('fullscreenchange', onFullscreenChange);
+document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 stage.addEventListener('dblclick', () => setHidden(!document.body.classList.contains('hide-ui')));
 if (KIOSK) document.body.classList.add('kiosk');
 if (EMBED) document.body.classList.add('embed');

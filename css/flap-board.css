@@ -27,3 +27,8 @@ body.kiosk .fb-bar, body.kiosk.hide-ui .fb-note { display: none; }
 body.embed .fb-bar, body.embed .fb-note { display: none; }
 .flap-canvas { display: block; }
 .audio-unlock { position: fixed; right: 10px; bottom: 44px; z-index: 6; min-height: 44px; font-size: 16px; padding: 0 14px; background: #2b3a31; color: #eee; border: 1px solid #6f9a7a; border-radius: 2px; }
+
+/* 全画面・常設表示では、マウスカーソルを出さない */
+:fullscreen { cursor: none; }
+:-webkit-full-screen { cursor: none; }
+body.kiosk { cursor: none; }
