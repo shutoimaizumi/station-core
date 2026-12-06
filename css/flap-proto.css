@@ -1,0 +1,50 @@
+/* 反転フラップ式表示器 試作（Phase 4-0）。既存の LCD・LED のスタイルは参照・変更しない */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #060607; color: #d8d6cf; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "IPAGothic", "Yu Gothic", sans-serif; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+
+.fp-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 10px; background: #121316; border-bottom: 1px solid #2a2c30; font-size: 16px; }
+.fp-bar label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fp-bar select, .fp-bar input[type=number] { font: inherit; font-size: 16px; min-height: 44px; background: #1c1d21; color: #e8e6df; border: 1px solid #3a3c42; border-radius: 2px; padding: 0 8px; }
+.fp-bar input[type=range] { min-height: 44px; width: 120px; }
+.fp-bar button { font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px; background: #24262b; color: #e8e6df; border: 1px solid #4a4d55; border-radius: 2px; cursor: pointer; }
+.fp-bar button:active { background: #34373e; }
+.fp-bar button[aria-pressed=true] { background: #3b4a63; border-color: #6f86ad; }
+.fp-bar .sp { flex: 1 1 auto; }
+.fp-bar a { color: #9db4d8; }
+
+.fp-main { flex: 1 1 auto; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px; }
+#stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+.fp-note { position: absolute; left: 12px; bottom: 8px; padding: 3px 8px; background: rgba(0,0,0,0.65); border: 1px solid #6a5a2a; color: #e8c874; font-size: 14px; letter-spacing: 0.03em; border-radius: 2px; pointer-events: none; z-index: 3; }
+.fp-dim { position: fixed; inset: 0; background: #000; pointer-events: none; opacity: 0; z-index: 5; }
+
+.fp-stats { flex: 0 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 14px; padding: 6px 10px; background: #0b0c0e; border-top: 1px solid #2a2c30; font-size: 14px; font-variant-numeric: tabular-nums; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.fp-stats b { color: #f1eee4; font-weight: 600; }
+
+.fp-bar.hidden, .fp-stats.hidden { display: none; }
+
+/* Canvas */
+.flap-canvas { display: block; image-rendering: auto; }
+
+/* CSS 3D */
+.flap-css { position: relative; overflow: hidden; }
+.flap-css .fc-plate { position: absolute; }
+.flap-css .fc-head { position: absolute; top: 0; font-weight: bold; white-space: nowrap; }
+.flap-css .fc-mark { position: absolute; text-align: center; font-weight: bold; }
+.flap-css .fu { position: absolute; box-shadow: 0 0 0 2px #050506; outline: 1px solid #050506; outline-offset: -1px; }
+.flap-css .fh { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.flap-css .fh::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,var(--shade,0)); pointer-events: none; }
+.flap-css .fh-top { top: 0; }
+.flap-css .fh-bot { top: 50%; }
+.flap-css .fs { position: absolute; left: 0; text-align: center; white-space: nowrap; font-weight: bold; font-family: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "IPAGothic", "Yu Gothic", sans-serif; }
+.flap-css .fflap { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 100%; transform-style: preserve-3d; will-change: transform; visibility: hidden; }
+.flap-css .ff-front, .flap-css .ff-back { top: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flap-css .ff-back { transform: rotateX(180deg); }
+.flap-css .fshade { position: absolute; left: 0; width: 100%; opacity: 0; pointer-events: none; }
+.flap-css .fshade-bot { top: 50%; background: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0)); }
+.flap-css .fshade-top { top: 0; background: linear-gradient(to top, rgba(0,0,0,1), rgba(0,0,0,0)); }
+.flap-css .fseam { position: absolute; left: 0; width: 100%; height: 1px; background: #000; box-shadow: 0 1px 0 rgba(255,255,255,0.08); pointer-events: none; }
+.flap-css .fseam::before, .flap-css .fseam::after { content: ""; position: absolute; top: -3px; width: 2px; height: 7px; background: #5a5c60; }
+.flap-css .fseam::before { left: 0; }
+.flap-css .fseam::after { right: 0; }

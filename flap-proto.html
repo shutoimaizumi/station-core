@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>反転フラップ式表示器 試作 | STATION CORE</title>
+<link rel="stylesheet" href="css/flap-proto.css">
+</head>
+<body>
+<div class="fp-bar" id="bar">
+  <label>描画方式
+    <select id="sel-renderer"><option value="canvas">Canvas 2D</option><option value="css">CSS 3D</option></select>
+  </label>
+  <label>表示器の型
+    <select id="sel-profile"><option value="large">大型集合式（暫定）</option><option value="platform">ホーム設置型（暫定）</option></select>
+  </label>
+  <label>列車名
+    <select id="sel-name"><option value="item">項目単位</option><option value="char">文字単位</option></select>
+  </label>
+  <label>行先
+    <select id="sel-dest"><option value="item">項目単位</option><option value="char">文字単位</option></select>
+  </label>
+  <label>配色
+    <select id="sel-color"><option value="type">種別色</option><option value="mono">単色</option></select>
+  </label>
+  <label>行数 <input type="number" id="in-rows" min="1" max="16" value="12" style="width:72px"></label>
+  <label>速度 <input type="range" id="in-speed" min="0.25" max="3" step="0.25" value="1"> <output id="out-speed">1.0×</output></label>
+  <span class="sp"></span>
+  <button type="button" id="btn-all">全行を入れ替え</button>
+  <button type="button" id="btn-one">1行だけ変更</button>
+  <button type="button" id="btn-next">次の発車（繰り上げ）</button>
+  <button type="button" id="btn-stress" aria-pressed="false">連続動作</button>
+  <button type="button" id="btn-bench">計測（20秒）</button>
+</div>
+<div class="fp-bar" id="bar2">
+  <button type="button" id="btn-sound" aria-pressed="false">音 OFF</button>
+  <label>音量 <input type="range" id="in-vol" min="0" max="1" step="0.05" value="0.6"></label>
+  <label>同期補正 <input type="range" id="in-sync" min="-60" max="200" step="5" value="0"> <output id="out-sync">0 ms</output></label>
+  <label>夜間輝度 <input type="range" id="in-dim" min="0" max="0.85" step="0.05" value="0"></label>
+  <span class="sp"></span>
+  <button type="button" id="btn-full">全画面</button>
+  <button type="button" id="btn-hide">操作部を隠す（H）</button>
+  <a href="index.html">メニュー</a>
+</div>
+<main class="fp-main"><div id="stage"></div><span class="fp-note" id="note">暫定仕様・架空ダイヤ（時刻・番線・列車は架空。寸法・配色・速度は実在の機器の実測に基づかない仮の値）</span></main>
+<div class="fp-stats" id="stats" aria-live="off"></div>
+<div class="fp-dim" id="dim"></div>
+<noscript><p>JavaScript を有効にしてください。</p></noscript>
+<script type="module" src="js/flap/proto.js"></script>
+</body>
+</html>
