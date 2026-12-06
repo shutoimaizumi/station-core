@@ -6,6 +6,7 @@
  * - 駅データのバックアップ・復元
  * 状態の変更はすべて store.update() を経由する。
  */
+import { coverageReport } from '../core/coverage.js';
 import { parseDate, serviceDateOf, jstParts, addDays, weekdayOf } from '../core/time.js';
 import { holidayName } from '../core/holidays.js';
 import { findLine, findType, TARGET_LINE_IDS } from '../core/masters.js';
@@ -341,6 +342,19 @@ export function initTimetablePanel({ store, station, nowMs, log, esc, onModeChan
       ['データ確認日', m.confirmedAt || '未設定'],
       ['情報取得元', m.sources.map((x) => x.name).join('、') || '未設定'],
     ];
+    if (sum.total) {
+      // 収録状況の点検（欠けている情報を補うものではない。入力漏れ・確認不足の発見用）
+      const cv = coverageReport(st.timetable.entries);
+      const DAYJ = { weekday: '平日', saturday: '土曜', sunday: '日曜', holiday: '祝日', dated: '運転日指定' };
+      const perDay = TARGET_LINE_IDS.filter((id) => cv.byLineDay[id])
+        .map((id) => `${findLine(id).short}：${Object.entries(cv.byLineDay[id]).map(([d, n]) => `${DAYJ[d] || d} ${n}`).join('・')}`)
+        .join('／');
+      rows.push(['路線×曜日の本数', perDay || '—']);
+      rows.push(['未記入', `番線 ${cv.noPlatform} 本・情報取得元 ${cv.noSource} 本・確認日 ${cv.noConfirmed} 本`]);
+      rows.push(['臨時・期間限定', `運転日指定 ${cv.dated} 本・適用期間つき ${cv.periodic} 本`]);
+      const gp = Object.entries(cv.gaps).map(([k, hs]) => `${findLine(k.split('|')[0]).short}・${DAYJ[k.split('|')[1]]} ${hs.join('・')} 時`);
+      rows.push(['本数 0 の時間帯（入力漏れの疑い）', gp.length ? gp.join('／') : 'なし']);
+    }
     $('tt-summary').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
     if (document.activeElement !== $('tt-revision') && !$('tt-revision').value && m.revisionDate) $('tt-revision').value = m.revisionDate;
     if (document.activeElement !== $('tt-confirmed') && !$('tt-confirmed').value && m.confirmedAt) $('tt-confirmed').value = m.confirmedAt;

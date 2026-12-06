@@ -20,13 +20,14 @@
  *       confirmed 確認日 YYYY-MM-DD       valid_from / valid_to  適用期間
  *       prefix    列車IDの接頭辞（既定 Q）
  *   H: m m m …    H 時の分を並べる。例「5: 12 35 52」→ 5:12・5:35・5:52 発。H は 0〜29。
+ *   H1-H2: m m …  H1 時から H2 時まで毎時同じ分（規則的な時間帯向け）。例「10-15: 05 35」→ 10〜15 時の毎時 05・35 分（12 本）
  *       分の後ろに /番線 で個別の番線（/- は未確認）、#列車番号 を付けられる。例「5: 12/3#2011M 35/-」
  *   列車IDは「接頭辞-路線-HHMM[-番線][-列車番号]」で自動採番する（同じIDが重なる場合は -2 などを付ける）。
  */
 export const MAX_ENTRIES = 3000;
 
 const KEYS = ['line', 'type', 'dest', 'dest_en', 'platform', 'days', 'name', 'name_en', 'number', 'source', 'confirmed', 'valid_from', 'valid_to', 'prefix'];
-const HOUR_RE = /^(\d{1,2})\s*(?:[:：]|時\s*[:：]?)\s*(.*)$/;
+const HOUR_RE = /^(\d{1,2})(?:\s*[-〜~～]\s*(\d{1,2}))?\s*(?:[:：]|時\s*[:：]?)\s*(.*)$/;
 const TOKEN_RE = /^(\d{1,2})(?:\/([0-9A-Za-z]{1,4}|-))?(?:#([0-9A-Za-z]{1,8}))?$/;
 
 /**
@@ -72,9 +73,14 @@ export function parseQuickEntry(text, { existingIds = [] } = {}) {
       errors.push({ line: no, message: `行を解釈できません：「${line.slice(0, 30)}」（「5: 12 35 52」のように 時: 分 分 … と書きます）` });
       return;
     }
-    const hour = Number(m[1]);
-    if (hour > 29) {
-      errors.push({ line: no, message: `時「${m[1]}」は 0〜29 で指定してください` });
+    const hour0 = Number(m[1]);
+    const hour1 = m[2] !== undefined ? Number(m[2]) : hour0;
+    if (hour0 > 29 || hour1 > 29) {
+      errors.push({ line: no, message: `時「${m[2] !== undefined ? `${m[1]}-${m[2]}` : m[1]}」は 0〜29 で指定してください` });
+      return;
+    }
+    if (hour1 < hour0) {
+      errors.push({ line: no, message: `時の範囲「${m[1]}-${m[2]}」は 小さい時から大きい時の順に書いてください` });
       return;
     }
     const missing = ['line', 'type', 'dest', 'days'].filter((k) => !cur[k]);
@@ -82,12 +88,13 @@ export function parseQuickEntry(text, { existingIds = [] } = {}) {
       errors.push({ line: no, message: `先に @ で条件を指定してください（未指定：${missing.join('・')}）` });
       return;
     }
-    const toks = m[2].split(/[\s,、]+/).filter(Boolean);
+    const toks = m[3].split(/[\s,、]+/).filter(Boolean);
     if (!toks.length) {
-      warnings.push({ line: no, message: `${hour} 時に分の指定がありません` });
+      warnings.push({ line: no, message: `${hour0} 時に分の指定がありません` });
       return;
     }
-    for (const tok of toks) {
+    // 「10-15: 05 35」は 10 時から 15 時まで毎時 05 分・35 分（規則的な時間帯を 1 行で書ける）
+    for (let hour = hour0; hour <= hour1; hour++) for (const tok of toks) {
       const t = TOKEN_RE.exec(tok);
       if (!t || Number(t[1]) > 59) {
         errors.push({ line: no, message: `「${tok}」を解釈できません（分は 0〜59。番線は /3、列車番号は #2011M）` });
