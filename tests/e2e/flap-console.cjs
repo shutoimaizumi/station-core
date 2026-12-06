@@ -55,6 +55,18 @@ const ED = 'station=jrkyushu-hakata&edition=jnr1974';
   await con.click('#btn-dest-change');
   ok(/羽根はこの区画にありません/.test(await con.textContent('#ops-log')), '区画にない行先は拒否');
 
+  // 3b) 正式なメニューにはまだ載せない（デザイン承認後）。確認用に ?preview=1 で載る
+  const menu = await ctx.newPage(); watch(menu, 'menu');
+  await menu.goto(`${BASE}/index.html`);
+  await menu.waitForSelector('.station-item');
+  ok((await menu.$$('.edition-item')).length === 0, 'メニューには 1974年の選択肢を出さない（承認前）');
+  ok((await menu.$$eval('a.launch', (a) => a.map((x) => x.getAttribute('href')).join())).indexOf('flap-board') < 0, 'メニューのリンクはフラップ発車標を指さない');
+  await menu.goto(`${BASE}/index.html?preview=1`);
+  await menu.waitForSelector('.edition-item');
+  await menu.click('.edition-item[data-edition=jnr1974]');
+  ok(await menu.$eval('a.launch[href^="flap-board.html"]', (a) => !a.hidden), '確認用（?preview=1）：発車標が反転フラップ式を開く');
+  await menu.screenshot({ path: `${OUT}/fc-04-menu-preview.png` });
+
   // 4) 発車標を開く：操作卓の設定が反映される。操作卓での変更が発車標へ届く
   const fb = await ctx.newPage(); watch(fb, 'flap');
   await fb.goto(`${BASE}/flap-board.html`);

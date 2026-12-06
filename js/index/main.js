@@ -73,8 +73,11 @@ function renderEditions() {
     list.after(box);
   }
   box.textContent = '';
-  const eds = current.station && current.station.editions ? current.station.editions : [];
+  const preview = new URLSearchParams(location.search).get('preview') === '1'; // 承認前の確認用
+  const all = current.station && current.station.editions ? current.station.editions : [];
+  const eds = all.filter((e) => e.menu !== false || preview || e.id === (current.edition && current.edition.id));
   box.hidden = eds.length < 2;
+  if (box.hidden) return;
   for (const e of eds) {
     const b = document.createElement('button');
     b.type = 'button';

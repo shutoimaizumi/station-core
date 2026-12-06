@@ -40,6 +40,8 @@ const JNR1974 = Object.freeze({
   provisional: true,
   /** 'flap'：反転フラップ式発車標（flap-board.html）。未指定は LCD 発車標（board.html） */
   display: 'flap',
+  /** メニュー（index.html）の年代選択に載せるか。デザイン承認までは false（URL に ?preview=1 を付けたときだけ載せる）。承認後に true にする */
+  menu: false,
   lines: Object.freeze(['kagoshima_down', 'kagoshima_up', 'fukuhoku']),
   lcd: null,
   sampleUrl: null,
