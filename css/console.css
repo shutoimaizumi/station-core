@@ -566,3 +566,13 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .seg button:focus
   .sysbar { gap: 6px; }
 }
 @media (max-width: 600px) { .sysbar-right { flex-wrap: wrap; justify-content: flex-start; gap: 6px; } .sys-link { padding-left: 8px; padding-right: 8px; } }
+
+/* 簡易ランダム再生モード：選んでいる間は詳細設定の欄を隠す */
+body[data-au-simple="1"] .au-detail { display: none; }
+.au-rgroups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 12px 4px; }
+.au-rgroup { display: flex; flex-direction: column; gap: 8px; border: 1px solid #b8c0c6; padding: 10px 12px; background: #f2f4f5; }
+.au-rgroup h3 { margin: 0; font-size: 16px; }
+.au-rgroup input[type="range"] { width: 100%; min-height: 44px; }
+.au-rgroup input[type="number"] { max-width: 160px; }
+#au-rsounds select { min-height: 44px; font-size: 16px; }
+@media (max-width: 700px) { .au-rgroups { grid-template-columns: 1fr; } }

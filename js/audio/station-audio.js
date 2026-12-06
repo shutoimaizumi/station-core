@@ -12,6 +12,8 @@ import { AudioEngine } from './engine.js';
 import { leaderKey, tryLead, releaseLead } from './leader.js';
 import { scanWindow, timedEventsAcross, noticeEvents, autoPolicy, limitForFast, parseFiredLog, pruneFiredLog, unfired } from './scheduler.js';
 import { isNightMuted, channelEnabled } from './config.js';
+import { randomDepartureEvents, pickSound, chimeStep, RANDOM_PRIORITY } from './random.js';
+import { listSounds } from './library.js';
 import { stationStorageKey } from '../stations/registry.js';
 import { displayNowMs, activeTrains, boardTrains } from '../core/timetable.js';
 import { serviceDateOf, secOfDayFromMs, isRealClock } from '../core/time.js';
@@ -19,7 +21,7 @@ import { scheduleOptions } from '../display/board.js';
 
 const TICK_MS = 500;
 const HEARTBEAT_MS = 2000;
-const KIND_LABEL = { approach: '接近放送', guidance: '発車案内放送', delay: '遅延放送', cancel: '運休放送', platform: '番線変更放送', departure: '発車音響' };
+const KIND_LABEL = { approach: '接近放送', guidance: '発車案内放送', delay: '遅延放送', cancel: '運休放送', platform: '番線変更放送', departure: '発車音響', 'random-announce': '放送音源（ランダム）', 'random-chime': 'チャイム（ランダム）' };
 
 export function channelName(storageKey) {
   return `stationcore-audio:${storageKey}`;
@@ -51,6 +53,21 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
   let flapSig = null;
   let lastPublish = '';
   let lastFlapAt = 0;
+  // 簡易ランダム再生：直前に鳴らした音源（連続再生の防止）、次のチャイムの時刻、登録済み音源の ID（端末の音源ライブラリ）
+  const lastPicked = { announce: null, chime: null };
+  let chimeState = { nextAt: null };
+  let soundIds = [];
+  let soundIdsAt = 0;
+  let soundIdsLoading = false;
+  function refreshSoundIds(real) {
+    if (soundIdsLoading || real - soundIdsAt < 5000) return;
+    soundIdsLoading = true;
+    soundIdsAt = real;
+    listSounds()
+      .then((l) => (soundIds = l.map((x) => x.id)))
+      .catch(() => (soundIds = []))
+      .finally(() => (soundIdsLoading = false));
+  }
   const listeners = new Set();
   const peerStatus = new Map();
 
@@ -166,9 +183,41 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
       }
     }
     const quiet = isNightMuted(audio, secOfDayFromMs(real));
+    const simple = audio.random && audio.random.enabled === true;
     if (policy === 'off' || policy === 'fast-off') {
       seen = null; // 自動放送は止める（手動放送・試聴は別経路で鳴らせる）。戻ったときに過去の分を鳴らさない
+      chimeState = { nextAt: null };
+    } else if (simple) {
+      // 簡易ランダム再生：詳細設定の自動放送・発車音響は動かさない。鳴らすのは登録音源だけ（鳴動中は鳴らさない）
+      seen = null;
+      refreshSoundIds(real);
+      const rnd = audio.random;
+      const idle = () => {
+        const q = engine.queueStats();
+        return !q.playing && q.waiting === 0;
+      };
+      const fire = (group, e) => {
+        const g = rnd[group];
+        const soundId = pickSound(g.ids, soundIds, lastPicked[group]);
+        if (!soundId || !idle() || quiet || !engine.unlocked) return;
+        lastPicked[group] = soundId;
+        engine.enqueue({ ...e, soundId, volume: g.volume, label: eventLabel(e) });
+      };
+      const events = win ? randomDepartureEvents(rnd, (ms) => activeTrains(st, ms), win, opts.dayStartSec) : [];
+      if (events.length) {
+        let log = readLog();
+        const todo = unfired(events, log);
+        for (const e of todo) log[e.key] = real;
+        if (todo.length) writeLog(pruneFiredLog(log, real));
+        for (const e of todo) if (Math.random() * 100 < rnd.announce.chancePct) fire('announce', e);
+      }
+      if (rnd.chime.enabled) {
+        const r = chimeStep(chimeState, displayMs, Boolean(win), rnd.chime);
+        chimeState = r.st;
+        if (r.fire) fire('chime', { key: `random-chime|${real}`, kind: 'random-chime', group: 'chime', channel: 'random', priority: RANDOM_PRIORITY, maxWaitSec: 0, atMs: displayMs });
+      } else chimeState = { nextAt: null };
     } else {
+      chimeState = { nextAt: null };
       const trainsAt = (ms) => activeTrains(st, ms);
       const events = win ? timedEventsAcross(audio, trainsAt, win, opts.dayStartSec) : [];
       const ctx = { serviceDate: serviceDateOf(displayMs, opts.dayStartSec), dayStartSec: opts.dayStartSec };
@@ -188,7 +237,7 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
       }
     }
     // 反転フラップ式の動作音：表示する列車（上位の行）や表示内容が変わったとき
-    if (channelEnabled(audio, 'flapSound')) {
+    if (!simple && channelEnabled(audio, 'flapSound')) {
       const sig = boardTrains(st, displayMs, opts)
         .slice(0, 10)
         .map((t) => `${t.id}:${t.platform}:${t.delay}:${t.cancelled ? 1 : 0}:${t.dest.ja}`)
@@ -230,6 +279,12 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
 
   function play(item) {
     const a = store.state.audio;
+    if (a.random && a.random.enabled) {
+      // 簡易ランダム再生中は、登録音源（channel 'random'）以外を鳴らさない（標準音・音声合成・詳細設定の放送は動作しない）
+      if (!a.master || item.channel !== 'random') return 'disabled';
+      if (!engine.unlocked) return 'locked';
+      return engine.enqueue(item);
+    }
     if (!a.master || !channelEnabled(a, item.channel === 'melody' ? 'melody' : 'announcement')) return 'disabled';
     if (!engine.unlocked) return 'locked';
     return engine.enqueue(item);

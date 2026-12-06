@@ -24,6 +24,7 @@ import { announcementPlan, textPlan } from '../audio/texts.js';
 import { BUILTIN_READINGS, effectiveReadings, normalizeReadings, validReading, READING_LIMITS } from '../audio/reading.js';
 import { listSounds, addSound, removeSound } from '../audio/library.js';
 import { startStationAudio } from '../audio/station-audio.js';
+import { initRandomPanel } from './random-panel.js';
 import { TRAIN_TYPES, findLine, findType, TARGET_LINE_IDS } from '../core/masters.js';
 import { sortTrains } from '../core/schedule.js';
 import { jstParts, clockLabel } from '../core/time.js';
@@ -50,6 +51,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
   const $ = (id) => document.getElementById(id);
   const audio = startStationAudio({ store, station, role: 'console', ui: false });
   const engine = audio.engine;
+  const randomPanel = initRandomPanel({ store, audio, log });
   let sounds = [];
   let peerTimer = 0;
 
@@ -120,6 +122,8 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
 
   function render() {
     const a = store.state.audio;
+    randomPanel.render();
+    renderLibrary();
     setSeg('au-master', a.master ? 'on' : 'off');
     setSeg('au-output', a.output);
     setSeg('au-mode', a.announce.mode);
@@ -198,11 +202,12 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     renderLibrary();
     renderRuleSoundOptions();
     renderRules();
+    randomPanel.setSounds(sounds);
   }
 
   function renderLibrary() {
     const rows = [
-      ...BUILTIN_SOUNDS.map((b) => ({ id: b.id, name: b.ja, kind: b.kind, dur: '-', size: '-', builtin: true })),
+      ...(store.state.audio.random.enabled ? [] : BUILTIN_SOUNDS).map((b) => ({ id: b.id, name: b.ja, kind: b.kind, dur: '-', size: '-', builtin: true })),
       ...sounds.map((s) => ({ id: s.id, name: s.name, kind: '', dur: `${s.duration} 秒`, size: `${(s.size / 1024 / 1024).toFixed(2)}MB`, builtin: false })),
     ];
     $('au-lib').innerHTML = `<thead><tr><th>音源</th><th>長さ</th><th>大きさ</th><th></th></tr></thead><tbody>${rows
@@ -420,6 +425,10 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
   document.getElementById('tab-audio').addEventListener('click', async (e) => {
     const p = e.target.closest('[data-preview]');
     if (p) {
+      if (store.state.audio.random.enabled) {
+        randomPanel.playTrial(p.dataset.preview, 70, soundName(p.dataset.preview)); // 簡易モードでは標準音を鳴らさない
+        return;
+      }
       preview(p.dataset.preview, p.dataset.kind, Number(p.dataset.start) || 0, Number(p.dataset.end) || 0);
       return;
     }
@@ -430,6 +439,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
       if (!confirm(`音源「${soundName(id)}」をこの端末から削除します。${used ? `割り当て ${used} 件は標準音で代替されます。` : ''}よろしいですか。`)) return;
       try {
         await removeSound(id);
+        randomPanel.forget(id);
         log('au-log', '音源を削除しました。');
       } catch (err) {
         log('au-log', `削除できませんでした（${err.message}）`, 'error');
