@@ -95,6 +95,7 @@ test('列車行の合成：点滅中は備考が消える', () => {
 test('盤面合成：行数と空行、列車なしの案内', () => {
   const st = defaultState();
   st.settings.boardRows = 4;
+  st.settings.afterLastTrain = 'blank'; // 翌営業日の続けて表示（既定）を切り、行数と空行を確認する
   const now = jstMs(2026, 12, 5, 8, 0);
   st.trains = [normalizeTrain({ dep: '08:10', dest: '小倉', platform: '1' })];
   const b = composeBoard(fakeRaster, st, now, 'ja', true);

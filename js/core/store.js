@@ -8,7 +8,8 @@
  */
 import { defaultAudioConfig, migrateAudioConfig } from '../audio/config.js';
 import { SCHEMA_VERSION, normalizeTrain } from './model.js';
-import { defaultClockState } from './time.js';
+import { normalizeMessageSpans } from './msgcolor.js';
+import { defaultClockState, normalizeClock, parseDate } from './time.js';
 import { LED_COLORS, TARGET_LINE_IDS, findLineStatus } from './masters.js';
 import { defaultInterior, migrateInterior } from './interior.js';
 import { defaultTimetable, normalizeTimetable, defaultCalendar, AFTER_LAST_MODES } from './timetable.js';
@@ -36,6 +37,8 @@ export function defaultSettings() {
     afterLastTrain: 'next',
     /** 常設運転：発車標・LED表示は模擬時刻を使わず常に実時刻（日本標準時）で動作し、初回案内を出さない */
     kiosk: false,
+    /** 発車標・LED表示の操作用ステータス（模擬時刻・手動時刻の表示、実ダイヤの出典表示）を隠す。試験用ダイヤ（架空）の注記は隠さない */
+    hideStatus: false,
   };
 }
 
@@ -87,12 +90,16 @@ export function defaultState() {
     trains: [],
     message: {
       enabled: true,
+      /** 案内文の部分的な色指定（js/core/msgcolor.js）。範囲の外は color で表示する */
+      spans: { ja: [], en: [] },
       ja: 'ご案内いたします。本システムは非公式の趣味用シミュレーターです。表示内容は架空のものです。',
       en: 'This is an unofficial hobby simulator. All information shown is fictional.',
       color: LED_COLORS.ORANGE,
     },
     settings: defaultSettings(),
     clock: defaultClockState(),
+    /** 試験用ダイヤの係員操作（遅延・運休・状態など）を最後に整理した営業日。日をまたぐと翌営業日の分は初期状態に戻る（timetable.js） */
+    opDate: null,
     board: defaultBoardConfig(),
     operation: defaultOperation(),
     /** 音声設定（初期設定はすべて OFF。表示更新とは独立） */
@@ -116,6 +123,7 @@ export function defaultState() {
  * v2 → v3：dataMode / timetable / overrides / calendar、設定に afterLastTrain / kiosk を追加（既定値で補完）。
  * v3 → v4：音声設定を拡張（放送の種類・タイミング・対象・文面・発車音響・音源の割り当て・夜間消音）、interior を追加。
  *          旧版の master・announce.mode・channels の値は引き継ぐ（いずれも初期値は OFF）。
+ * v4 → v5：message.spans（案内文の部分色）。v5 → v6：時刻モード manual・opDate を追加（時計の不正な値は現在時刻連動に戻す）。
  */
 export function migrateState(raw) {
   const def = defaultState();
@@ -126,7 +134,8 @@ export function migrateState(raw) {
     schemaVersion: SCHEMA_VERSION,
     message: { ...def.message, ...(raw.message || {}) },
     settings: { ...def.settings, ...(raw.settings || {}) },
-    clock: { ...def.clock, ...(raw.clock || {}) },
+    clock: normalizeClock(raw.clock),
+    opDate: typeof raw.opDate === 'string' && parseDate(raw.opDate) ? raw.opDate : null,
     board: { ...def.board, ...(raw.board || {}) },
     operation: migrateOperation(raw.operation),
     audio: migrateAudioConfig(raw.audio),
@@ -139,8 +148,10 @@ export function migrateState(raw) {
         raw.calendar && raw.calendar.dayTypeOverrides && typeof raw.calendar.dayTypeOverrides === 'object' ? { ...raw.calendar.dayTypeOverrides } : {},
     },
   };
+  s.message.spans = normalizeMessageSpans(s.message); // schemaVersion 4 → 5：旧版の案内文は色の範囲なし（全体 1 色）
   if (!AFTER_LAST_MODES.some((m) => m.id === s.settings.afterLastTrain)) s.settings.afterLastTrain = 'next';
   s.settings.kiosk = s.settings.kiosk === true;
+  s.settings.hideStatus = s.settings.hideStatus === true;
   // schemaVersion 1 → 2：路線区分・併結・行先変更は normalizeTrain で補完される
   s.trains = Array.isArray(raw.trains) ? raw.trains.map((t) => normalizeTrain(t)) : [];
   s.revision = Number.isFinite(raw.revision) ? raw.revision : 0;

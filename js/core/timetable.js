@@ -525,23 +525,70 @@ function dayStartSecOf(state) {
 
 /** 表示中のダイヤの「現在の営業日」の列車（実ダイヤ：時刻表から展開、試験用：登録済みの列車） */
 export function activeTrains(state, nowMs) {
-  if (state.dataMode !== 'real') return state.trains;
+  if (state.dataMode !== 'real') return sampleTrainsFor(state, nowMs);
   const date = serviceDateOf(nowMs, dayStartSecOf(state));
   return trainsForServiceDate(state.timetable, date, state.calendar, state.overrides);
 }
 
+/** 列車の係員操作（遅延・運休・状態・番線変更・行先変更）を初期状態に戻した列車 */
+export function resetTrainOps(t) {
+  return {
+    ...t,
+    delay: 0,
+    cancelled: false,
+    status: 'none',
+    statusAt: null,
+    platform: t.originalPlatform || t.platform,
+    originalPlatform: null,
+    dest: t.originalDest || t.dest,
+    originalDest: null,
+  };
+}
+
+/** 試験用ダイヤの係員操作の営業日が、現在の営業日より前か（前の日の操作は表示・放送に持ち越さない） */
+export function isOpDateStale(state, nowMs) {
+  return Boolean(state.opDate) && state.opDate !== serviceDateOf(nowMs, dayStartSecOf(state));
+}
+
+const _resetCache = new WeakMap();
+/** 試験用ダイヤの列車。前の営業日の操作が残っていれば、初期状態に戻したものを返す（状態は書き換えない） */
+function sampleTrainsFor(state, nowMs) {
+  if (!isOpDateStale(state, nowMs)) return state.trains;
+  const hit = _resetCache.get(state.trains);
+  if (hit) return hit;
+  const list = state.trains.map(resetTrainOps);
+  _resetCache.set(state.trains, list);
+  return list;
+}
+
+/**
+ * 営業日が変わったとき、試験用ダイヤの係員操作を初期状態に戻して opDate を更新する（操作卓の store.update の中で呼ぶ）。
+ * opDate が未設定の旧データは、いまの営業日を記録するだけで内容は変えない。
+ * @returns {boolean} 変更したか
+ */
+export function rolloverOps(s, nowMs) {
+  const today = serviceDateOf(nowMs, dayStartSecOf(s));
+  if (s.opDate === today) return false;
+  if (s.opDate) s.trains = s.trains.map(resetTrainOps);
+  s.opDate = today;
+  return true;
+}
+
 /**
  * 発車標に表示する列車（発車済み除外・整列済み）。
- * 実ダイヤで終電後の表示方法が 'next' の場合は、当日の残りの列車に続けて翌営業日の列車を並べる（暫定）。
+ * 終電後の表示方法が 'next' の場合は（実ダイヤ・試験用ダイヤとも）、当日の残りの列車に続けて翌営業日の列車を並べる（暫定）。
  */
 export function boardTrains(state, nowMs, opts = {}) {
   const o = { ...DEFAULT_SCHEDULE_OPTIONS, ...opts };
   const today = upcomingTrains(activeTrains(state, nowMs), nowMs, o);
   const mode = state.settings && state.settings.afterLastTrain;
-  // 試験用ダイヤ（架空）は従来どおり当日分のみ。翌営業日の列車を続けるのは実ダイヤのときだけ
-  if (state.dataMode !== 'real' || mode === 'blank') return today;
+  if (mode === 'blank') return today;
   const date = addDays(serviceDateOf(nowMs, dayStartSecOf(state)), 1);
-  let next = trainsForServiceDate(state.timetable, date, state.calendar, state.overrides);
+  let next;
+  if (state.dataMode !== 'real') {
+    // 試験用ダイヤ（架空）は毎日同じ時刻で運転する：終電後は、翌営業日の始発から続けて表示する（係員操作は初期状態）
+    next = state.trains.map((t) => ({ ...resetTrainOps(t), id: `${t.id}@${date}` }));
+  } else next = trainsForServiceDate(state.timetable, date, state.calendar, state.overrides);
   next = sortTrains(next, o.dayStartSec).map((t) => ({ ...t, nextDay: true }));
   return [...today, ...next];
 }

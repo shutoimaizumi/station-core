@@ -261,8 +261,9 @@ test('終電後：翌営業日の始発から表示（next）／表示しない�
   assert.equal(mid[2].serviceDate, '2026-12-06');
 });
 
-test('試験用ダイヤは翌営業日の列車を足さない（従来どおり）', () => {
+test('試験用ダイヤ：終電後の表示が blank なら翌営業日の列車を足さない（next の既定は clock.test.mjs）', () => {
   const s = defaultState();
+  s.settings.afterLastTrain = 'blank';
   s.trains = [normalizeTrain({ dep: '08:10', dest: '架空', platform: '1' })];
   assert.equal(boardTrains(s, jstMs(2026, 12, 5, 9, 0)).length, 0);
   assert.equal(boardTrains(s, jstMs(2026, 12, 5, 8, 0)).length, 1);

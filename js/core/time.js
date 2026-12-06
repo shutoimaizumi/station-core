@@ -127,37 +127,88 @@ export function secOfDayFromMs(ms) {
   return p.hour * 3600 + p.minute * 60 + p.second + p.ms / 1000;
 }
 
+/**
+ * 時刻モード（ダイヤの選択とは独立）
+ *  'real'   現在時刻連動：端末の実時刻を日本標準時（JST）として使う（既定。再読み込み・再起動後も保持）
+ *  'manual' 手動時刻設定：指定した時刻で止める（確認・撮影用）
+ *  'sim'    模擬時刻運転：指定した時刻から倍率つきで進める
+ */
+export const CLOCK_MODES = Object.freeze(['real', 'manual', 'sim']);
+export const CLOCK_MODE_LABELS = Object.freeze({ real: '現在時刻連動', manual: '手動時刻設定', sim: '模擬時刻運転' });
+
 /** 時計設定の既定値 */
 export function defaultClockState() {
   return {
-    mode: 'real', // 'real' | 'sim'
+    mode: 'real', // 'real' | 'manual' | 'sim'
     anchorReal: 0, // 模擬時刻を設定した時点の実時刻（ms）
     anchorSim: 0, // その時点の模擬時刻（ms）
-    rate: 1, // 速度倍率
-    paused: false,
+    rate: 1, // 速度倍率（sim のみ）
+    paused: false, // sim の一時停止
   };
+}
+
+/** 保存データなどの時計設定を正規化する（不正なモード・値は現在時刻連動／既定値にする） */
+export function normalizeClock(raw) {
+  const def = defaultClockState();
+  const c = raw && typeof raw === 'object' ? raw : {};
+  const mode = CLOCK_MODES.includes(c.mode) ? c.mode : 'real';
+  const num = (v, d) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : d);
+  const rate = num(c.rate, 1);
+  const out = {
+    mode,
+    anchorReal: num(c.anchorReal, def.anchorReal),
+    anchorSim: num(c.anchorSim, def.anchorSim),
+    rate: rate > 0 && rate <= 600 ? rate : 1,
+    paused: Boolean(c.paused),
+  };
+  // 模擬・手動なのに基準時刻がないデータは、現在時刻連動に戻す（時刻が 1970 年になるのを防ぐ）
+  if (mode !== 'real' && !(out.anchorSim > 0)) out.mode = 'real';
+  return out;
+}
+
+/** 現在時刻連動か */
+export function isRealClock(clock) {
+  return !clock || clock.mode === 'real' || !CLOCK_MODES.includes(clock.mode);
 }
 
 /** 時計状態と実時刻から現在時刻（ms）を求める。 */
 export function clockNow(clock, realNowMs) {
-  if (!clock || clock.mode !== 'sim') return realNowMs;
-  if (clock.paused) return clock.anchorSim;
+  if (isRealClock(clock)) return realNowMs;
+  if (clock.mode === 'manual' || clock.paused) return clock.anchorSim;
   const rate = Number(clock.rate) > 0 ? Number(clock.rate) : 1;
   return clock.anchorSim + (realNowMs - clock.anchorReal) * rate;
 }
 
+/** 表示用の時刻モード名（現在時刻連動のときは倍率を付けない） */
+export function clockLabel(clock) {
+  if (isRealClock(clock)) return CLOCK_MODE_LABELS.real;
+  if (clock.mode === 'manual') return CLOCK_MODE_LABELS.manual;
+  return clock.paused ? '模擬時刻運転（停止中）' : `模擬時刻運転 ×${clock.rate}`;
+}
+
 /**
- * 模擬時刻を指定時刻に設定した新しい時計状態を返す。
+ * 時刻モードを切り替える。手動・模擬へは、いま表示している時刻から始める（時刻が飛ばない）。
+ * 現在時刻連動へは、倍率・停止を初期状態に戻す。
+ */
+export function switchClockMode(clock, realNowMs, mode) {
+  if (!CLOCK_MODES.includes(mode)) return clock;
+  if (mode === 'real') return { ...clock, mode: 'real', rate: 1, paused: false, anchorReal: realNowMs, anchorSim: realNowMs };
+  const now = clockNow(clock, realNowMs);
+  return { ...clock, mode, paused: false, anchorReal: realNowMs, anchorSim: now };
+}
+
+/**
+ * 時刻を指定して設定する（日本標準時の当日の時刻。mode は 'manual' か 'sim'）。
  * @param {object} clock 現在の時計状態
  * @param {number} realNowMs 実時刻
- * @param {string} hhmm 設定する模擬時刻（"HH:MM" または "HH:MM:SS"）
+ * @param {string} hhmm 設定する時刻（"HH:MM" または "HH:MM:SS"）
  */
-export function setSimTime(clock, realNowMs, hhmm) {
+export function setSimTime(clock, realNowMs, hhmm, mode = 'sim') {
   const sec = parseHHMM(hhmm);
   if (Number.isNaN(sec)) throw new Error(`時刻の形式が正しくありません: ${hhmm}`);
   const base = jstMidnightMs(realNowMs);
   // 営業日区切りより前の実時刻帯で、区切り以降の時刻を指定された場合は前日扱いにしない（単純化）
-  return { ...clock, mode: 'sim', anchorReal: realNowMs, anchorSim: base + (sec % DAY_SEC) * 1000 };
+  return { ...clock, mode: mode === 'manual' ? 'manual' : 'sim', anchorReal: realNowMs, anchorSim: base + (sec % DAY_SEC) * 1000 };
 }
 
 /** 現在の模擬時刻を保持したまま、倍率・一時停止などを変更する（時刻が飛ばないようアンカーを付け替える）。 */

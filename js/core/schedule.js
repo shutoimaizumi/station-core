@@ -4,6 +4,7 @@
  * - 発車済み列車の判定・除外
  * - 発車標に表示する行データ・案内文の生成
  */
+import { runsOf, hasSpans } from './msgcolor.js';
 import { parseHHMM, toServiceSec, secOfDayFromMs } from './time.js';
 import { findType, findStatus, findLine, findLineStatus, LED_COLORS, TARGET_LINE_IDS } from './masters.js';
 
@@ -154,7 +155,12 @@ export function buildMessages(trains, manual, lang, { autoNotices = true, operat
     }
   }
   const text = manual ? (en ? manual.en : manual.ja) : '';
-  if (manual && manual.enabled !== false && text) segs.push({ text, color: manual.color || LED_COLORS.ORANGE });
+  if (manual && manual.enabled !== false && text) {
+    const color = manual.color || LED_COLORS.ORANGE;
+    const spans = manual.spans && manual.spans[en ? 'en' : 'ja'];
+    // 部分的な色指定がある場合は、全体を 1 本の文として配置し、文字ごとに色を付ける（位置・字間は 1 色のときと同じ）
+    segs.push(hasSpans(spans) ? { text, color, runs: runsOf(text, spans, color) } : { text, color });
+  }
   return segs;
 }
 

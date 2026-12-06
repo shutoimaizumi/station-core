@@ -196,8 +196,19 @@ export function composeLine(BitmapClass, rasterizer, segments, h, { gap = 32 } =
   const bmp = new BitmapClass(Math.max(1, width), h);
   let x = 0;
   for (const p of parts) {
-    for (const it of p.lay.items) bmp.blitGlyph(it.g, x + it.x, 0, p.s.color);
+    // runs（文字列の一部ごとの色）がある場合は、文全体を 1 度で配置したうえで、文字ごとに色を変える
+    // （配置は 1 色のときと同一のため、色の切り替え位置で字間・位置がずれず、スクロールも 1 本の連続したビットマップになる）
+    const colors = p.s.runs ? colorsOfRuns(p.s.runs, p.lay.items.length, p.s.color) : null;
+    p.lay.items.forEach((it, i) => bmp.blitGlyph(it.g, x + it.x, 0, colors ? colors[i] : p.s.color));
     x += p.lay.width + gap;
   }
   return bmp;
+}
+
+/** runs（{text,color}[]）を、1 文字ごとの色の配列にする（足りない分は既定の色） */
+function colorsOfRuns(runs, n, fallback) {
+  const out = [];
+  for (const r of runs) for (let i = 0; i < Array.from(r.text).length; i++) out.push(r.color);
+  while (out.length < n) out.push(fallback);
+  return out;
 }

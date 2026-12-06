@@ -10,16 +10,18 @@
  */
 import { AudioEngine } from './engine.js';
 import { leaderKey, tryLead, releaseLead } from './leader.js';
-import { scanWindow, timedEvents, noticeEvents, parseFiredLog, pruneFiredLog, unfired } from './scheduler.js';
+import { scanWindow, timedEventsAcross, noticeEvents, autoPolicy, limitForFast, parseFiredLog, pruneFiredLog, unfired } from './scheduler.js';
 import { isNightMuted, channelEnabled } from './config.js';
+import { randomDepartureEvents, pickSound, chimeStep, RANDOM_PRIORITY } from './random.js';
+import { listSounds } from './library.js';
 import { stationStorageKey } from '../stations/registry.js';
 import { displayNowMs, activeTrains, boardTrains } from '../core/timetable.js';
-import { serviceDateOf, secOfDayFromMs } from '../core/time.js';
+import { serviceDateOf, secOfDayFromMs, isRealClock } from '../core/time.js';
 import { scheduleOptions } from '../display/board.js';
 
 const TICK_MS = 500;
 const HEARTBEAT_MS = 2000;
-const KIND_LABEL = { approach: '接近放送', guidance: '発車案内放送', delay: '遅延放送', cancel: '運休放送', platform: '番線変更放送', departure: '発車音響' };
+const KIND_LABEL = { approach: '接近放送', guidance: '発車案内放送', delay: '遅延放送', cancel: '運休放送', platform: '番線変更放送', departure: '発車音響', 'random-announce': '放送音源（ランダム）', 'random-chime': 'チャイム（ランダム）' };
 
 export function channelName(storageKey) {
   return `stationcore-audio:${storageKey}`;
@@ -38,7 +40,10 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
   const storageKey = stationStorageKey(station.id, station.editionId);
   const myId = `${role}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const lKey = leaderKey(storageKey, role);
-  const firedKey = `stationcore:audio-fired:${storageKey}`;
+  const firedKeyReal = `stationcore:audio-fired:${storageKey}`;
+  // 模擬・手動の時刻で鳴らした記録は別に持つ（実際の時刻での放送を妨げない）。時刻を変えたときは消す
+  const firedKeySim = `${firedKeyReal}:sim`;
+  let firedKey = firedKeyReal;
   const storage = window.localStorage;
   const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(channelName(storageKey)) : null;
   let leader = false;
@@ -47,6 +52,22 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
   let seen = null;
   let flapSig = null;
   let lastPublish = '';
+  let lastFlapAt = 0;
+  // 簡易ランダム再生：直前に鳴らした音源（連続再生の防止）、次のチャイムの時刻、登録済み音源の ID（端末の音源ライブラリ）
+  const lastPicked = { announce: null, chime: null };
+  let chimeState = { nextAt: null };
+  let soundIds = [];
+  let soundIdsAt = 0;
+  let soundIdsLoading = false;
+  function refreshSoundIds(real) {
+    if (soundIdsLoading || real - soundIdsAt < 5000) return;
+    soundIdsLoading = true;
+    soundIdsAt = real;
+    listSounds()
+      .then((l) => (soundIds = l.map((x) => x.id)))
+      .catch(() => (soundIds = []))
+      .finally(() => (soundIdsLoading = false));
+  }
   const listeners = new Set();
   const peerStatus = new Map();
 
@@ -147,27 +168,85 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
       return;
     }
     const opts = scheduleOptions(st.settings);
-    const ctx = { serviceDate: serviceDateOf(displayMs, opts.dayStartSec), dayStartSec: opts.dayStartSec };
-    const trains = activeTrains(st, displayMs);
-    const events = win ? timedEvents(audio, trains, win, ctx) : [];
-    const notice = noticeEvents(audio, trains, displayMs, seen, ctx);
-    seen = notice.seen;
-    const all = [...notice.events, ...events];
+    const policy = autoPolicy(st.clock, kioskOn, audio);
+    const nonReal = !kioskOn && !isRealClock(st.clock);
+    firedKey = nonReal ? firedKeySim : firedKeyReal;
+    // 時刻が飛んだ・休止から復帰した・止まっている（窓なし）：模擬の鳴動記録を消し、変更の基準を取り直す（さかのぼって鳴らさない）
+    if (!win) {
+      seen = null;
+      if (nonReal) {
+        try {
+          storage.removeItem(firedKeySim);
+        } catch {
+          /* 無視 */
+        }
+      }
+    }
     const quiet = isNightMuted(audio, secOfDayFromMs(real));
-    if (all.length) {
-      let log = readLog();
-      const todo = unfired(all, log);
-      for (const e of todo) log[e.key] = real;
-      if (todo.length) writeLog(pruneFiredLog(log, real));
-      if (!quiet && engine.unlocked) for (const e of todo) engine.enqueue({ ...e, label: eventLabel(e) });
+    const simple = audio.random && audio.random.enabled === true;
+    if (policy === 'off' || policy === 'fast-off') {
+      seen = null; // 自動放送は止める（手動放送・試聴は別経路で鳴らせる）。戻ったときに過去の分を鳴らさない
+      chimeState = { nextAt: null };
+    } else if (simple) {
+      // 簡易ランダム再生：詳細設定の自動放送・発車音響は動かさない。鳴らすのは登録音源だけ（鳴動中は鳴らさない）
+      seen = null;
+      refreshSoundIds(real);
+      const rnd = audio.random;
+      const idle = () => {
+        const q = engine.queueStats();
+        return !q.playing && q.waiting === 0;
+      };
+      const fire = (group, e) => {
+        const g = rnd[group];
+        const soundId = pickSound(g.ids, soundIds, lastPicked[group]);
+        if (!soundId || !idle() || quiet || !engine.unlocked) return;
+        lastPicked[group] = soundId;
+        engine.enqueue({ ...e, soundId, volume: g.volume, label: eventLabel(e) });
+      };
+      const events = win ? randomDepartureEvents(rnd, (ms) => activeTrains(st, ms), win, opts.dayStartSec) : [];
+      if (events.length) {
+        let log = readLog();
+        const todo = unfired(events, log);
+        for (const e of todo) log[e.key] = real;
+        if (todo.length) writeLog(pruneFiredLog(log, real));
+        for (const e of todo) if (Math.random() * 100 < rnd.announce.chancePct) fire('announce', e);
+      }
+      if (rnd.chime.enabled) {
+        const r = chimeStep(chimeState, displayMs, Boolean(win), rnd.chime);
+        chimeState = r.st;
+        if (r.fire) fire('chime', { key: `random-chime|${real}`, kind: 'random-chime', group: 'chime', channel: 'random', priority: RANDOM_PRIORITY, maxWaitSec: 0, atMs: displayMs });
+      } else chimeState = { nextAt: null };
+    } else {
+      chimeState = { nextAt: null };
+      const trainsAt = (ms) => activeTrains(st, ms);
+      const events = win ? timedEventsAcross(audio, trainsAt, win, opts.dayStartSec) : [];
+      const ctx = { serviceDate: serviceDateOf(displayMs, opts.dayStartSec), dayStartSec: opts.dayStartSec };
+      const notice = noticeEvents(audio, trainsAt(displayMs), displayMs, seen, ctx);
+      seen = notice.seen;
+      const all = [...notice.events, ...events];
+      if (all.length) {
+        let log = readLog();
+        let todo = unfired(all, log);
+        for (const e of todo) log[e.key] = real;
+        if (todo.length) writeLog(pruneFiredLog(log, real));
+        if (policy === 'fast-throttle') {
+          const q = engine.queueStats();
+          todo = limitForFast(todo, q.playing || q.waiting > 0);
+        }
+        if (!quiet && engine.unlocked) for (const e of todo) engine.enqueue({ ...e, label: eventLabel(e) });
+      }
     }
     // 反転フラップ式の動作音：表示する列車（上位の行）や表示内容が変わったとき
-    if (channelEnabled(audio, 'flapSound')) {
+    if (!simple && channelEnabled(audio, 'flapSound')) {
       const sig = boardTrains(st, displayMs, opts)
         .slice(0, 10)
         .map((t) => `${t.id}:${t.platform}:${t.delay}:${t.cancelled ? 1 : 0}:${t.dest.ja}`)
         .join('|');
-      if (flapSig !== null && sig !== flapSig && !quiet) engine.flap();
+      const fastFlap = policy === 'fast-off' || (policy === 'fast-throttle' && real - lastFlapAt < 3000);
+      if (flapSig !== null && sig !== flapSig && !quiet && !fastFlap) {
+        engine.flap();
+        lastFlapAt = real;
+      }
       flapSig = sig;
     } else flapSig = null;
   }
@@ -200,6 +279,12 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
 
   function play(item) {
     const a = store.state.audio;
+    if (a.random && a.random.enabled) {
+      // 簡易ランダム再生中は、登録音源（channel 'random'）以外を鳴らさない（標準音・音声合成・詳細設定の放送は動作しない）
+      if (!a.master || item.channel !== 'random') return 'disabled';
+      if (!engine.unlocked) return 'locked';
+      return engine.enqueue(item);
+    }
     if (!a.master || !channelEnabled(a, item.channel === 'melody' ? 'melody' : 'announcement')) return 'disabled';
     if (!engine.unlocked) return 'locked';
     return engine.enqueue(item);

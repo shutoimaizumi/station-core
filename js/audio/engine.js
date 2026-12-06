@@ -79,7 +79,7 @@ export class AudioEngine {
     this.ctx = new C();
     const master = this.ctx.createGain();
     master.connect(this.ctx.destination);
-    for (const id of ['announcement', 'melody', 'flapSound']) {
+    for (const id of ['announcement', 'melody', 'flapSound', 'random']) {
       const g = this.ctx.createGain();
       g.connect(master);
       this.gains[id] = g;
@@ -133,7 +133,8 @@ export class AudioEngine {
 
   setVolumes() {
     const a = this.getAudio();
-    for (const id of Object.keys(this.gains)) this.gains[id].gain.value = (a.channels[id] ? a.channels[id].volume : 0) / 100;
+    // 簡易ランダム再生（channel 'random'）の音量は、1 回ごとの指定（グループの音量）で決める
+    for (const id of Object.keys(this.gains)) this.gains[id].gain.value = id === 'random' ? 1 : (a.channels[id] ? a.channels[id].volume : 0) / 100;
   }
 
   /** 音源（標準音または登録音源）の AudioBuffer。見つからなければ標準音で代替する */
@@ -169,6 +170,36 @@ export class AudioEngine {
     return buf;
   }
 
+  /**
+   * 利用者が登録した音源だけを読み込む（簡易ランダム再生用）。標準音・音声合成には代替しない。
+   * 見つからない・読み込めないときは null（無音）。
+   */
+  async userBuffer(soundId) {
+    const id = String(soundId || '');
+    if (!id || id.startsWith('builtin:')) return null;
+    const ctx = this.ensureCtx();
+    if (!ctx) return null;
+    const key = `${id}|`;
+    if (this.cache.has(key)) {
+      const b = this.cache.get(key);
+      this.cache.delete(key);
+      this.cache.set(key, b);
+      return b;
+    }
+    let buf = null;
+    try {
+      const data = await getSoundData(id);
+      if (data) buf = await decode(ctx, data.slice(0));
+    } catch (e) {
+      this.lastError = `音源を読み込めませんでした（${id}）`;
+    }
+    if (buf) {
+      this.cache.set(key, buf);
+      while (this.cache.size > CACHE_MAX) this.cache.delete(this.cache.keys().next().value);
+    }
+    return buf;
+  }
+
   /** 登録時の再生確認 */
   async decodeCheck(data) {
     const ctx = this.ensureCtx();
@@ -178,11 +209,12 @@ export class AudioEngine {
   }
 
   /** AudioBuffer を鳴らす。終わったら解決する Promise と停止関数を返す */
-  playBuffer(buf, channel, { offset = 0, end = 0, loopFor = 0 } = {}) {
+  playBuffer(buf, channel, { offset = 0, end = 0, loopFor = 0, gain = 1 } = {}) {
     const ctx = this.ctx;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const g = ctx.createGain();
+    g.gain.value = gain;
     src.connect(g);
     g.connect(this.gains[channel]);
     let done;
@@ -347,6 +379,12 @@ export class AudioEngine {
     const a = this.getAudio();
     const myKey = item.key;
     const alive = () => this.queue.current && this.queue.current.key === myKey;
+    if (item.channel === 'random') {
+      // 簡易ランダム再生：登録音源のみ。音源がなければ無音（標準音・音声合成へは代替しない）
+      const buf = await this.userBuffer(item.soundId);
+      if (buf && alive()) await this.step(this.playBuffer(buf, 'random', { gain: Math.max(0, Math.min(100, Number(item.volume) || 0)) / 100 }));
+      return;
+    }
     if (item.channel === 'melody') {
       if (item.kind === 'test') {
         const buf = await this.buffer(item.soundId, item.soundKind, { durationSec: a.departure.bellDurationSec });

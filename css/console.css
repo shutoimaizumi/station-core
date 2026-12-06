@@ -500,7 +500,7 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .seg button:focus
 #restore-preview { padding: 0 0 8px; }
 
 /* ---------- 音響（F9） ---------- */
-#tab-audio > .panel, #tab-cfg > .panel { flex-shrink: 0; }
+#tab-audio > .panel, #tab-cfg > .panel, #tab-msg > .panel { flex-shrink: 0; }
 .seg-wrap { flex-wrap: wrap; }
 .au-channels { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; }
 .au-ch { display: grid; grid-template-columns: minmax(180px, 1fr) auto minmax(220px, 1fr); gap: 12px; align-items: center; border: 1px solid var(--line-soft); background: #f3f4f2; padding: 6px 10px; }
@@ -521,3 +521,58 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .seg button:focus
 .au-builtin { margin: 0 12px 10px; font-size: 14px; }
 .au-builtin summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 #int-compat th { text-align: left; font-weight: 700; padding-right: 16px; white-space: nowrap; vertical-align: top; }
+
+/* ===== 案内文：部分的な色指定・表示プレビュー ===== */
+.msg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+.msg-tools-label { font-size: 13px; font-weight: 700; margin-right: 2px; }
+.msg-c { min-width: 56px; font-weight: 700; border-bottom-width: 5px; }
+.msg-c-1 { border-bottom-color: #e8341f; }
+.msg-c-2 { border-bottom-color: #2fbf16; }
+.msg-c-3 { border-bottom-color: #f08c00; }
+.msg-view { margin-top: 6px; padding: 8px 10px; background: #0a0a0a; border: 1px solid #3a3f44; min-height: 44px; font-size: 18px; line-height: 1.5; word-break: break-all; white-space: pre-wrap; }
+.msg-view .mc-1 { color: #ff5a47; }
+.msg-view .mc-2 { color: #5cf03a; }
+.msg-view .mc-3 { color: #ffb02e; }
+.msg-view-empty { color: #7d8387; font-size: 14px; }
+.msg-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
+.msg-hint[data-err="true"] { color: #b3261e; font-weight: 700; }
+.msg-pv-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+.msg-led-box { background: #050505; padding: 10px; margin: 0 12px 6px; overflow: hidden; }
+.msg-led-box canvas { display: block; }
+
+/* 時刻モード（システムバー）：ダイヤの選択とは別の組として表示する */
+.sys-grp { display: inline-flex; align-items: center; gap: 6px; }
+.sys-grp-l { font-size: 12px; color: #9fb3c4; }
+.sys-clock-seg { border-color: #6f8191; }
+.sys-clock-seg button { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 14px; background: #22313d; color: #d7e2ea; border: 0; border-radius: 0; }
+.sys-clock-seg button[aria-pressed="true"] { background: #3b6c8f; color: #fff; font-weight: 700; }
+.clock-mode[data-mode="manual"] { background: #5a3b00; border-color: #e29a26; color: #fff2d6; }
+.clock-mode[data-mode="real"] { display: none; } /* 現在時刻連動のときは切替ボタンの選択表示で足りるため、状態表示は出さない */
+.sys-link, .sys-clock-seg button { white-space: nowrap; }
+#tab-dia > .panel { flex-shrink: 0; }
+#mode-seg button { white-space: nowrap; padding: 0 14px; }
+#tab-dia > .panel:first-child .form-grid { grid-template-columns: max-content max-content 1fr; column-gap: 28px; }
+#tab-dia > .panel:first-child .hint { max-width: 36em; }
+@media (max-width: 1300px) { .sys-name, .sys-sub { display: none; } }
+@media (max-width: 600px) {
+  .sys-grp-l { display: none; }
+  .sysbar-clock { gap: 6px; flex-wrap: wrap; }
+  .sys-clock-seg button { padding: 0 6px; font-size: 13px; }
+  .data-mode { font-size: 12px; padding: 2px 4px; }
+}
+@media (max-width: 600px) {
+  .sysbar-clock .clock-time { padding: 0 4px; font-size: 18px; }
+  .sys-clock-seg button { padding: 0 4px; }
+  .sysbar { gap: 6px; }
+}
+@media (max-width: 600px) { .sysbar-right { flex-wrap: wrap; justify-content: flex-start; gap: 6px; } .sys-link { padding-left: 8px; padding-right: 8px; } }
+
+/* 簡易ランダム再生モード：選んでいる間は詳細設定の欄を隠す */
+body[data-au-simple="1"] .au-detail { display: none; }
+.au-rgroups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 12px 4px; }
+.au-rgroup { display: flex; flex-direction: column; gap: 8px; border: 1px solid #b8c0c6; padding: 10px 12px; background: #f2f4f5; }
+.au-rgroup h3 { margin: 0; font-size: 16px; }
+.au-rgroup input[type="range"] { width: 100%; min-height: 44px; }
+.au-rgroup input[type="number"] { max-width: 160px; }
+#au-rsounds select { min-height: 44px; font-size: 16px; }
+@media (max-width: 700px) { .au-rgroups { grid-template-columns: 1fr; } }

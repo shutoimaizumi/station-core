@@ -13,6 +13,7 @@
  */
 import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
 import { displayNowMs, isKiosk, dataSourceNotice } from '../core/timetable.js';
+import { isRealClock, clockLabel } from '../core/time.js';
 import { langFor } from '../core/schedule.js';
 import { LcdScreen } from '../lcd/render.js';
 import { lcdScreenContent } from '../lcd/content.js';
@@ -96,11 +97,12 @@ function tick() {
   document.body.dataset.lang = lang;
   document.body.dataset.sequence = cur.sequence.join('');
   const sim = document.getElementById('sim-badge');
-  sim.hidden = EMBED || isKiosk(st, KIOSK) || st.clock.mode !== 'sim';
+  sim.hidden = EMBED || isKiosk(st, KIOSK) || st.settings.hideStatus === true || isRealClock(st.clock);
+  if (!sim.hidden) sim.textContent = clockLabel(st.clock);
   const src = document.getElementById('source-badge');
   const notice = dataSourceNotice(st, 'ja');
   if (src.textContent !== notice) src.textContent = notice;
-  src.hidden = EMBED;
+  src.hidden = EMBED || (st.settings.hideStatus === true && st.dataMode === 'real');
   src.dataset.mode = st.dataMode;
 }
 
