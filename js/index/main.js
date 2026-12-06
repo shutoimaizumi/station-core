@@ -42,6 +42,58 @@ function render() {
     });
     list.appendChild(b);
   }
-  for (const a of links) a.setAttribute('href', withStation(baseHref.get(a), current.id));
+  renderEditions();
+  const flap = Boolean(current.edition && current.edition.display === 'flap');
+  const ed = flap ? current.edition.id : null;
+  for (const a of links) {
+    let href = baseHref.get(a);
+    if (flap && /^(board|display)\.html/.test(href)) {
+      // 反転フラップ式の年代：LCD・LED の代わりに反転フラップ式発車標を開く。LED 表示は無い
+      a.hidden = /^display\.html/.test(href);
+      href = href.replace(/^(board|display)\.html/, 'flap-board.html').replace(/[?&]demo=1/, '');
+      a.setAttribute('href', href);
+      if (a.classList.contains('launch-demo')) a.hidden = true;
+      continue;
+    }
+    a.hidden = false;
+    a.setAttribute('href', withStation(href, current.id, ed));
+  }
+}
+
+/** 年代の選択（年代が複数ある駅のみ） */
+function renderEditions() {
+  let box = document.getElementById('edition-list');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'edition-list';
+    box.className = 'station-list';
+    box.setAttribute('role', 'radiogroup');
+    box.setAttribute('aria-label', '年代');
+    box.style.marginTop = '8px';
+    list.after(box);
+  }
+  box.textContent = '';
+  const eds = current.station && current.station.editions ? current.station.editions : [];
+  box.hidden = eds.length < 2;
+  for (const e of eds) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'edition-item';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(e.id === (current.edition && current.edition.id)));
+    b.dataset.edition = e.id;
+    const nm = document.createElement('span');
+    nm.className = 'station-name';
+    nm.textContent = e.label.ja;
+    const state = document.createElement('span');
+    state.className = 'station-state';
+    state.textContent = e.display === 'flap' ? '反転フラップ式' : 'LCD・LED';
+    b.append(nm, state);
+    b.addEventListener('click', () => {
+      current = resolveStation(`?station=${current.id}&edition=${e.id}`, storage);
+      render();
+    });
+    box.appendChild(b);
+  }
 }
 render();

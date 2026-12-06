@@ -16,6 +16,7 @@
     <span class="sys-name">STATION CORE</span>
     <span class="sys-sub">旅客案内操作卓</span>
     <select class="sys-station-sel" id="station-select" aria-label="駅の選択"></select>
+    <select class="sys-station-sel" id="edition-select" aria-label="年代の選択" hidden></select>
     <span class="sys-station" id="sys-station">博多駅 在来線</span>
   </div>
   <div class="sysbar-clock">
@@ -33,22 +34,23 @@
   <div class="sysbar-right">
     <span class="save-state" id="save-state">未保存</span>
     <span class="screen-ind" id="screen-ind" title="発車標に表示中の画面">画面 -</span>
-    <a class="sys-link" href="board.html" target="stationcore-board">発車標を開く</a>
-    <a class="sys-link" href="display.html" target="stationcore-display">LED表示</a>
+    <a class="sys-link" id="lnk-board" href="board.html" target="stationcore-board">発車標を開く</a>
+    <a class="sys-link" id="lnk-led" href="display.html" target="stationcore-display" data-lcd-only>LED表示</a>
     <a class="sys-link" href="index.html">メニュー</a>
   </div>
 </header>
 
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" class="tab" data-tab="ops" aria-selected="true"><kbd>F1</kbd>列車操作</button>
-  <button type="button" role="tab" class="tab" data-tab="opinfo" aria-selected="false"><kbd>F2</kbd>運行情報<span class="tab-flag" id="tab-flag-op" hidden>障害</span></button>
-  <button type="button" role="tab" class="tab" data-tab="view" aria-selected="false"><kbd>F3</kbd>表示設定</button>
-  <button type="button" role="tab" class="tab" data-tab="preview" aria-selected="false"><kbd>F4</kbd>表示確認</button>
+  <button type="button" role="tab" class="tab" data-tab="opinfo" aria-selected="false" data-lcd-only><kbd>F2</kbd>運行情報<span class="tab-flag" id="tab-flag-op" hidden>障害</span></button>
+  <button type="button" role="tab" class="tab" data-tab="view" aria-selected="false" data-lcd-only><kbd>F3</kbd>表示設定</button>
+  <button type="button" role="tab" class="tab" data-tab="preview" aria-selected="false" data-lcd-only><kbd>F4</kbd>表示確認</button>
   <button type="button" role="tab" class="tab" data-tab="dia" aria-selected="false"><kbd>F5</kbd>ダイヤ管理</button>
-  <button type="button" role="tab" class="tab" data-tab="msg" aria-selected="false"><kbd>F6</kbd>案内文</button>
+  <button type="button" role="tab" class="tab" data-tab="msg" aria-selected="false" data-lcd-only><kbd>F6</kbd>案内文</button>
   <button type="button" role="tab" class="tab" data-tab="cfg" aria-selected="false"><kbd>F7</kbd>設定</button>
-  <button type="button" role="tab" class="tab" data-tab="tt" aria-selected="false"><kbd>F8</kbd>実ダイヤ</button>
+  <button type="button" role="tab" class="tab" data-tab="tt" aria-selected="false" data-lcd-only><kbd>F8</kbd>実ダイヤ</button>
   <button type="button" role="tab" class="tab" data-tab="audio" aria-selected="false"><kbd>F9</kbd>音響</button>
+  <button type="button" role="tab" class="tab" data-tab="flap" aria-selected="false" data-flap-only><kbd>F10</kbd>フラップ発車標</button>
 </nav>
 
 <main class="workspace">
@@ -141,6 +143,7 @@
             <button type="button" class="btn btn-warn" id="btn-cancel-toggle">運休設定</button>
             <button type="button" class="btn" id="btn-edit">編集</button>
             <button type="button" class="btn btn-danger" id="btn-delete">削除</button>
+            <span class="log" id="ops-log" role="status"></span>
           </div>
         </div>
       </div>
@@ -247,6 +250,42 @@
       <div class="panel"><div class="panel-head"><h2>画面C　運行情報（LED）</h2></div><div class="preview-fit"><iframe data-lazy="board.html?embed=1&amp;screen=C" data-vw="1920" data-vh="1080" title="画面C" tabindex="-1"></iframe></div></div>
       <div class="panel"><div class="panel-head"><h2>LED発車案内表示（Phase 1）</h2></div><div class="preview-fit"><iframe data-lazy="display.html?embed=1" data-vw="1000" data-vh="300" title="LED発車案内表示" tabindex="-1"></iframe></div></div>
     </div>
+  </section>
+
+
+  <!-- ===== 反転フラップ発車標（1974年の年代でのみ表示） ===== -->
+  <section class="tabpanel" id="tab-flap" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>反転フラップ式発車標の管理</h2><span class="hint">国鉄博多駅 1974年（暫定）。ここでの設定は、同じブラウザで開いている発車標へすぐ反映されます。</span></div>
+      <div class="form-grid">
+        <div class="field">
+          <span class="field-label">表示する区画（最大5）</span>
+          <div class="chk-list" id="fl-secs"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fl-rows">行数</label>
+          <select id="fl-rows"><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fl-speed">回転速度</label>
+          <select id="fl-speed"><option value="0.5">ゆっくり</option><option value="1">標準</option><option value="1.6">速い</option></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fl-snd">動作音の音源</label>
+          <select id="fl-snd"><option value="">なし（無音）</option></select>
+          <label class="chk"><input type="checkbox" id="fl-snd-on">動作音を使う</label>
+          <p class="hint">登録した MP3・WAV だけが鳴ります。未登録は無音です。ブラウザの制限のため、発車標の画面で「動作音」ボタンを一度押すと有効になります。音源の登録は「音響」タブ。</p>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a class="btn btn-primary" id="fl-open" href="flap-board.html" target="stationcore-flap">発車標を開く</a>
+        <a class="btn" id="fl-open-kiosk" href="flap-board.html?kiosk=1&amp;hide=1" target="stationcore-flap">常設表示で開く（操作部なし・現在時刻）</a>
+        <span class="log" id="fl-log" role="status"></span>
+      </div>
+      <p class="hint"><b>連携の範囲：</b>この画面と発車標の連携は<b>同じ端末の同じブラウザ内</b>に限ります（保存データと storage イベントを共有するため）。別の端末・別のブラウザ・別のプロファイル（プライベートブラウズを含む）の発車標へは届きません。複数端末の連動は今後の課題です。</p>
+      <p class="hint">スリープ抑止・夜間減光・定時再読み込みは「設定」タブの常設運用の設定が、この発車標にも適用されます。年代の列車（暫定ダイヤ・時刻は架空）の遅延・運休・番線・行先・状態は「列車操作」で変更できます。</p>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>表示確認</h2></div><div class="preview-fit"><iframe data-lazy="flap-board.html?embed=1" data-vw="1600" data-vh="900" title="反転フラップ式発車標" tabindex="-1"></iframe></div></div>
   </section>
 
   <!-- ===== ダイヤ管理 ===== -->
