@@ -1,7 +1,7 @@
 /**
  * 反転フラップ式の再現性の比較（試作画面）。現行の描画（ref-spec / render-ref）をそのまま使い、
  * 色・種別配色・機構の値だけを案ごとに差し替えて並べる。flap-board.html（公開中）には何も影響しない。何も保存しない。
- * 案の値は調査に基づく事実ではない（docs/07 の 8 章：調査では書体・羽根の色・動きの数値は確認できていない）。
+ * 案の値は調査に基づく事実ではない（docs/07 の 11 章：調査では書体・羽根の色・動きの数値は確認できていない）。
  */
 import { FlapBoard } from './engine.js';
 import { refRowData, buildRefSpec, REF_COLORS, TYPE_FACE_STYLES } from './ref-spec.js';
