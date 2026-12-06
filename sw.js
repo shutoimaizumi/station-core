@@ -6,7 +6,7 @@
  * - 方式：ネットワーク優先。取得できたら保存し、取得できない（オフライン）ときは保存済みのものを返す。
  * - 外部への通信は行わない（同一オリジンのファイルのみ対象）。時刻表データ自体は LocalStorage にあり、ここでは扱わない。
  */
-const CACHE = 'stationcore-v7';
+const CACHE = 'stationcore-v8';
 const CORE = [
   './',
   'index.html',
@@ -22,11 +22,13 @@ const CORE = [
   'data/sample-timetable.json',
   'js/core/msgcolor.js',
   'js/console/msg-panel.js',
+  'js/console/random-panel.js',
   'js/audio/config.js',
   'js/audio/engine.js',
   'js/audio/leader.js',
   'js/audio/library.js',
   'js/audio/queue.js',
+  'js/audio/random.js',
   'js/audio/reading.js',
   'js/audio/scheduler.js',
   'js/audio/station-audio.js',

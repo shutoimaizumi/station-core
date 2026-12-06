@@ -20,6 +20,7 @@
 import { TRAIN_TYPES, TARGET_LINE_IDS } from '../core/masters.js';
 import { parseHHMM } from '../core/time.js';
 import { normalizeReadings } from './reading.js';
+import { defaultRandomConfig, normalizeRandom } from './random.js';
 
 /**
  * 放送対象。'custom' は filter（種別・路線・番線・列車番号）で指定する。
@@ -149,6 +150,8 @@ export function defaultAudioConfig() {
     night: { enabled: false, from: '23:00', to: '06:00' },
     /** 高速模擬運転（模擬時刻 ×2 以上）中も自動放送・発車音響を鳴らす。既定は OFF（鳴らさない） */
     fastSim: false,
+    /** 簡易ランダム再生モード（js/audio/random.js）。ON のあいだ、詳細設定・標準音・音声合成は動作しない */
+    random: defaultRandomConfig(),
   };
 }
 
@@ -239,6 +242,7 @@ export function migrateAudioConfig(raw) {
   const n = raw.night && typeof raw.night === 'object' ? raw.night : {};
   def.night.enabled = n.enabled === true;
   def.fastSim = raw.fastSim === true;
+  def.random = normalizeRandom(raw.random);
   if (validHHMM(n.from)) def.night.from = n.from;
   if (validHHMM(n.to)) def.night.to = n.to;
   return def;

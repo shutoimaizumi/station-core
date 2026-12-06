@@ -642,12 +642,55 @@
       <p class="note pad">ブラウザは、画面に触れる・クリックするなどの操作の後でないと音を出せません。発車標の画面に「音響を有効にする」が出たら一度タップしてください（再読み込み・再起動のたびに必要です）。音を鳴らすのは、指定した種類の画面のうち同じ端末で最初に開いた 1 画面だけです。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="au-random-panel">
+      <div class="panel-head"><h2>再生モード</h2><span class="hint">どちらか一方だけが動作します</span></div>
+      <div class="form-grid">
+        <div class="field">
+          <span class="field-label">再生モード</span>
+          <div class="seg" id="au-rmode">
+            <button type="button" data-v="detail">詳細設定（従来）</button>
+            <button type="button" data-v="simple">簡易ランダム再生</button>
+          </div>
+        </div>
+      </div>
+      <div id="au-simple" hidden>
+        <p class="note pad">登録した MP3・WAV だけを使います（標準音・音声合成は使いません）。音源が未登録・未分類のときは無音です。音響全体が ON で、この操作卓または発車標の画面で音声出力が許可されている必要があります。</p>
+        <div class="table-wrap au-lib-wrap"><table class="grid" id="au-rsounds"></table></div>
+        <p class="note pad" id="au-rempty" hidden>登録済みの音源がありません。下の「音源ライブラリ」で MP3・WAV を登録すると、ここに表示されます（登録済みの音源はそのまま使えます）。</p>
+        <div class="au-rgroups">
+          <div class="au-rgroup" id="au-rg-announce">
+            <h3>放送用</h3>
+            <label class="chk"><input type="checkbox" data-rg="announce" data-k="enabled">鳴らす</label>
+            <label class="field-label">音量 <output data-rv="announce"></output></label>
+            <input type="range" min="0" max="100" step="5" data-rg="announce" data-k="volume">
+            <label class="field-label">発車の何秒前に鳴らすか</label>
+            <input type="number" min="0" max="300" step="5" inputmode="numeric" data-rg="announce" data-k="leadSec">
+            <label class="field-label">鳴らす確率（%、各列車ごと）</label>
+            <input type="number" min="0" max="100" step="5" inputmode="numeric" data-rg="announce" data-k="chancePct">
+            <button type="button" class="btn" data-rtrial="announce">試聴（ランダムに 1 つ）</button>
+          </div>
+          <div class="au-rgroup" id="au-rg-chime">
+            <h3>チャイム用</h3>
+            <label class="chk"><input type="checkbox" data-rg="chime" data-k="enabled">鳴らす</label>
+            <label class="field-label">音量 <output data-rv="chime"></output></label>
+            <input type="range" min="0" max="100" step="5" data-rg="chime" data-k="volume">
+            <label class="field-label">鳴らす間隔（分）</label>
+            <input type="number" min="1" max="120" step="1" inputmode="numeric" data-rg="chime" data-k="intervalMin">
+            <label class="chk"><input type="checkbox" data-rg="chime" data-k="randomize">間隔をランダムにする（0.5〜1.5 倍）</label>
+            <button type="button" class="btn" data-rtrial="chime">試聴（ランダムに 1 つ）</button>
+          </div>
+        </div>
+        <p class="log" id="au-rlog" role="status"></p>
+        <p class="note pad">同じ音源は続けて鳴らしません（グループに 2 つ以上あるとき）。音源どうしは重ねず、鳴動中は新しい音を鳴らしません。夜間消音・高速模擬運転の設定は「音響の全体設定」に従い、手動時刻設定・模擬の一時停止中は鳴りません。簡易モードの間は、詳細設定の自動放送・発車メロディー・標準音は動作しません。</p>
+      </div>
+    </div>
+
+    <div class="panel au-detail">
       <div class="panel-head"><h2>区分ごとの ON/OFF・音量</h2></div>
       <div class="au-channels" id="au-channels"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel au-detail">
       <div class="panel-head"><h2>自動放送</h2><span class="hint">ブラウザ内蔵の音声合成（日本語）で読み上げます。声・読み方は端末により異なります</span></div>
       <div class="form-grid">
         <div class="field field-wide">
@@ -683,7 +726,7 @@
       <p class="note pad">時刻は遅れを含む見込み発車時刻を基準とします。運休の列車には接近放送・発車案内放送・発車音響を鳴らしません。画面を開いた時点ですでに過ぎていた放送や、開く前からあった遅延・運休・番線変更は、さかのぼって放送しません。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel au-detail">
       <div class="panel-head"><h2>放送文（この駅・年代）</h2><span class="hint" id="au-tpl-scope"></span></div>
       <p class="note pad">空欄は標準の文面。差し込み：{platform} 番線 {origPlatform} 変更前の番線 {train} 列車 {dest} 行先 {time} 発車時刻 {delay} 遅れ（分）。間の調整：｜ または {pause}（区切りの間）、{pause:1.5}（秒数を指定）。文末の「。」でも区切ります。</p>
       <div class="form-grid">
@@ -699,7 +742,7 @@
       <p class="note pad">放送文・読み仮名・声・速さ・間は、この駅・この年代の保存データに含まれます（駅・年代ごとに独立）。別の駅・年代へは書き出し・読み込みで移せます。標準の文面は本システムで作成した一般的な案内文で、実在の駅放送を再現したものではありません。試聴はこの操作卓の端末で鳴ります（音響の ON/OFF・夜間消音に関係なく、「この操作卓で音を出せるようにする」の後に鳴らせます）。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel au-detail">
       <div class="panel-head"><h2>読み仮名辞書</h2><span class="hint">表示する文字列は変えず、読み上げ用の文字だけを置き換えます</span></div>
       <div class="form-grid">
         <div class="field field-wide"><label class="chk"><input type="checkbox" id="au-builtin-readings">標準辞書を使う（行先・列車愛称・列車種別・路線。一般的な読みを記載した暫定のもので、事業者が公式に定める読みを確認したものではありません）</label></div>
@@ -715,7 +758,7 @@
       <details class="au-builtin"><summary>標準辞書の内容を見る</summary><table class="grid" id="au-builtin-list"></table></details>
     </div>
 
-    <div class="panel">
+    <div class="panel au-detail">
       <div class="panel-head"><h2>発車メロディー・発車ベル</h2></div>
       <div class="form-grid">
         <div class="field field-wide">
@@ -755,7 +798,7 @@
       <p class="note pad">実在の駅の発車メロディー・放送・チャイムなど、権利を確認できない音源は登録しないでください。本システムは実在事業者の音源を同梱していません。標準音は本システムで作成した合成音です。駅データの書き出し（バックアップ）には音源の割り当て（ID）だけが含まれ、音源ファイルは含まれません。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel au-detail">
       <div class="panel-head"><h2>音源の割り当て</h2><span class="hint" id="au-rules-scope"></span></div>
       <div class="form-grid">
         <div class="field"><label class="field-label" for="au-r-kind">用途</label><select id="au-r-kind"></select></div>
@@ -775,7 +818,7 @@
       <p class="note pad">複数の割り当てが当てはまるときは「番線＋種別」→「番線」→「種別」→「条件なし」の順に優先し、どれもなければ標準音を使います。割り当ては駅・年代ごとに保存されます。</p>
     </div>
 
-    <div class="panel">
+    <div class="panel au-detail">
       <div class="panel-head"><h2>手動放送・試聴</h2><span class="hint">夜間消音中でも鳴らします（音響全体・区分の ON/OFF には従います）</span></div>
       <div class="form-grid">
         <div class="field field-wide"><label class="field-label" for="au-m-train">列車</label><select id="au-m-train"></select></div>
@@ -788,7 +831,7 @@
       <div class="log" id="au-m-log" role="status"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel au-detail">
       <div class="panel-head"><h2>優先順位（暫定）</h2></div>
       <table class="kv pad" id="au-priority"></table>
       <p class="note pad">放送・発車音響は同時に 1 つだけ鳴らし、優先度の高い順に待たせます。待ち時間の上限を過ぎた音は省略します。遅延・発車案内の放送中に優先度の高い音が来たときは、放送を止めて先に鳴らします。手動放送は常に割り込みます。フラップ動作音は重ねて鳴らします。</p>
