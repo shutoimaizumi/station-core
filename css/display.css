@@ -148,6 +148,8 @@ body.embed .board { border-width: 1px; }
 
 /* 操作メニュー（タップで表示） */
 .display-ctrl {
+  flex-wrap: wrap;
+  max-width: calc(100vw - 24px);
   position: fixed;
   right: 12px;
   bottom: 12px;
@@ -229,3 +231,20 @@ body.embed .board { border-width: 1px; }
   pointer-events: none;
 }
 .embed .source-badge { display: none; }
+
+/* 音響を有効にする操作（ブラウザの自動再生制限への対応。音響が ON で、この画面が担当のときだけ出す） */
+.audio-unlock {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 15;
+  min-height: 44px;
+  padding: 10px 14px;
+  font: 15px "Hiragino Sans", "Noto Sans JP", "IPAGothic", sans-serif;
+  color: #ffd27a;
+  background: #1a1c1e;
+  border: 1px solid #8a6a2a;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.audio-unlock[hidden] { display: none; }

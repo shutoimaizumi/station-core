@@ -41,6 +41,7 @@
   <button type="button" role="tab" class="tab" data-tab="msg" aria-selected="false"><kbd>F6</kbd>案内文</button>
   <button type="button" role="tab" class="tab" data-tab="cfg" aria-selected="false"><kbd>F7</kbd>設定</button>
   <button type="button" role="tab" class="tab" data-tab="tt" aria-selected="false"><kbd>F8</kbd>実ダイヤ</button>
+  <button type="button" role="tab" class="tab" data-tab="audio" aria-selected="false"><kbd>F9</kbd>音響</button>
 </nav>
 
 <main class="workspace">
@@ -394,9 +395,27 @@
       </div>
     </div>
     <div class="panel">
-      <div class="panel-head"><h2>音声</h2><span class="hint">初期設定はすべて OFF。発車標の表示更新とは独立しており、消音中も表示は更新されます</span></div>
-      <table class="kv pad" id="audio-status"></table>
-      <p class="note pad">音声の再生機能（駅放送・発車メロディー・機械式発車標の動作音）は未実装です。設定の構造のみを用意しています（放送対象：全列車／優等列車のみ／手動放送のみ／完全消音）。実在事業者の放送音源・チャイムは使用しません。</p>
+      <div class="panel-head"><h2>常設表示（インテリア）</h2><span class="hint">発車標・LED表示の画面に適用。初期設定はすべて OFF</span></div>
+      <form id="int-form" class="form-grid" autocomplete="off">
+        <div class="field">
+          <span class="field-label">画面スリープ抑止</span>
+          <label class="chk"><input type="checkbox" id="int-awake" name="keepAwake">表示中は画面を消灯させない（対応端末のみ）</label>
+        </div>
+        <div class="field">
+          <span class="field-label">夜間輝度調整</span>
+          <label class="chk"><input type="checkbox" id="int-dim" name="dimEnabled">指定した時刻帯は画面を暗くする</label>
+        </div>
+        <div class="field"><label class="field-label" for="int-dim-from">暗くする 開始（日本時間）</label><input id="int-dim-from" name="dimFrom" type="time" step="60"></div>
+        <div class="field"><label class="field-label" for="int-dim-to">暗くする 終了</label><input id="int-dim-to" name="dimTo" type="time" step="60"></div>
+        <div class="field"><label class="field-label" for="int-dim-level">暗くする割合 %（0〜90）</label><input id="int-dim-level" name="dimLevel" type="number" min="0" max="90" inputmode="numeric"></div>
+        <div class="field">
+          <span class="field-label">定時再読み込み（長時間稼働向け）</span>
+          <label class="chk"><input type="checkbox" id="int-reload" name="reloadEnabled">毎日指定時刻に画面を読み込み直す</label>
+        </div>
+        <div class="field"><label class="field-label" for="int-reload-at">再読み込みの時刻（日本時間）</label><input id="int-reload-at" name="reloadAt" type="time" step="60"></div>
+      </form>
+      <p class="note pad">全画面表示は、発車標の画面に触れて出るメニューの「全画面 切替」で行います。起動時の自動復元は、発車標のメニューの「起動時にこの画面を開く」で端末ごとに指定します（ホーム画面のアイコンなど、指定なしで起動したときにその画面を開きます）。画面スリープ抑止に対応していない端末（iPadOS 16.3 以前など）では、端末の設定で自動ロックを「なし」にしてください。音響の設定は「F9 音響」で行います。</p>
+      <div class="log" id="int-log" role="status"></div>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>本システムについて</h2></div>
@@ -521,6 +540,162 @@
         </div>
       </div>
       <div class="log" id="backup-log" role="status"></div>
+    </div>
+  </section>
+
+  <!-- ===== 音響（Phase 3） ===== -->
+  <section class="tabpanel" id="tab-audio" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>音響の全体設定</h2><span class="hint">初期設定はすべて OFF。発車標の表示更新は音響の設定・再生と独立しています</span></div>
+      <div class="form-grid">
+        <div class="field">
+          <span class="field-label">音響 全体</span>
+          <div class="seg" id="au-master">
+            <button type="button" data-v="off">OFF（消音）</button>
+            <button type="button" data-v="on">ON</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">音を鳴らす画面</span>
+          <div class="seg" id="au-output">
+            <button type="button" data-v="board">発車標</button>
+            <button type="button" data-v="console">この操作卓</button>
+          </div>
+        </div>
+        <div class="field field-wide">
+          <table class="kv" id="au-state"></table>
+        </div>
+        <div class="field">
+          <span class="field-label">夜間消音</span>
+          <label class="chk"><input type="checkbox" id="au-night">指定した時刻帯は鳴らさない（表示は続ける）</label>
+        </div>
+        <div class="field"><label class="field-label" for="au-night-from">夜間消音 開始（日本時間）</label><input id="au-night-from" type="time" step="60"></div>
+        <div class="field"><label class="field-label" for="au-night-to">夜間消音 終了</label><input id="au-night-to" type="time" step="60"></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" id="btn-au-unlock">この操作卓で音を出せるようにする</button>
+        <button type="button" class="btn btn-warn" id="btn-au-stop">鳴動中の音をすべて止める</button>
+        <span class="log" id="au-log" role="status"></span>
+      </div>
+      <p class="note pad">ブラウザは、画面に触れる・クリックするなどの操作の後でないと音を出せません。発車標の画面に「音響を有効にする」が出たら一度タップしてください（再読み込み・再起動のたびに必要です）。音を鳴らすのは、指定した種類の画面のうち同じ端末で最初に開いた 1 画面だけです。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>区分ごとの ON/OFF・音量</h2></div>
+      <div class="au-channels" id="au-channels"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>自動放送</h2><span class="hint">ブラウザ内蔵の音声合成（日本語）で読み上げます。声・読み方は端末により異なります</span></div>
+      <div class="form-grid">
+        <div class="field field-wide">
+          <span class="field-label">放送対象の列車</span>
+          <div class="seg seg-wrap" id="au-mode"></div>
+        </div>
+        <div class="field field-wide" id="au-filter">
+          <span class="field-label">指定した列車のみ放送：条件（空欄・未選択は「すべて」）</span>
+          <div class="inline" id="au-f-types"></div>
+          <div class="inline" id="au-f-lines"></div>
+          <div class="inline">
+            <label class="field"><span class="field-label">番線（読点・空白区切り）</span><input id="au-f-platforms" maxlength="60" placeholder="例：1 2 5"></label>
+            <label class="field"><span class="field-label">列車番号（読点・空白区切り）</span><input id="au-f-trainnos" maxlength="400" placeholder="例：2011M 3021M"></label>
+          </div>
+        </div>
+        <div class="field field-wide">
+          <span class="field-label">放送の種類</span>
+          <div class="inline" id="au-kinds"></div>
+        </div>
+        <div class="field"><label class="field-label" for="au-t-approach">接近放送：発車の何秒前（0＝「接近」操作時のみ）</label><input id="au-t-approach" type="number" min="0" max="1800" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="au-t-guidance">発車案内放送：発車の何秒前（0＝放送しない）</label><input id="au-t-guidance" type="number" min="0" max="3600" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="au-t-notice">遅延・運休・番線変更：発車の何秒前から放送</label><input id="au-t-notice" type="number" min="0" max="7200" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="au-delaymin">遅延放送の対象（分以上の遅れ）</label><input id="au-delaymin" type="number" min="1" max="120" inputmode="numeric"></div>
+        <div class="field">
+          <span class="field-label">放送前チャイム</span>
+          <label class="chk"><input type="checkbox" id="au-chime">放送の前にチャイムを鳴らす</label>
+        </div>
+        <div class="field"><label class="field-label" for="au-voice">声</label><select id="au-voice"></select></div>
+        <div class="field"><label class="field-label" for="au-rate">読み上げの速さ（0.5〜2.0）</label><input id="au-rate" type="number" min="0.5" max="2" step="0.1" inputmode="decimal"></div>
+      </div>
+      <p class="note pad">時刻は遅れを含む見込み発車時刻を基準とします。運休の列車には接近放送・発車案内放送・発車音響を鳴らしません。画面を開いた時点ですでに過ぎていた放送や、開く前からあった遅延・運休・番線変更は、さかのぼって放送しません。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>放送文</h2><span class="hint">空欄は標準の文面。{platform} 番線 {origPlatform} 変更前の番線 {train} 列車 {dest} 行先 {time} 発車時刻 {delay} 遅れ（分）</span></div>
+      <div class="au-templates" id="au-templates"></div>
+      <p class="note pad">標準の文面は本システムで作成した一般的な案内文で、実在の駅放送を再現したものではありません。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>発車メロディー・発車ベル</h2></div>
+      <div class="form-grid">
+        <div class="field field-wide">
+          <span class="field-label">発車音響</span>
+          <div class="seg" id="au-dep-mode"></div>
+        </div>
+        <div class="field"><label class="field-label" for="au-dep-offset">鳴動開始：発車時刻に対して 秒（負＝発車前）</label><input id="au-dep-offset" type="number" min="-600" max="120" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="au-dep-bell">発車ベルの鳴動時間 秒</label><input id="au-dep-bell" type="number" min="1" max="120" inputmode="numeric"></div>
+        <div class="field">
+          <span class="field-label">対象の列車</span>
+          <label class="chk"><input type="checkbox" id="au-dep-filter">放送対象の列車（上記）だけに鳴らす</label>
+        </div>
+      </div>
+      <p class="note pad">発車メロディーはワンコーラス（割り当てで指定した開始〜終了の範囲）を 1 回だけ再生します。発車ベルは鳴動時間に達するまで繰り返します。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>音源ライブラリ（この端末）</h2><span class="hint">MP3・WAV（20MB まで）。端末のブラウザ内にのみ保存し、外部へ送信しません</span></div>
+      <div class="dia-actions">
+        <div class="action-group">
+          <h3>登録</h3>
+          <label class="chk"><input type="checkbox" id="au-rights">利用者が権利を持つ音源、または利用が許諾された音源だけを登録します</label>
+          <div class="inline">
+            <label class="btn file-btn" id="au-file-label">音源ファイルを選択<input type="file" id="au-file" accept=".mp3,.wav,audio/mpeg,audio/wav" disabled></label>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap au-lib-wrap">
+        <table class="grid" id="au-lib"></table>
+      </div>
+      <p class="note pad">実在の駅の発車メロディー・放送・チャイムなど、権利を確認できない音源は登録しないでください。本システムは実在事業者の音源を同梱していません。標準音は本システムで作成した合成音です。駅データの書き出し（バックアップ）には音源の割り当て（ID）だけが含まれ、音源ファイルは含まれません。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>音源の割り当て</h2><span class="hint" id="au-rules-scope"></span></div>
+      <div class="form-grid">
+        <div class="field"><label class="field-label" for="au-r-kind">用途</label><select id="au-r-kind"></select></div>
+        <div class="field"><label class="field-label" for="au-r-platform">番線（空欄＝すべて）</label><input id="au-r-platform" maxlength="4" inputmode="numeric"></div>
+        <div class="field"><label class="field-label" for="au-r-type">列車種別</label><select id="au-r-type"></select></div>
+        <div class="field"><label class="field-label" for="au-r-sound">音源</label><select id="au-r-sound"></select></div>
+        <div class="field"><label class="field-label" for="au-r-start">開始 秒</label><input id="au-r-start" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+        <div class="field"><label class="field-label" for="au-r-end">終了 秒（0＝最後まで）</label><input id="au-r-end" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="btn-au-rule-add">割り当てを追加</button>
+        <span class="log" id="au-rule-log" role="status"></span>
+      </div>
+      <div class="table-wrap au-lib-wrap">
+        <table class="grid" id="au-rules"></table>
+      </div>
+      <p class="note pad">複数の割り当てが当てはまるときは「番線＋種別」→「番線」→「種別」→「条件なし」の順に優先し、どれもなければ標準音を使います。割り当ては駅・年代ごとに保存されます。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>手動放送・試聴</h2><span class="hint">夜間消音中でも鳴らします（音響全体・区分の ON/OFF には従います）</span></div>
+      <div class="form-grid">
+        <div class="field field-wide"><label class="field-label" for="au-m-train">列車</label><select id="au-m-train"></select></div>
+      </div>
+      <div class="form-actions" id="au-m-actions"></div>
+      <div class="form-actions">
+        <label class="field"><span class="field-label">任意の文を放送</span><input id="au-m-text" maxlength="200" placeholder="例：本日はご利用いただきありがとうございます。"></label>
+        <button type="button" class="btn" id="btn-au-m-text">放送</button>
+      </div>
+      <div class="log" id="au-m-log" role="status"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>優先順位（暫定）</h2></div>
+      <table class="kv pad" id="au-priority"></table>
+      <p class="note pad">放送・発車音響は同時に 1 つだけ鳴らし、優先度の高い順に待たせます。待ち時間の上限を過ぎた音は省略します。遅延・発車案内の放送中に優先度の高い音が来たときは、放送を止めて先に鳴らします。手動放送は常に割り込みます。フラップ動作音は重ねて鳴らします。</p>
     </div>
   </section>
 </main>

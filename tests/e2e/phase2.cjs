@@ -274,12 +274,14 @@ const rowTexts = (page, screen) =>
     await con.setViewportSize({ width: 1180, height: 820 });
   });
 
-  await step('音声：初期設定はすべて OFF（操作卓の設定画面に表示）', async () => {
-    await con.click('[data-tab=cfg]');
-    const t = await con.textContent('#audio-status');
-    assert.match(t, /音声全体OFF/);
-    assert.match(t, /完全消音/);
-    assert.doesNotMatch(t, /ON/);
+  await step('音声：初期設定はすべて OFF（操作卓の音響タブに表示）', async () => {
+    // Phase 3：音響の設定は F9「音響」タブへ移動した
+    await con.click('[data-tab=audio]');
+    assert.match(await con.textContent('#au-state'), /音響全体OFF（消音）/);
+    for (const id of ['announcement', 'melody', 'flapSound']) {
+      assert.equal(await con.getAttribute(`#au-channels [data-ch=${id}] .seg button[data-v=off]`, 'aria-pressed'), 'true');
+    }
+    assert.equal(await con.getAttribute('#au-mode button[data-v=off]', 'aria-pressed'), 'true');
   });
 
   await step('複数駅：準備中の駅を指定すると案内のみ表示し、博多駅のデータは変わらない', async () => {

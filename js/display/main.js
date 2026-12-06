@@ -10,6 +10,10 @@ import { Bitmap } from '../led/bitmap.js';
 import { setupFirstRun } from '../common/first-run.js';
 import { BOARD_W, CLOCK_W, LINE_H, FIELDS, FIELD_ORDER } from './layout.js';
 import { composeBoard, composeMessage, composeInfoBoard } from './board.js';
+import { applyInterior, restoreOnLaunch, toggleAutostart, autostartState } from '../common/interior.js';
+import { startStationAudio } from '../audio/station-audio.js';
+
+if (restoreOnLaunch()) await new Promise(() => {});
 
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
@@ -223,10 +227,27 @@ function toggleFullscreen() {
   }
 }
 
+/* ---------- 常設インテリア機能・音響（表示処理とは独立） ---------- */
+const interior = applyInterior(store, { embed: EMBED });
+const audio = startStationAudio({ store, station, role: 'board', kiosk: KIOSK, embed: EMBED });
+
 document.getElementById('btn-fullscreen').addEventListener('click', (e) => {
   e.stopPropagation();
   toggleFullscreen();
+  interior.wakeNow();
 });
+const autoBtn = document.getElementById('btn-autostart');
+function renderAuto() {
+  const on = autostartState().isThis;
+  autoBtn.textContent = on ? '起動時に開く：この画面（解除）' : '起動時にこの画面を開く';
+  autoBtn.setAttribute('aria-pressed', String(on));
+}
+autoBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleAutostart();
+  renderAuto();
+});
+renderAuto();
 document.getElementById('btn-close-ctrl').addEventListener('click', (e) => {
   e.stopPropagation();
   el.ctrl.hidden = true;
@@ -259,4 +280,4 @@ setInterval(() => tick(false), 200);
 startFrames();
 
 // テスト用フック
-window.__stationCoreDisplay = { store, rowPanels: () => rowPanels, scroll };
+window.__stationCoreDisplay = { store, rowPanels: () => rowPanels, scroll, audio, interior };

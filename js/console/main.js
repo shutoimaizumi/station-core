@@ -12,7 +12,8 @@ import { exportTimetableText, importTimetable, mergeTrains } from '../core/io.js
 import { scheduleOptions } from '../display/board.js';
 import { currentScreen, isDisrupted, clampInterval } from '../board/rotation.js';
 import { loadSampleTimetable } from '../core/demo.js';
-import { ANNOUNCE_MODES, AUDIO_CHANNELS } from '../audio/config.js';
+import { initAudioPanel } from './audio-panel.js';
+import { validHHMM } from '../audio/config.js';
 import { activeTrains, updateActiveTrain } from '../core/timetable.js';
 import { initTimetablePanel } from './timetable-panel.js';
 
@@ -76,10 +77,14 @@ function showTab(name) {
   if (name === 'msg') fillMessageForm();
   if (name === 'cfg') fillSettingsForm();
   if (name === 'tt') ttPanel.render();
+  if (name === 'audio') {
+    audioPanel.render();
+    audioPanel.refreshSounds();
+  }
 }
 tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 document.addEventListener('keydown', (e) => {
-  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg', F8: 'tt' };
+  const map = { F1: 'ops', F2: 'opinfo', F3: 'view', F4: 'preview', F5: 'dia', F6: 'msg', F7: 'cfg', F8: 'tt', F9: 'audio' };
   if (map[e.key] && !$('edit-dialog').open) {
     e.preventDefault();
     showTab(map[e.key]);
@@ -659,17 +664,33 @@ $('btn-msg-save').addEventListener('click', () => {
 
 /* ======================= 設定 ======================= */
 const cfg = $('cfg-form');
-function renderAudioStatus() {
-  const a = store.state.audio;
-  const on = (b) => (b ? 'ON' : 'OFF');
-  const mode = ANNOUNCE_MODES.find((m) => m.id === a.announce.mode);
-  const rows = [['音声全体', on(a.master)], ['列車放送の対象', mode ? mode.ja : '-']];
-  for (const c of AUDIO_CHANNELS) rows.push([c.ja, `${on(a.channels[c.id].enabled)}（音量 ${a.channels[c.id].volume}）`]);
-  $('audio-status').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+const intForm = $('int-form');
+function fillInteriorForm() {
+  const i = store.state.interior;
+  intForm.keepAwake.checked = i.keepAwake;
+  intForm.dimEnabled.checked = i.dim.enabled;
+  if (document.activeElement !== intForm.dimFrom) intForm.dimFrom.value = i.dim.from;
+  if (document.activeElement !== intForm.dimTo) intForm.dimTo.value = i.dim.to;
+  if (document.activeElement !== intForm.dimLevel) intForm.dimLevel.value = i.dim.level;
+  intForm.reloadEnabled.checked = i.dailyReload.enabled;
+  if (document.activeElement !== intForm.reloadAt) intForm.reloadAt.value = i.dailyReload.at;
 }
+intForm.addEventListener('change', () => {
+  store.update((s) => {
+    const i = s.interior;
+    i.keepAwake = intForm.keepAwake.checked;
+    i.dim.enabled = intForm.dimEnabled.checked;
+    if (validHHMM(intForm.dimFrom.value)) i.dim.from = intForm.dimFrom.value;
+    if (validHHMM(intForm.dimTo.value)) i.dim.to = intForm.dimTo.value;
+    i.dim.level = Math.round(clampNum(intForm.dimLevel.value, 0, 90, i.dim.level));
+    i.dailyReload.enabled = intForm.reloadEnabled.checked;
+    if (validHHMM(intForm.reloadAt.value)) i.dailyReload.at = intForm.reloadAt.value;
+  });
+  log('int-log', '常設表示の設定を保存しました。');
+});
 
 function fillSettingsForm() {
-  renderAudioStatus();
+  fillInteriorForm();
   const s = store.state.settings;
   cfg.stationJa.value = s.stationName.ja;
   cfg.stationEn.value = s.stationName.en;
@@ -903,12 +924,14 @@ function renderAll() {
   renderSysbar();
   $('dia-count').textContent = `試験用ダイヤ 登録 ${store.state.trains.length} 本${isReal() ? '（現在は実ダイヤを表示中）' : ''}`;
   if (!$('tab-tt').hidden) ttPanel.render();
+  if (!$('tab-audio').hidden) audioPanel.render();
   renderTable();
   renderOps();
   if (!$('tab-dia').hidden) renderClockControls();
   if (!$('tab-view').hidden) renderViewControls();
 }
 
+const audioPanel = initAudioPanel({ store, station, currentTrains, log, esc });
 const ttPanel = initTimetablePanel({ store, station, nowMs, log, esc, onModeChange: () => (selectedId = null) });
 store.subscribe(() => renderAll());
 fillMasters();
@@ -927,4 +950,4 @@ setInterval(() => {
   }
 }, 250);
 
-window.__stationCoreConsole = { store };
+window.__stationCoreConsole = { store, audioPanel };

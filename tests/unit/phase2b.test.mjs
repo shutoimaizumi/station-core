@@ -14,7 +14,7 @@ import {
 } from '../../js/core/timetable.js';
 import { defaultState, migrateState, createStore, createMemoryStorage } from '../../js/core/store.js';
 import { makeBackup, backupText, parseBackup } from '../../js/core/backup.js';
-import { setStatus, changePlatform, normalizeTrain } from '../../js/core/model.js';
+import { setStatus, changePlatform, normalizeTrain, SCHEMA_VERSION } from '../../js/core/model.js';
 import { lcdScreenContent, lcdRow } from '../../js/lcd/content.js';
 import { LCD_SPEC } from '../../js/lcd/spec.js';
 import { composeMessage } from '../../js/display/board.js';
@@ -345,7 +345,7 @@ test('常設表示（キオスク）：模擬時刻を使わず実時刻で表�
 test('保存：schemaVersion 3 への移行（既存データを保持し、実ダイヤは空で試験用ダイヤのまま）', () => {
   const v2 = { schemaVersion: 2, trains: [{ id: 'a', dep: '08:00', dest: { ja: '小倉', en: '' }, platform: '1' }], settings: { boardRows: 6 } };
   const s = migrateState(v2);
-  assert.equal(s.schemaVersion, 3);
+  assert.equal(s.schemaVersion, SCHEMA_VERSION);
   assert.equal(s.dataMode, 'sample');
   assert.equal(s.trains.length, 1);
   assert.equal(s.settings.boardRows, 6);

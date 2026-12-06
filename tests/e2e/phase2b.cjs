@@ -161,12 +161,13 @@ const rowTexts = (page, screen) =>
     await con.click('#line-filter [data-line=kyudai]');
     await con.waitForSelector('#train-tbody tr:not(.gone)');
     const id = await con.$eval('#train-tbody tr.next', (tr) => tr.dataset.id);
-    assert.match(id, /@2026-12-07$/);
+    const day = id.slice(id.lastIndexOf('@') + 1); // 実行時刻により当営業日または翌営業日（日付を固定しない）
+    assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
     await con.click(`#train-tbody tr[data-id="${id}"]`);
     await con.click('.delay-ctl [data-delay="5"]');
     const st = await con.evaluate(() => window.__stationCoreConsole.store.state);
     assert.deepEqual(st.overrides[id], { delay: 5 });
-    assert.equal(st.timetable.entries.find((e) => `${e.id}@2026-12-07` === id).dep.length, 5);
+    assert.equal(st.timetable.entries.find((e) => `${e.id}@${day}` === id).dep.length, 5);
     assert.equal(await con.isDisabled('#btn-new'), true);
     assert.equal(await con.isDisabled('#btn-delete'), true);
     await board.waitForFunction(() => document.querySelector('.screen[data-screen="B"]').innerText.includes('約5分遅れ'));
@@ -189,7 +190,13 @@ const rowTexts = (page, screen) =>
 
   await step('暦：日付を指定して休日ダイヤで運転、本日の営業日・曜日区分を表示', async () => {
     await con.click('[data-tab=tt]');
-    assert.match(await con.textContent('#cal-now'), /2026-12-07（月） 本日/);
+    const today = await con.evaluate(async () => {
+      const t = await import('./js/core/time.js');
+      const st = window.__stationCoreConsole.store.state;
+      return t.serviceDateOf(t.clockNow(st.clock, Date.now()), (st.settings.dayStartHour ?? 4) * 3600);
+    });
+    assert.ok((await con.textContent('#cal-now')).includes(`${today}（`), await con.textContent('#cal-now'));
+    assert.match(await con.textContent('#cal-now'), /本日/);
     await con.fill('#cal-date', '2026-12-30');
     await con.selectOption('#cal-type', 'holiday');
     await con.click('#btn-cal-set');

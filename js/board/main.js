@@ -7,6 +7,9 @@
  *   demo=1        列車が未登録なら試験用ダイヤ（架空）を自動登録
  *   station=<id>  表示する駅（js/stations/registry.js）。端末ごとに別の駅を表示できる
  *   kiosk=1       常設表示：常に実時刻（日本時間）で表示し、初回案内を出さない（操作卓の設定でも指定可）
+ *
+ * 音響（js/audio/station-audio.js）と常設インテリア機能（js/common/interior.js）は表示処理と独立して動く。
+ * URL の指定なしで起動した場合は、この端末で「起動時に開く」に指定した画面を開く（自動復元）。
  */
 import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
 import { displayNowMs, isKiosk, dataSourceNotice } from '../core/timetable.js';
@@ -16,6 +19,10 @@ import { lcdScreenContent } from '../lcd/content.js';
 import { currentScreen, SCREEN_IDS } from './rotation.js';
 import { scheduleOptions } from '../display/board.js';
 import { setupFirstRun } from '../common/first-run.js';
+import { applyInterior, restoreOnLaunch, toggleAutostart, autostartState } from '../common/interior.js';
+import { startStationAudio } from '../audio/station-audio.js';
+
+if (restoreOnLaunch()) await new Promise(() => {});
 
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
@@ -109,25 +116,13 @@ if (document.fonts) {
   if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
 }
 
+/* ---------- 常設インテリア機能・音響 ---------- */
+const interior = applyInterior(store, { embed: EMBED });
+const audio = startStationAudio({ store, station, role: 'board', kiosk: KIOSK, embed: EMBED });
+
 /* ---------- メニュー・全画面・スリープ防止 ---------- */
 const ctrl = document.getElementById('ctrl');
 let ctrlTimer = 0;
-let wakeLock = null;
-
-async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator && !wakeLock) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => (wakeLock = null));
-    }
-  } catch {
-    /* 非対応・拒否時は何もしない */
-  }
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && document.body.classList.contains('keep-awake')) requestWakeLock();
-});
 
 function toggleFullscreen() {
   const root = document.documentElement;
@@ -153,9 +148,19 @@ if (!EMBED) {
   ctrl.addEventListener('click', (e) => e.stopPropagation());
   document.getElementById('btn-fullscreen').addEventListener('click', () => {
     toggleFullscreen();
-    document.body.classList.add('keep-awake');
-    requestWakeLock();
+    interior.wakeNow();
   });
+  const autoBtn = document.getElementById('btn-autostart');
+  const renderAuto = () => {
+    const on = autostartState().isThis;
+    autoBtn.textContent = on ? '起動時に開く：この画面（解除）' : '起動時にこの画面を開く';
+    autoBtn.setAttribute('aria-pressed', String(on));
+  };
+  autoBtn.addEventListener('click', () => {
+    toggleAutostart();
+    renderAuto();
+  });
+  renderAuto();
   document.getElementById('btn-close-ctrl').addEventListener('click', () => (ctrl.hidden = true));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
@@ -164,4 +169,4 @@ if (!EMBED) {
 }
 
 document.body.dataset.station = station.id;
-window.__stationCoreBoard = { store, station: station.id, lcd, currentScreen: () => shown };
+window.__stationCoreBoard = { store, station: station.id, lcd, currentScreen: () => shown, audio, interior };
