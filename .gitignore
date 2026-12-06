@@ -1,3 +1,12 @@
 node_modules/
 tests/e2e/output/
 .DS_Store
+
+# 同期の資格情報・秘密鍵・環境ファイル（GitHub に公開しない）
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+sync-credentials*
+wrangler.toml.local

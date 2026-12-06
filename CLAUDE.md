@@ -19,7 +19,7 @@
 
 ## 設計方針
 
-- `js/core/`（`timetable.js`・`holidays.js`・`backup.js` を含む）と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js`、`js/lcd/spec.js`・`content.js`、`js/board/rotation.js`、`js/stations/`、`js/core/interior.js`、`js/audio/` の `config.js`・`scheduler.js`・`queue.js`・`texts.js`・`reading.js`・`synth.js`・`leader.js`、`js/core/quickentry.js` は **DOM 非依存** を保ち、単体テストで検証する。
+- `js/core/`（`timetable.js`・`holidays.js`・`backup.js` を含む）と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js`、`js/lcd/spec.js`・`content.js`、`js/board/rotation.js`、`js/stations/`、`js/core/interior.js`、`js/audio/` の `config.js`・`scheduler.js`・`queue.js`・`texts.js`・`reading.js`・`synth.js`・`leader.js`、`js/core/quickentry.js`・`js/sync/`（`session.js`・`envelope.js`・`diff.js` ほか全部）・`js/flap/` の `hakata1974.js`・`board-model.js`・`prefs.js`・`seed.js` は **DOM 非依存** を保ち、単体テストで検証する。
 - LCD発車標の寸法・配色・書体は `js/lcd/spec.js` だけに置く。写真で確認できない値には `provisional: true` を付ける。
 - 複数駅：駅ごとの設定は駅プロファイル（`js/stations/`）と駅ごとの状態に置く。準備中の駅には設備仕様（路線・のりば・表示器構成）を作らない。
 - 音声・夜間輝度・スリープ抑止などは初期設定ですべて OFF。表示の生成・更新は音声設定を参照しない。音声の外部 API・有料サービスを使わない（音声合成・標準の生成音は一切使わない。再生は利用者登録の MP3・WAV のみで、未登録・読込失敗は無音）。実在事業者の放送音源・チャイム・既存の駅音源を同梱しない（利用者が登録する方式。`docs/04_音響機能設計方針.md`）。
@@ -39,11 +39,20 @@
 - LED 表示は、ドットピッチを装置ピクセルの整数に揃える、消灯ドットを描く、字間・ドット間隔を一定に保つ、欄からはみ出さない（横縮小）こと。
 - 操作卓は業務用端末としての視認性（高コントラスト、等幅数字、状態の色分け）と操作性（大きなボタン、破壊的操作の確認）を優先する。
 
+## 年代・反転フラップ・同期（Phase 4〜5 の要点）
+
+- 年代（edition）：博多駅は `current`（LCD・LED）と `jnr1974`（1974年・国鉄・反転フラップ式・暫定）。保存先は `...:<駅ID>` と `...:<駅ID>@jnr1974` で独立。表示器の種類は年代の `display`（未指定は LCD）。`menu: false` の年代はメニューに載せない（デザイン承認まで。確認用 `index.html?preview=1`）。
+- 歴史考証（docs/08）：確認(A)／未確認(U)／暫定(P)を区別する。番線・停車・外観は未確認。時刻は架空。**事実でないことを事実として書かない。**
+- 反転フラップの表示設定（区画・行数・速度・動作音）は端末ごとの `stationcore:flap:prefs:v1`（`js/flap/prefs.js`）。操作卓と発車標が共用し、storage イベントで反映する。
+- **音響**：標準の生成音・ブラウザの音声合成は使わない（`js/audio/synth.js` は削除済み。単体テストが禁止 API を静的に検査する）。再生は利用者登録の MP3・WAV のみ。未登録・失敗は無音。音源ファイルは通信・書き出しに載せない。
+- **同期（Phase 5・設計と試験実装のみ）**：`docs/10`。搬送路は交換可能にし、暗号（AES-GCM）・署名（ECDSA）・再送対策・差分・自律運転は封筒とセッションの層で行う。**画面への接続は承認後・既定 OFF**。外部サービスの登録・本番中継の配備・課金設定は**所有者の承認後**。鍵・トークン・資格情報を Git に置かない（`.gitignore` 参照）。
+- 開発状況・保留事項・再開手順は `docs/09_開発状況と再開手順.md`。新しいセッションは CLAUDE.md → docs/09 → docs/10 の順に読む。
+
 ## テスト
 
 ```bash
 npm test            # 単体テスト
-npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run.cjs、Phase 2: phase2.cjs、Phase 2B: phase2b.cjs、Phase 3: phase3.cjs・phase3b.cjs。長時間稼働の計測は `npm run test:soak`。tests/e2e/output にスクリーンショット。E2E_BASE=<URL> で公開サイトに対して実行）
+npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run.cjs、Phase 2: phase2.cjs、Phase 2B: phase2b.cjs、Phase 3: phase3.cjs・phase3b.cjs。Phase 4: flap-board.cjs・flap-sound.cjs・flap-console.cjs・flap-stability.cjs・flap-operations.cjs。他に msgcolor・clock・clock-audio・random-audio。長時間稼働の計測は `npm run test:soak`。tests/e2e/output にスクリーンショット。E2E_BASE=<URL> で公開サイトに対して実行）
 ```
 
 - 機能追加・不具合修正時は単体テストを追加し、両テストが通ることを確認してからコミットする。
@@ -51,7 +60,7 @@ npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run
 
 ## 文書
 
-- `docs/01_基本設計書.md`、`docs/02_機能仕様書.md`、`docs/03_データ構造定義書.md`、`docs/04_音響機能設計方針.md` を実装と同期させる（日本語）。
+- `docs/01_基本設計書.md`、`docs/02_機能仕様書.md`、`docs/03_データ構造定義書.md`、`docs/04_音響機能設計方針.md` を実装と同期させる（日本語）。`docs/08`（1974年の歴史考証）、`docs/09`（開発状況・再開手順）、`docs/10`（Phase 5 の調査と設計）も更新する。
 - 変更は `CHANGELOG.md` に記録する。
 
 ## ブランチ運用
@@ -60,4 +69,4 @@ npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run
 
 ## 今後の拡張予定（参考）
 
-電子連動装置、CTC、PRC（自動進路制御）、駅放送、鉄道模型との連携、複数端末間の連動（現状は同一ブラウザ内のみ）。
+電子連動装置、CTC、PRC（自動進路制御）、駅放送、鉄道模型との連携、複数端末間の連動（現状は同一ブラウザ内のみ。設計は docs/10）。
