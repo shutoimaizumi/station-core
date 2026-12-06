@@ -217,10 +217,15 @@ function fillOps() {
     }
   }
   if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
-  syncOpFields();
+  syncOpFields(false);
 }
-function syncOpFields() {
+/** 係員操作欄に最後に反映した列車の内容。定期更新（4 秒ごと）で、係員が選びかけの番線・行先を元に戻さないための照合用 */
+let opSig = '';
+function syncOpFields(force = true) {
   const r = opRows.find((x) => x.id === $('op-train').value);
+  const sig = r ? [r.id, r.sec, r.plat, r.dest, r.cancelled].join('|') : '';
+  if (!force && sig === opSig) return; // 列車・番線・行先が変わっていなければ、選択中の値をそのままにする
+  opSig = sig;
   const plat = $('op-plat');
   const dest = $('op-dest');
   if (!plat.options.length) plat.innerHTML = PLATFORMS.map((p) => `<option>${p}</option>`).join('');
@@ -230,7 +235,7 @@ function syncOpFields() {
     if (!r.cancelled) dest.value = r.dest;
   }
 }
-$('op-train').addEventListener('change', syncOpFields);
+$('op-train').addEventListener('change', () => syncOpFields(true));
 function op(fn) {
   const id = $('op-train').value;
   if (!id) return;

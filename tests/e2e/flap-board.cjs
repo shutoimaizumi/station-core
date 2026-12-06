@@ -74,6 +74,14 @@ const settle = (p) => p.waitForFunction('!window.__fb.board.busy', null, { timeo
   ok(Object.entries(t[0]).some(([k, v]) => k.endsWith('.plat') && v === '8'), '番線変更が表示に反映される');
   await p.selectOption('#op-dest', { index: 1 }); await p.click('#op-dest-set'); await p.waitForTimeout(300); await settle(p);
   ok(await p.evaluate(() => window.__fb.store.state.trains.some((x) => x.originalDest)), '行先変更が元の行先を保持して保存される');
+  // 回帰：係員が番線・行先を選びかけている間に、定期更新（4 秒ごと）で選択が元に戻らない
+  await p.selectOption('#op-train', { index: 1 });
+  await p.selectOption('#op-dest', { index: 1 });
+  const picked = await p.$eval('#op-dest', (s) => s.value);
+  await p.selectOption('#op-plat', { index: 2 });
+  const platPicked = await p.$eval('#op-plat', (s) => s.value);
+  await p.waitForTimeout(4800);
+  ok((await p.$eval('#op-dest', (s) => s.value)) === picked && (await p.$eval('#op-plat', (s) => s.value)) === platPicked, '選択中の行先・番線が定期更新で元に戻らない');
   await p.click('#op-dep'); await p.waitForTimeout(500);
 
   // 5) 区画の選択（5 区画）・保存と復元
