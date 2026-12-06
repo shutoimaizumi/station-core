@@ -126,6 +126,7 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
 
   function tick() {
     const real = Date.now();
+    if (peerStatus.size > 8) for (const [id, p] of peerStatus) if (real - p.at >= 10000) peerStatus.delete(id);
     if (real - lastBeat >= HEARTBEAT_MS) {
       lastBeat = real;
       leader = assigned() ? tryLead(storage, lKey, myId, real) : false;
@@ -243,7 +244,13 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
     ping() {
       if (bc) bc.postMessage({ type: 'ping' });
     },
-    peers: () => [...peerStatus.values()].filter((p) => Date.now() - p.at < 10000),
+    peers: () => {
+      // 古い通知（閉じた画面・再読み込み前の画面）は捨てる（長時間稼働で増え続けないように）
+      const now = Date.now();
+      for (const [id, p] of peerStatus) if (now - p.at >= 10000) peerStatus.delete(id);
+      return [...peerStatus.values()];
+    },
+    stats: () => ({ ...engine.queueStats(), peers: peerStatus.size }),
     onStatus(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);

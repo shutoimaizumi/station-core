@@ -15,14 +15,25 @@ import {
   TIMING_LIMITS,
   normalizeRule,
   validHHMM,
+  resolveSound,
+  migrateAudioConfig,
 } from '../audio/config.js';
 import { MANUAL_PRIORITY, PREEMPTIBLE_FROM } from '../audio/queue.js';
 import { DEPARTURE_PRIORITY, DEPARTURE_MAX_WAIT_SEC } from '../audio/scheduler.js';
-import { announcementText } from '../audio/texts.js';
+import { announcementPlan, textPlan } from '../audio/texts.js';
+import { BUILTIN_READINGS, effectiveReadings, normalizeReadings, validReading, READING_LIMITS } from '../audio/reading.js';
 import { listSounds, addSound, removeSound } from '../audio/library.js';
 import { startStationAudio } from '../audio/station-audio.js';
 import { TRAIN_TYPES, findLine, findType, TARGET_LINE_IDS } from '../core/masters.js';
 import { sortTrains } from '../core/schedule.js';
+import { jstParts } from '../core/time.js';
+
+/** 試聴用の架空の列車（実在の列車・ダイヤではない） */
+const EXAMPLE_TRAINS = [
+  { id: 'example:local', label: '架空の例：普通 試験駅行き 3番', t: { type: 'local', name: { ja: '' }, number: null, dep: '09:10', dest: { ja: '久留米' }, platform: '3', originalPlatform: null, delay: 0, cancelled: false } },
+  { id: 'example:ltd', label: '架空の例：特急 ソニック12号 大分行き 5番', t: { type: 'ltd_exp', name: { ja: 'ソニック' }, number: 12, dep: '09:20', dest: { ja: '大分' }, platform: '5', originalPlatform: null, delay: 0, cancelled: false } },
+  { id: 'example:rapid', label: '架空の例：快速 直方行き 2番', t: { type: 'rapid', name: { ja: '' }, number: null, dep: '09:30', dest: { ja: '直方' }, platform: '2', originalPlatform: null, delay: 0, cancelled: false } },
+];
 
 const RESULT_JA = {
   play: '鳴らしています',
@@ -59,10 +70,12 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     </div>`,
   ).join('');
   $('au-templates').innerHTML = ANNOUNCE_KINDS.map(
-    (k) => `<label class="field au-tpl"><span class="field-label">${esc(k.ja)}</span><textarea rows="2" maxlength="300" data-tpl="${k.id}" placeholder="${esc(DEFAULT_TEMPLATES[k.id])}"></textarea></label>`,
+    (k) => `<div class="au-tpl"><label class="field"><span class="field-label">${esc(k.ja)}</span><textarea rows="2" maxlength="300" data-tpl="${k.id}" placeholder="${esc(DEFAULT_TEMPLATES[k.id])}"></textarea></label>
+      <div class="inline"><button type="button" class="btn" data-tpl-preview="${k.id}">試聴</button><button type="button" class="btn" data-tpl-reset="${k.id}">標準の文面に戻す</button></div></div>`,
   ).join('');
   $('au-r-kind').innerHTML = SOUND_KINDS.map((k) => `<option value="${k.id}">${esc(k.ja)}</option>`).join('');
   $('au-r-type').innerHTML = `<option value="">すべて</option>${TRAIN_TYPES.map((t) => `<option value="${t.id}">${esc(t.ja)}</option>`).join('')}`;
+  $('au-tpl-scope').textContent = `保存先：${station.station ? station.station.name.ja : ''}駅・${station.edition ? station.edition.label.ja : ''}`;
   $('au-rules-scope').textContent = `保存先：${station.station ? station.station.name.ja : ''}駅・${station.edition ? station.edition.label.ja : ''}`;
   const manualButtons = [
     ...ANNOUNCE_KINDS.map((k) => ({ id: k.id, ja: k.ja })),
@@ -133,6 +146,9 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     fillIfIdle($('au-delaymin'), a.announce.delayMin);
     $('au-chime').checked = a.announce.chime;
     fillIfIdle($('au-rate'), a.announce.rate);
+    fillIfIdle($('au-pitch'), a.announce.pitch);
+    fillIfIdle($('au-gap'), a.announce.gapSec);
+    $('au-builtin-readings').checked = a.announce.useBuiltinReadings;
     for (const el of $('au-templates').querySelectorAll('textarea')) fillIfIdle(el, a.announce.templates[el.dataset.tpl]);
     fillIfIdle($('au-dep-offset'), a.departure.startOffsetSec);
     fillIfIdle($('au-dep-bell'), a.departure.bellDurationSec);
@@ -140,6 +156,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     renderVoices();
     renderRules();
     renderManualTrains();
+    renderReadings();
     renderState();
   }
 
@@ -214,17 +231,65 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
       : '<tbody><tr><td class="empty">割り当てはありません（すべて標準音で鳴らします）</td></tr></tbody>';
   }
 
-  function renderManualTrains() {
-    const sel = $('au-m-train');
-    const keep = sel.value;
+  function trainOptions() {
     const list = sortTrains(currentTrains().filter((t) => t.status !== 'departed'));
-    const html = list
-      .map((t) => `<option value="${esc(t.id)}">${esc(t.dep)} ${esc(findType(t.type).ja)}${t.name.ja ? ` ${esc(t.name.ja)}${t.number ? `${t.number}号` : ''}` : ''} ${esc(t.dest.ja)}行 ${esc(t.platform)}番${t.cancelled ? '（運休）' : ''}${t.delay ? `（${t.delay}分遅れ）` : ''}</option>`)
-      .join('');
-    if (sel.dataset.html !== html) {
-      sel.innerHTML = html || '<option value="">列車がありません</option>';
-      sel.dataset.html = html;
-      if (keep) sel.value = keep;
+    const real = list.map(
+      (t) => `<option value="${esc(t.id)}">${esc(t.dep)} ${esc(findType(t.type).ja)}${t.name.ja ? ` ${esc(t.name.ja)}${t.number ? `${t.number}号` : ''}` : ''} ${esc(t.dest.ja)}行 ${esc(t.platform)}番${t.cancelled ? '（運休）' : ''}${t.delay ? `（${t.delay}分遅れ）` : ''}</option>`,
+    );
+    const ex = EXAMPLE_TRAINS.map((x) => `<option value="${x.id}">${esc(x.label)}</option>`);
+    return { real, ex };
+  }
+  function renderManualTrains() {
+    const { real, ex } = trainOptions();
+    for (const [id, withExamples] of [['au-m-train', false], ['au-p-train', true], ['au-dep-train', true]]) {
+      const sel = $(id);
+      const keep = sel.value;
+      const html = [...real, ...(withExamples ? ex : [])].join('') || '<option value="">列車がありません</option>';
+      if (sel.dataset.html !== html) {
+        sel.innerHTML = html;
+        sel.dataset.html = html;
+        if (keep) sel.value = keep;
+      }
+    }
+  }
+
+  /** 試聴・手動放送に使う列車（架空の例を含む） */
+  function pickTrain(selectId, kind = '') {
+    const v = $(selectId).value;
+    const ex = EXAMPLE_TRAINS.find((x) => x.id === v);
+    const base = ex ? structuredClone(ex.t) : currentTrains().find((x) => x.id === v);
+    if (!base) return null;
+    const t = structuredClone(base);
+    t.id = t.id || v;
+    t.trainNo = t.trainNo || '';
+    t.line = t.line || 'kagoshima_down';
+    let note = '';
+    if (kind === 'platform' && !t.originalPlatform) {
+      t.originalPlatform = String((Number(t.platform) || 1) % 8 + 1);
+      note = `（番線変更の例として、変更前の番線を仮に ${t.originalPlatform} 番としています）`;
+    }
+    if (kind === 'delay' && !(t.delay > 0)) {
+      t.delay = 10;
+      note = '（遅延の例として、遅れを仮に 10 分としています）';
+    }
+    return { train: t, note };
+  }
+
+  /** 読み仮名辞書 */
+  function renderReadings() {
+    const a = store.state.audio.announce;
+    const ent = Object.entries(a.readings);
+    $('au-readings').innerHTML = ent.length
+      ? `<thead><tr><th>表記</th><th>読み</th><th></th></tr></thead><tbody>${ent
+          .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td><td class="au-act"><button type="button" class="btn btn-danger" data-rd-del="${esc(k)}">削除</button></td></tr>`)
+          .join('')}</tbody>`
+      : '<tbody><tr><td class="empty">利用者辞書は空です（標準辞書だけを使います）</td></tr></tbody>';
+    const html = `<thead><tr><th>表記</th><th>読み</th></tr></thead><tbody>${Object.entries(BUILTIN_READINGS)
+      .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`)
+      .join('')}</tbody>`;
+    if ($('au-builtin-list').dataset.html !== html) {
+      $('au-builtin-list').innerHTML = html;
+      $('au-builtin-list').dataset.html = html;
     }
   }
 
@@ -410,32 +475,176 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
 
   /* ---------- 手動放送 ---------- */
   function manual(kind) {
-    const t = currentTrains().find((x) => x.id === $('au-m-train').value);
-    if (!t) {
+    const pk = pickTrain('au-m-train', kind);
+    if (!pk) {
       log('au-m-log', '列車を選んでください。', 'error');
       return;
     }
+    const t = pk.train;
     if (kind === 'platform' && !t.originalPlatform) {
       log('au-m-log', 'この列車は番線変更されていません。', 'warn');
       return;
     }
-    const train = structuredClone(t);
     const item =
       kind === 'bell' || kind === 'melody'
-        ? { key: `manual|${Date.now()}`, kind: 'departure', mode: kind, channel: 'melody', priority: MANUAL_PRIORITY, maxWaitSec: 30, train, label: `手動 ${kind === 'bell' ? '発車ベル' : '発車メロディー'} ${t.dep}` }
-        : { key: `manual|${Date.now()}`, kind, channel: 'announcement', priority: MANUAL_PRIORITY, maxWaitSec: 30, train, text: announcementText(kind, train, store.state.audio.announce.templates), label: `手動 ${t.dep} ${t.dest.ja}` };
-    send(item);
+        ? { key: `manual|${Date.now()}`, kind: 'departure', mode: kind, channel: 'melody', priority: MANUAL_PRIORITY, maxWaitSec: 30, train: t, label: `手動 ${kind === 'bell' ? '発車ベル' : '発車メロディー'} ${t.dep}` }
+        : { key: `manual|${Date.now()}`, kind, channel: 'announcement', priority: MANUAL_PRIORITY, maxWaitSec: 30, train: t, label: `手動 ${t.dep} ${t.dest.ja}` };
+    send(item, kind === 'bell' || kind === 'melody' ? '' : announcementPlan(kind, t, store.state.audio.announce).text);
   }
-  function send(item) {
+  function send(item, shown = '') {
     if (store.state.audio.output === 'console') engine.unlock();
     const r = audio.manual(item);
-    log('au-m-log', `${item.text ? `「${item.text}」` : item.label}：${RESULT_JA[r] || r}`, r === 'disabled' || r === 'locked' ? 'warn' : 'ok');
+    log('au-m-log', `${shown ? `「${shown}」` : item.label}：${RESULT_JA[r] || r}`, r === 'disabled' || r === 'locked' ? 'warn' : 'ok');
   }
   $('btn-au-m-text').addEventListener('click', () => {
     const text = $('au-m-text').value.trim();
     if (!text) return;
-    send({ key: `manual|${Date.now()}`, kind: 'text', channel: 'announcement', priority: MANUAL_PRIORITY, maxWaitSec: 30, text, label: '手動 任意の文' });
+    const plan = textPlan(text, store.state.audio.announce);
+    send({ key: `manual|${Date.now()}`, kind: 'text', channel: 'announcement', priority: MANUAL_PRIORITY, maxWaitSec: 30, segments: plan.segments, label: '手動 任意の文' }, plan.text);
   });
+
+  /* ---------- 放送文の試聴・辞書・書き出し ---------- */
+  function showPreview(plan, note = '') {
+    const spoken = plan.segments.map((g) => `${g.text}${g.gapSec > 0 ? `　〔間 ${g.gapSec} 秒〕` : ''}`).join('\n');
+    $('au-preview').innerHTML = `<div><b>表示用の文</b>：${esc(plan.text)} ${esc(note)}</div><div><b>読み上げ用の文</b>（読み仮名辞書・間を適用）：<br>${esc(spoken).replace(/\n/g, '<br>')}</div>`;
+  }
+
+  function previewTemplate(kind) {
+    const pk = pickTrain('au-p-train', kind);
+    if (!pk) {
+      log('au-tpl-log', '試聴に使う列車を選んでください。', 'error');
+      return;
+    }
+    const plan = announcementPlan(kind, pk.train, store.state.audio.announce);
+    showPreview(plan, pk.note);
+    if (!engine.supported) {
+      log('au-tpl-log', 'この端末のブラウザは Web Audio API に対応していません。', 'error');
+      return;
+    }
+    engine.unlock();
+    engine.enqueue({ key: `preview|${Date.now()}`, kind, channel: 'announcement', priority: MANUAL_PRIORITY, maxWaitSec: 10, train: pk.train, label: `試聴 ${kind}` });
+    log('au-tpl-log', `試聴：${(ANNOUNCE_KINDS.find((k) => k.id === kind) || {}).ja}（この操作卓で再生${engine.status().voice ? `、声：${engine.status().voice}` : '、日本語の声が見つかりません'}）`, engine.status().voice ? 'ok' : 'warn');
+  }
+
+  $('au-templates').addEventListener('click', (e) => {
+    const pv = e.target.closest('[data-tpl-preview]');
+    if (pv) previewTemplate(pv.dataset.tplPreview);
+    const rs = e.target.closest('[data-tpl-reset]');
+    if (rs) {
+      patch((a) => (a.announce.templates[rs.dataset.tplReset] = ''));
+      log('au-tpl-log', '標準の文面に戻しました。');
+    }
+  });
+
+  bind('au-pitch', (el) => {
+    const n = Number(el.value);
+    if (Number.isFinite(n) && el.value !== '') patch((a) => (a.announce.pitch = Math.max(0.5, Math.min(2, Math.round(n * 10) / 10))));
+  });
+  bind('au-gap', (el) => {
+    const n = Number(el.value);
+    if (Number.isFinite(n) && el.value !== '') patch((a) => (a.announce.gapSec = Math.max(0, Math.min(3, Math.round(n * 10) / 10))));
+  });
+  bind('au-builtin-readings', (el) => patch((a) => (a.announce.useBuiltinReadings = el.checked)));
+
+  $('btn-au-rd-add').addEventListener('click', () => {
+    const surface = $('au-rd-surface').value.trim();
+    const reading = $('au-rd-reading').value.trim();
+    if (!surface || !reading) {
+      log('au-rd-log', '表記と読みを入力してください。', 'error');
+      return;
+    }
+    if (surface.length > READING_LIMITS.surface || reading.length > READING_LIMITS.reading) {
+      log('au-rd-log', `長すぎます（表記 ${READING_LIMITS.surface} 文字、読み ${READING_LIMITS.reading} 文字まで）。`, 'error');
+      return;
+    }
+    if (!validReading(reading)) {
+      log('au-rd-log', '読みはひらがな・カタカナで入力してください。', 'error');
+      return;
+    }
+    if (Object.keys(store.state.audio.announce.readings).length >= READING_LIMITS.entries && !(surface in store.state.audio.announce.readings)) {
+      log('au-rd-log', `登録は ${READING_LIMITS.entries} 件までです。`, 'error');
+      return;
+    }
+    patch((a) => (a.announce.readings[surface] = reading));
+    $('au-rd-surface').value = '';
+    $('au-rd-reading').value = '';
+    log('au-rd-log', `「${surface}」を「${reading}」と読むよう登録しました（表示は変わりません）。`);
+  });
+  $('btn-au-rd-test').addEventListener('click', () => {
+    const reading = $('au-rd-reading').value.trim() || Object.values(store.state.audio.announce.readings)[0] || '';
+    if (!reading) {
+      log('au-rd-log', '試聴する読みを入力してください。', 'error');
+      return;
+    }
+    engine.unlock();
+    engine.enqueue({ key: `preview|${Date.now()}`, kind: 'text', channel: 'announcement', priority: MANUAL_PRIORITY, maxWaitSec: 10, segments: [{ text: reading, gapSec: 0 }], label: '試聴 読み' });
+    log('au-rd-log', `「${reading}」を読み上げます（この操作卓で再生）。`);
+  });
+  $('au-readings').addEventListener('click', (e) => {
+    const d = e.target.closest('[data-rd-del]');
+    if (d) patch((a) => delete a.announce.readings[d.dataset.rdDel]);
+  });
+
+  $('btn-au-tpl-export').addEventListener('click', () => {
+    const a = store.state.audio.announce;
+    const data = {
+      format: 'stationcore-announce',
+      version: 1,
+      stationId: station.id || '',
+      edition: station.editionId || '',
+      exportedAt: new Date().toISOString(),
+      announce: { templates: a.templates, readings: a.readings, useBuiltinReadings: a.useBuiltinReadings, rate: a.rate, pitch: a.pitch, gapSec: a.gapSec, chime: a.chime, kinds: a.kinds, timing: a.timing, delayMin: a.delayMin },
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `stationcore-announce-${station.id || 'station'}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    log('au-tpl-log', '放送文・読み仮名を書き出しました（声は端末ごとに異なるため含みません）。');
+  });
+  $('au-tpl-file').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || data.format !== 'stationcore-announce' || !data.announce) throw new Error('放送文・読み仮名の書き出しファイルではありません');
+      const n = migrateAudioConfig({ announce: data.announce }).announce;
+      const label = `${data.stationId || '不明な駅'}${data.edition ? `（${data.edition}）` : ''}`;
+      if (!confirm(`「${label}」の放送文・読み仮名・タイミングを、この駅・年代へ読み込みます（現在の放送文・読み仮名辞書は置き換わります）。よろしいですか。`)) return;
+      patch((a) => {
+        a.announce.templates = n.templates;
+        a.announce.readings = n.readings;
+        a.announce.useBuiltinReadings = n.useBuiltinReadings;
+        a.announce.rate = n.rate;
+        a.announce.pitch = n.pitch;
+        a.announce.gapSec = n.gapSec;
+        a.announce.chime = n.chime;
+        a.announce.kinds = n.kinds;
+        a.announce.timing = n.timing;
+        a.announce.delayMin = n.delayMin;
+      });
+      log('au-tpl-log', '読み込みました。');
+    } catch (err) {
+      log('au-tpl-log', `読み込めませんでした（${err.message}）`, 'error');
+    }
+  });
+
+  function previewDeparture(mode) {
+    const pk = pickTrain('au-dep-train');
+    const train = pk ? pk.train : null;
+    const sound = resolveSound(store.state.audio.rules, mode, train);
+    preview(sound.soundId, mode, sound.startSec, sound.endSec);
+    log('au-dep-log', `${mode === 'bell' ? '発車ベル' : '発車メロディー'}を試聴：${soundName(sound.soundId)}${train ? `（${train.platform}番・${findType(train.type).ja}の割り当てを反映）` : ''}`);
+  }
+  $('btn-au-dep-bell').addEventListener('click', () => previewDeparture('bell'));
+  $('btn-au-dep-melody').addEventListener('click', () => previewDeparture('melody'));
+  void jstParts;
+  void effectiveReadings;
+  void normalizeReadings;
 
   audio.onStatus(() => {
     if (!document.getElementById('tab-audio').hidden) renderState();

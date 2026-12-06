@@ -19,7 +19,7 @@
 
 ## 設計方針
 
-- `js/core/`（`timetable.js`・`holidays.js`・`backup.js` を含む）と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js`、`js/lcd/spec.js`・`content.js`、`js/board/rotation.js`、`js/stations/`、`js/core/interior.js`、`js/audio/` の `config.js`・`scheduler.js`・`queue.js`・`texts.js`・`synth.js`・`leader.js` は **DOM 非依存** を保ち、単体テストで検証する。
+- `js/core/`（`timetable.js`・`holidays.js`・`backup.js` を含む）と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js`、`js/lcd/spec.js`・`content.js`、`js/board/rotation.js`、`js/stations/`、`js/core/interior.js`、`js/audio/` の `config.js`・`scheduler.js`・`queue.js`・`texts.js`・`reading.js`・`synth.js`・`leader.js`、`js/core/quickentry.js` は **DOM 非依存** を保ち、単体テストで検証する。
 - LCD発車標の寸法・配色・書体は `js/lcd/spec.js` だけに置く。写真で確認できない値には `provisional: true` を付ける。
 - 複数駅：駅ごとの設定は駅プロファイル（`js/stations/`）と駅ごとの状態に置く。準備中の駅には設備仕様（路線・のりば・表示器構成）を作らない。
 - 音声・夜間輝度・スリープ抑止などは初期設定ですべて OFF。表示の生成・更新は音声設定を参照しない。音声の外部 API・有料サービスを使わない（音声合成はブラウザ内蔵のもの）。実在事業者の放送音源・チャイム・既存の駅音源を同梱しない（利用者が登録する方式。`docs/04_音響機能設計方針.md`）。
@@ -43,7 +43,7 @@
 
 ```bash
 npm test            # 単体テスト
-npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run.cjs、Phase 2: phase2.cjs、Phase 2B: phase2b.cjs、Phase 3: phase3.cjs。tests/e2e/output にスクリーンショット。E2E_BASE=<URL> で公開サイトに対して実行）
+npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run.cjs、Phase 2: phase2.cjs、Phase 2B: phase2b.cjs、Phase 3: phase3.cjs・phase3b.cjs。長時間稼働の計測は `npm run test:soak`。tests/e2e/output にスクリーンショット。E2E_BASE=<URL> で公開サイトに対して実行）
 ```
 
 - 機能追加・不具合修正時は単体テストを追加し、両テストが通ることを確認してからコミットする。

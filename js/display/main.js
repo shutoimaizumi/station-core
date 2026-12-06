@@ -12,6 +12,8 @@ import { BOARD_W, CLOCK_W, LINE_H, FIELDS, FIELD_ORDER } from './layout.js';
 import { composeBoard, composeMessage, composeInfoBoard } from './board.js';
 import { applyInterior, restoreOnLaunch, toggleAutostart, autostartState } from '../common/interior.js';
 import { startStationAudio } from '../audio/station-audio.js';
+import { interiorStatusKey } from '../common/interior.js';
+import { stationStorageKey } from '../stations/registry.js';
 
 if (restoreOnLaunch()) await new Promise(() => {});
 
@@ -228,7 +230,7 @@ function toggleFullscreen() {
 }
 
 /* ---------- 常設インテリア機能・音響（表示処理とは独立） ---------- */
-const interior = applyInterior(store, { embed: EMBED });
+const interior = applyInterior(store, { embed: EMBED, statusKey: interiorStatusKey(stationStorageKey(station.id, station.editionId)) });
 const audio = startStationAudio({ store, station, role: 'board', kiosk: KIOSK, embed: EMBED });
 
 document.getElementById('btn-fullscreen').addEventListener('click', (e) => {

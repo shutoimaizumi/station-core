@@ -21,6 +21,8 @@ import { scheduleOptions } from '../display/board.js';
 import { setupFirstRun } from '../common/first-run.js';
 import { applyInterior, restoreOnLaunch, toggleAutostart, autostartState } from '../common/interior.js';
 import { startStationAudio } from '../audio/station-audio.js';
+import { interiorStatusKey } from '../common/interior.js';
+import { stationStorageKey } from '../stations/registry.js';
 
 if (restoreOnLaunch()) await new Promise(() => {});
 
@@ -117,7 +119,7 @@ if (document.fonts) {
 }
 
 /* ---------- 常設インテリア機能・音響 ---------- */
-const interior = applyInterior(store, { embed: EMBED });
+const interior = applyInterior(store, { embed: EMBED, statusKey: interiorStatusKey(stationStorageKey(station.id, station.editionId)) });
 const audio = startStationAudio({ store, station, role: 'board', kiosk: KIOSK, embed: EMBED });
 
 /* ---------- メニュー・全画面・スリープ防止 ---------- */

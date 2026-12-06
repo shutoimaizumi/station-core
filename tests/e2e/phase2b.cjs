@@ -158,6 +158,8 @@ const rowTexts = (page, screen) =>
 
   await step('係員操作：遅延は営業日ごとの上書きとして保存し、時刻表は変えない', async () => {
     await con.click('[data-tab=ops]');
+    // 発車標側の模擬時刻（直前に書き込み）が操作卓の状態へ届いてから選ぶ
+    await con.waitForFunction(() => window.__stationCoreConsole.store.state.clock.mode === 'sim');
     await con.click('#line-filter [data-line=kyudai]');
     await con.waitForSelector('#train-tbody tr:not(.gone)');
     const id = await con.$eval('#train-tbody tr.next', (tr) => tr.dataset.id);

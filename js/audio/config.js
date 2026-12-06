@@ -19,6 +19,7 @@
  */
 import { TRAIN_TYPES, TARGET_LINE_IDS } from '../core/masters.js';
 import { parseHHMM } from '../core/time.js';
+import { normalizeReadings } from './reading.js';
 
 /**
  * 放送対象。'custom' は filter（種別・路線・番線・列車番号）で指定する。
@@ -127,6 +128,13 @@ export function defaultAudioConfig() {
       /** 音声合成の声（voiceURI、空欄は日本語の既定の声）と速さ */
       voice: '',
       rate: 1,
+      /** 音程（0.5〜2） */
+      pitch: 1,
+      /** 文（。）の区切りの間（秒）。放送文中の {pause}・{pause:秒}・｜ は、この間または指定の秒数の間を置く */
+      gapSec: 0.4,
+      /** 読み仮名の利用者辞書（表記 → 読み）。標準辞書より優先。表示する文字列は変えない */
+      readings: {},
+      useBuiltinReadings: true,
     },
     departure: {
       mode: 'bell',
@@ -214,6 +222,12 @@ export function migrateAudioConfig(raw) {
   if (typeof a.voice === 'string') def.announce.voice = a.voice.slice(0, 200);
   const rate = Number(a.rate);
   if (Number.isFinite(rate)) def.announce.rate = Math.max(0.5, Math.min(2, Math.round(rate * 10) / 10));
+  const pitch = Number(a.pitch);
+  if (Number.isFinite(pitch) && a.pitch !== null && a.pitch !== '') def.announce.pitch = Math.max(0.5, Math.min(2, Math.round(pitch * 10) / 10));
+  const gap = Number(a.gapSec);
+  if (Number.isFinite(gap) && a.gapSec !== null && a.gapSec !== '') def.announce.gapSec = Math.max(0, Math.min(3, Math.round(gap * 10) / 10));
+  def.announce.readings = normalizeReadings(a.readings);
+  if ('useBuiltinReadings' in a) def.announce.useBuiltinReadings = a.useBuiltinReadings !== false;
   const d = raw.departure && typeof raw.departure === 'object' ? raw.departure : {};
   if (DEPARTURE_MODES.some((m) => m.id === d.mode)) def.departure.mode = d.mode;
   def.departure.startOffsetSec = clampInt(d.startOffsetSec, TIMING_LIMITS.startOffsetSec, def.departure.startOffsetSec);

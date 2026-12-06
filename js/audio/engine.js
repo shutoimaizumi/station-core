@@ -10,7 +10,7 @@
 import { synthesize } from './synth.js';
 import { getSoundData } from './library.js';
 import { resolveSound, channelEnabled } from './config.js';
-import { announcementText } from './texts.js';
+import { announcementPlan } from './texts.js';
 import { createQueue, admit, finish, clear } from './queue.js';
 
 const CACHE_MAX = 8;
@@ -242,6 +242,7 @@ export class AudioEngine {
     u.voice = v;
     u.lang = v.lang || 'ja-JP';
     u.rate = a.announce.rate || 1;
+    u.pitch = a.announce.pitch || 1;
     u.volume = Math.max(0, Math.min(1, volume));
     let done;
     const finished = new Promise((r) => (done = r));
@@ -263,6 +264,45 @@ export class AudioEngine {
       stop: () => {
         this.tts.cancel();
         end();
+      },
+    };
+  }
+
+  /**
+   * 区切りごとに別の発話として読み上げ、その間に待ち時間（gapSec）を入れる。
+   * @param {{text:string, gapSec:number}[]} segments
+   */
+  speakSegments(segments, volume) {
+    let stopped = false;
+    let cur = null;
+    let wake = null;
+    let timer = 0;
+    let done;
+    const finished = new Promise((r) => (done = r));
+    (async () => {
+      for (const seg of segments) {
+        if (stopped) break;
+        cur = this.speak(seg.text, volume);
+        await cur.finished;
+        if (stopped) break;
+        if (seg.gapSec > 0) {
+          await new Promise((r) => {
+            wake = r;
+            timer = setTimeout(r, seg.gapSec * 1000);
+          });
+          wake = null;
+        }
+      }
+      done();
+    })();
+    return {
+      finished,
+      stop: () => {
+        stopped = true;
+        clearTimeout(timer);
+        if (cur) cur.stop();
+        if (wake) wake();
+        done();
       },
     };
   }
@@ -331,8 +371,8 @@ export class AudioEngine {
         if (!ok || !alive()) return;
       }
     }
-    const text = item.text || (item.train ? announcementText(item.kind, item.train, a.announce.templates) : '');
-    if (text && alive()) await this.step(this.speak(text, (a.channels.announcement.volume / 100)));
+    const segments = item.segments || (item.train ? announcementPlan(item.kind, item.train, a.announce).segments : item.text ? [{ text: item.text, gapSec: 0 }] : []);
+    if (segments.length && alive()) await this.step(this.speakSegments(segments, a.channels.announcement.volume / 100));
   }
 
   /** フラップ動作音（順番待ちに入れず、重ねて鳴らす） */
@@ -347,6 +387,11 @@ export class AudioEngine {
     const buf = await this.buffer(s.soundId, 'flap');
     if (buf) this.playBuffer(buf, 'flapSound', { offset: s.startSec, end: s.endSec });
     return true;
+  }
+
+  /** 順番待ちの状況（長時間稼働の確認用） */
+  queueStats() {
+    return { waiting: this.queue.waiting.length, playing: Boolean(this.queue.current), cache: this.cache.size };
   }
 
   stopAll() {

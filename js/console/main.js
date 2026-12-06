@@ -13,6 +13,8 @@ import { scheduleOptions } from '../display/board.js';
 import { currentScreen, isDisrupted, clampInterval } from '../board/rotation.js';
 import { loadSampleTimetable } from '../core/demo.js';
 import { initAudioPanel } from './audio-panel.js';
+import { interiorStatusKey } from '../common/interior.js';
+import { stationStorageKey } from '../stations/registry.js';
 import { validHHMM } from '../audio/config.js';
 import { activeTrains, updateActiveTrain } from '../core/timetable.js';
 import { initTimetablePanel } from './timetable-panel.js';
@@ -675,7 +677,48 @@ function fillInteriorForm() {
   intForm.reloadEnabled.checked = i.dailyReload.enabled;
   if (document.activeElement !== intForm.reloadAt) intForm.reloadAt.value = i.dailyReload.at;
 }
-intForm.addEventListener('change', () => {
+const WAKE_JA = {
+  active: '有効（画面を消灯させません）',
+  released: '解除されました（画面に触れると取り直します）',
+  denied: 'ブラウザに拒否されました（省電力モード・電池残量などが原因のことがあります）',
+  unsupported: '非対応のブラウザです（端末の自動ロックを「なし」にしてください）',
+  off: '使用していません（設定が OFF）',
+};
+function renderCompat() {
+  const yn = (b) => (b ? '対応' : '非対応');
+  const rows = [];
+  rows.push(['このブラウザ：画面スリープ抑止（Wake Lock）', yn('wakeLock' in navigator)]);
+  rows.push(['このブラウザ：全画面表示', yn(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)]);
+  rows.push(['このブラウザ：音声出力（Web Audio）', yn(globalThis.AudioContext || globalThis.webkitAudioContext)]);
+  const voices = 'speechSynthesis' in window && speechSynthesis.getVoices ? speechSynthesis.getVoices().filter((v) => /^ja(-|_|$)/i.test(v.lang)).length : 0;
+  rows.push(['このブラウザ：音声合成（日本語の声）', 'speechSynthesis' in window ? (voices ? `対応（日本語の声 ${voices} 件）` : '日本語の声が見つかりません') : '非対応']);
+  rows.push(['このブラウザ：音源の保存（IndexedDB）', yn('indexedDB' in window)]);
+  rows.push(['このブラウザ：オフライン（Service Worker）', yn('serviceWorker' in navigator)]);
+  let board = null;
+  try {
+    board = JSON.parse(localStorage.getItem(interiorStatusKey(stationStorageKey(station.id, station.editionId))) || 'null');
+  } catch {
+    board = null;
+  }
+  if (board && Date.now() - board.at < 90000) {
+    rows.push([`発車標の画面（${board.page}）：画面スリープ抑止`, board.wakeSupported ? WAKE_JA[board.wake] || board.wake : WAKE_JA.unsupported]);
+  } else {
+    rows.push(['発車標の画面：画面スリープ抑止', '発車標の画面が開かれていないため確認できません（同じ端末のブラウザで発車標を開くと表示されます）']);
+  }
+  $('int-compat').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  $('int-compat-note').textContent = '非対応の端末でも、表示は通常どおり続きます（機能だけが働きません）';
+}
+setInterval(() => {
+  if (!$('tab-cfg').hidden) renderCompat();
+}, 3000);
+
+intForm.addEventListener('change', (ev) => {
+  if (ev && ev.target === intForm.reloadEnabled && intForm.reloadEnabled.checked && store.state.audio.master) {
+    if (!confirm('定時再読み込みを ON にします。再読み込みのたびにブラウザの仕様で音声再生の許可が失われ、発車標の画面を一度タップするまで音響が鳴らなくなります（表示は続きます）。よろしいですか。')) {
+      intForm.reloadEnabled.checked = false;
+      return;
+    }
+  }
   store.update((s) => {
     const i = s.interior;
     i.keepAwake = intForm.keepAwake.checked;
@@ -691,6 +734,7 @@ intForm.addEventListener('change', () => {
 
 function fillSettingsForm() {
   fillInteriorForm();
+  renderCompat();
   const s = store.state.settings;
   cfg.stationJa.value = s.stationName.ja;
   cfg.stationEn.value = s.stationName.en;

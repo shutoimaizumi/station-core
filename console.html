@@ -410,11 +410,14 @@
         <div class="field"><label class="field-label" for="int-dim-level">暗くする割合 %（0〜90）</label><input id="int-dim-level" name="dimLevel" type="number" min="0" max="90" inputmode="numeric"></div>
         <div class="field">
           <span class="field-label">定時再読み込み（長時間稼働向け）</span>
-          <label class="chk"><input type="checkbox" id="int-reload" name="reloadEnabled">毎日指定時刻に画面を読み込み直す</label>
+          <label class="chk"><input type="checkbox" id="int-reload" name="reloadEnabled">毎日指定時刻に画面を読み込み直す（初期設定は OFF）</label>
         </div>
         <div class="field"><label class="field-label" for="int-reload-at">再読み込みの時刻（日本時間）</label><input id="int-reload-at" name="reloadAt" type="time" step="60"></div>
       </form>
       <p class="note pad">全画面表示は、発車標の画面に触れて出るメニューの「全画面 切替」で行います。起動時の自動復元は、発車標のメニューの「起動時にこの画面を開く」で端末ごとに指定します（ホーム画面のアイコンなど、指定なしで起動したときにその画面を開きます）。画面スリープ抑止に対応していない端末（iPadOS 16.3 以前など）では、端末の設定で自動ロックを「なし」にしてください。音響の設定は「F9 音響」で行います。</p>
+      <p class="note pad"><strong>定時再読み込みの注意：</strong>再読み込みをすると、ブラウザの仕様により<strong>音声再生の許可が失われ</strong>、発車標の画面を一度タップするまで音響（放送・発車メロディー・発車ベル・動作音）が鳴らなくなります（表示は続きます）。音響を使う運用では、再読み込みは OFF のままにするか、再読み込み後に画面に触れられるときだけ使ってください。画面の記憶（起動時の自動復元）は再読み込み後も引き継がれます。</p>
+      <div class="panel-head"><h2>この端末の対応状況</h2><span class="hint" id="int-compat-note"></span></div>
+      <table class="kv pad" id="int-compat"></table>
       <div class="log" id="int-log" role="status"></div>
     </div>
     <div class="panel">
@@ -440,6 +443,18 @@
         </div>
       </div>
       <p class="note pad">実ダイヤは、利用者が自身で確認・登録した時刻表に基づく表示です。実際の運行状況（遅れ・運休・番線変更）は反映されません。登録したデータはこの端末のブラウザ内（駅・年代ごと）にのみ保存され、外部へ送信されません。時刻表の著作権・利用条件を確認のうえ、私的な範囲で利用してください（<code>docs/05_情報源と利用条件.md</code>）。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>クイック入力（時ごとの分をまとめて入力）</h2><span class="hint">自分で確認した時刻を効率よく入力するための補助。変換後は下の一括登録と同じ確認を通ります</span></div>
+      <textarea id="qe-area" class="json-area" spellcheck="false" rows="8" placeholder="@line=kagoshima_down type=普通 dest=行先 platform=3 days=平日&#10;5: 12 35 52&#10;6: 05 20 41/4"></textarea>
+      <div class="form-actions">
+        <button type="button" class="btn" id="btn-qe-example">入力例を入れる（架空）</button>
+        <button type="button" class="btn btn-primary" id="btn-qe-convert">変換して確認欄へ</button>
+        <span class="log" id="qe-log" role="status"></span>
+      </div>
+      <ul class="tt-file-errors" id="qe-errors"></ul>
+      <p class="note pad">書き方：<code>@項目=値 …</code> で共通の条件（line・type・dest・platform・days・name・number・source・confirmed など）を指定し、<code>5: 12 35 52</code> のように「時: 分 分 …」を並べます（分の後ろに <code>/3</code> で個別の番線、<code>/-</code> で未確認、<code>#2011M</code> で列車番号）。条件を変えたいときは <code>@</code> の行を書き直します。番線を書かない列車は「未確認」になります（推測で補いません）。時刻・番線は、利用条件を確認できる情報源から、自分で確認した事実だけを入力してください（<code>docs/05</code>・<code>docs/06</code>）。</p>
     </div>
 
     <div class="panel">
@@ -615,14 +630,42 @@
         </div>
         <div class="field"><label class="field-label" for="au-voice">声</label><select id="au-voice"></select></div>
         <div class="field"><label class="field-label" for="au-rate">読み上げの速さ（0.5〜2.0）</label><input id="au-rate" type="number" min="0.5" max="2" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label class="field-label" for="au-pitch">音程（0.5〜2.0、端末により効かない場合があります）</label><input id="au-pitch" type="number" min="0.5" max="2" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label class="field-label" for="au-gap">文の区切りの間 秒（0〜3）</label><input id="au-gap" type="number" min="0" max="3" step="0.1" inputmode="decimal"></div>
       </div>
       <p class="note pad">時刻は遅れを含む見込み発車時刻を基準とします。運休の列車には接近放送・発車案内放送・発車音響を鳴らしません。画面を開いた時点ですでに過ぎていた放送や、開く前からあった遅延・運休・番線変更は、さかのぼって放送しません。</p>
     </div>
 
     <div class="panel">
-      <div class="panel-head"><h2>放送文</h2><span class="hint">空欄は標準の文面。{platform} 番線 {origPlatform} 変更前の番線 {train} 列車 {dest} 行先 {time} 発車時刻 {delay} 遅れ（分）</span></div>
+      <div class="panel-head"><h2>放送文（この駅・年代）</h2><span class="hint" id="au-tpl-scope"></span></div>
+      <p class="note pad">空欄は標準の文面。差し込み：{platform} 番線 {origPlatform} 変更前の番線 {train} 列車 {dest} 行先 {time} 発車時刻 {delay} 遅れ（分）。間の調整：｜ または {pause}（区切りの間）、{pause:1.5}（秒数を指定）。文末の「。」でも区切ります。</p>
+      <div class="form-grid">
+        <div class="field field-wide"><label class="field-label" for="au-p-train">試聴に使う列車（表示中のダイヤの列車、または架空の例）</label><select id="au-p-train"></select></div>
+      </div>
       <div class="au-templates" id="au-templates"></div>
-      <p class="note pad">標準の文面は本システムで作成した一般的な案内文で、実在の駅放送を再現したものではありません。</p>
+      <div class="form-actions">
+        <button type="button" class="btn" id="btn-au-tpl-export">放送文・読み仮名を書き出し</button>
+        <label class="btn file-btn">放送文・読み仮名を読み込み<input type="file" id="au-tpl-file" accept=".json,application/json"></label>
+        <span class="log" id="au-tpl-log" role="status"></span>
+      </div>
+      <div class="au-preview" id="au-preview" aria-live="polite"></div>
+      <p class="note pad">放送文・読み仮名・声・速さ・間は、この駅・この年代の保存データに含まれます（駅・年代ごとに独立）。別の駅・年代へは書き出し・読み込みで移せます。標準の文面は本システムで作成した一般的な案内文で、実在の駅放送を再現したものではありません。試聴はこの操作卓の端末で鳴ります（音響の ON/OFF・夜間消音に関係なく、「この操作卓で音を出せるようにする」の後に鳴らせます）。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>読み仮名辞書</h2><span class="hint">表示する文字列は変えず、読み上げ用の文字だけを置き換えます</span></div>
+      <div class="form-grid">
+        <div class="field field-wide"><label class="chk"><input type="checkbox" id="au-builtin-readings">標準辞書を使う（行先・列車愛称・列車種別・路線。一般的な読みを記載した暫定のもので、事業者が公式に定める読みを確認したものではありません）</label></div>
+        <div class="field"><label class="field-label" for="au-rd-surface">表記（例：直方）</label><input id="au-rd-surface" maxlength="24"></div>
+        <div class="field"><label class="field-label" for="au-rd-reading">読み（ひらがな・カタカナ）</label><input id="au-rd-reading" maxlength="48"></div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="btn-au-rd-add">辞書に追加（同じ表記は置き換え）</button>
+        <button type="button" class="btn" id="btn-au-rd-test">この読みを試聴</button>
+        <span class="log" id="au-rd-log" role="status"></span>
+      </div>
+      <div class="table-wrap au-lib-wrap"><table class="grid" id="au-readings"></table></div>
+      <details class="au-builtin"><summary>標準辞書の内容を見る</summary><table class="grid" id="au-builtin-list"></table></details>
     </div>
 
     <div class="panel">
@@ -638,6 +681,12 @@
           <span class="field-label">対象の列車</span>
           <label class="chk"><input type="checkbox" id="au-dep-filter">放送対象の列車（上記）だけに鳴らす</label>
         </div>
+      </div>
+      <div class="form-actions">
+        <label class="field"><span class="field-label">試聴に使う列車（番線・種別の割り当てを反映）</span><select id="au-dep-train"></select></label>
+        <button type="button" class="btn" id="btn-au-dep-bell">発車ベルを試聴</button>
+        <button type="button" class="btn" id="btn-au-dep-melody">発車メロディーを試聴</button>
+        <span class="log" id="au-dep-log" role="status"></span>
       </div>
       <p class="note pad">発車メロディーはワンコーラス（割り当てで指定した開始〜終了の範囲）を 1 回だけ再生します。発車ベルは鳴動時間に達するまで繰り返します。</p>
     </div>

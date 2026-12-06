@@ -56,7 +56,12 @@ export function toggleAutostart(win = window) {
  * @param {{ embed?:boolean }} opts
  * @returns {{ wakeNow:()=>void, status:()=>object }}
  */
-export function applyInterior(store, { embed = false } = {}) {
+/** 画面の対応状況の通知先（操作卓の確認用、端末ごと）。保存キーごと */
+export function interiorStatusKey(storageKey) {
+  return `stationcore:interior-status:${storageKey}`;
+}
+
+export function applyInterior(store, { embed = false, statusKey = '' } = {}) {
   const loadedAt = Date.now();
   const body = document.body;
   let lock = null;
@@ -73,9 +78,22 @@ export function applyInterior(store, { embed = false } = {}) {
     return !embed && (manualWake || store.state.interior.keepAwake);
   }
 
+  function publishStatus() {
+    if (embed || !statusKey) return;
+    try {
+      localStorage.setItem(
+        statusKey,
+        JSON.stringify({ at: Date.now(), wake: wakeState, wakeSupported: 'wakeLock' in navigator, fullscreen: Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen), page: location.pathname.split('/').pop() }),
+      );
+    } catch {
+      /* 保存できなくても表示には影響しない */
+    }
+  }
+
   function setState(s) {
     wakeState = s;
     body.dataset.wakeLock = s;
+    publishStatus();
   }
 
   async function acquire() {
@@ -115,6 +133,7 @@ export function applyInterior(store, { embed = false } = {}) {
       body.dataset.nightDim = op > 0 ? String(Math.round(op * 100)) : '';
     }
     if (reloadDue(store.state.interior, loadedAt, Date.now())) location.reload();
+    publishStatus();
   }
 
   document.addEventListener('visibilitychange', () => {
