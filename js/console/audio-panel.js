@@ -19,14 +19,14 @@ import {
   migrateAudioConfig,
 } from '../audio/config.js';
 import { MANUAL_PRIORITY, PREEMPTIBLE_FROM } from '../audio/queue.js';
-import { DEPARTURE_PRIORITY, DEPARTURE_MAX_WAIT_SEC } from '../audio/scheduler.js';
+import { DEPARTURE_PRIORITY, DEPARTURE_MAX_WAIT_SEC, autoPolicy, POLICY_LABELS } from '../audio/scheduler.js';
 import { announcementPlan, textPlan } from '../audio/texts.js';
 import { BUILTIN_READINGS, effectiveReadings, normalizeReadings, validReading, READING_LIMITS } from '../audio/reading.js';
 import { listSounds, addSound, removeSound } from '../audio/library.js';
 import { startStationAudio } from '../audio/station-audio.js';
 import { TRAIN_TYPES, findLine, findType, TARGET_LINE_IDS } from '../core/masters.js';
 import { sortTrains } from '../core/schedule.js';
-import { jstParts } from '../core/time.js';
+import { jstParts, clockLabel } from '../core/time.js';
 
 /** 試聴用の架空の列車（実在の列車・ダイヤではない） */
 const EXAMPLE_TRAINS = [
@@ -125,6 +125,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     setSeg('au-mode', a.announce.mode);
     setSeg('au-dep-mode', a.departure.mode);
     $('au-night').checked = a.night.enabled;
+    $('au-fast-sim').checked = a.fastSim === true;
     fillIfIdle($('au-night-from'), a.night.from);
     fillIfIdle($('au-night-to'), a.night.to);
     for (const c of AUDIO_CHANNELS) {
@@ -173,6 +174,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     const peers = audio.peers().filter((p) => p.role === 'board');
     const lead = peers.find((p) => p.leader);
     const rows = [['音響全体', a.master ? 'ON' : 'OFF（消音）']];
+    rows.push(['時刻モードと自動放送', `${clockLabel(store.state.clock)}：${POLICY_LABELS[autoPolicy(store.state.clock, store.state.settings.kiosk, a)]}`]);
     if (a.output === 'board') {
       if (!lead) rows.push(['発車標側', peers.length ? '音を鳴らす担当の画面を決めています' : '音を鳴らす発車標の画面が開かれていません（この端末のブラウザ内）']);
       else rows.push(['発車標側', `${lead.unlocked ? '音声出力 有効' : '音声出力 未許可（発車標の画面に一度触れてください）'}${lead.night ? '・夜間消音中' : ''}${lead.playing ? `・鳴動中：${lead.playing}` : ''}${lead.waiting ? `・順番待ち ${lead.waiting}` : ''}`]);
@@ -338,6 +340,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
   };
   const bind = (id, fn, ev = 'change') => $(id).addEventListener(ev, () => fn($(id)));
   bind('au-night', (el) => patch((a) => (a.night.enabled = el.checked)));
+  bind('au-fast-sim', (el) => patch((a) => (a.fastSim = el.checked)));
   bind('au-night-from', (el) => validHHMM(el.value) && patch((a) => (a.night.from = el.value)));
   bind('au-night-to', (el) => validHHMM(el.value) && patch((a) => (a.night.to = el.value)));
   bind('au-t-approach', (el) => patch((a) => (a.announce.timing.approachSec = num(el, TIMING_LIMITS.approachSec, a.announce.timing.approachSec))));

@@ -147,6 +147,8 @@ export function defaultAudioConfig() {
     },
     rules: [],
     night: { enabled: false, from: '23:00', to: '06:00' },
+    /** 高速模擬運転（模擬時刻 ×2 以上）中も自動放送・発車音響を鳴らす。既定は OFF（鳴らさない） */
+    fastSim: false,
   };
 }
 
@@ -236,6 +238,7 @@ export function migrateAudioConfig(raw) {
   def.rules = Array.isArray(raw.rules) ? raw.rules.map(normalizeRule).filter(Boolean).slice(0, 200) : [];
   const n = raw.night && typeof raw.night === 'object' ? raw.night : {};
   def.night.enabled = n.enabled === true;
+  def.fastSim = raw.fastSim === true;
   if (validHHMM(n.from)) def.night.from = n.from;
   if (validHHMM(n.to)) def.night.to = n.to;
   return def;

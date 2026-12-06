@@ -626,6 +626,11 @@
           <span class="field-label">夜間消音</span>
           <label class="chk"><input type="checkbox" id="au-night">指定した時刻帯は鳴らさない（表示は続ける）</label>
         </div>
+        <div class="field">
+          <span class="field-label">高速模擬運転（模擬時刻 ×2 以上）</span>
+          <label class="chk"><input type="checkbox" id="au-fast-sim">自動放送・発車音響を鳴らす（OFF のときは鳴らさない）</label>
+          <p class="hint">現在時刻連動と模擬時刻 ×1 は通常どおり鳴ります。手動時刻設定・模擬の一時停止中は自動放送を止めます（手動放送と試聴は鳴らせます）。</p>
+        </div>
         <div class="field"><label class="field-label" for="au-night-from">夜間消音 開始（日本時間）</label><input id="au-night-from" type="time" step="60"></div>
         <div class="field"><label class="field-label" for="au-night-to">夜間消音 終了</label><input id="au-night-to" type="time" step="60"></div>
       </div>

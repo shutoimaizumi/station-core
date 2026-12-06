@@ -10,11 +10,11 @@
  */
 import { AudioEngine } from './engine.js';
 import { leaderKey, tryLead, releaseLead } from './leader.js';
-import { scanWindow, timedEvents, noticeEvents, parseFiredLog, pruneFiredLog, unfired } from './scheduler.js';
+import { scanWindow, timedEventsAcross, noticeEvents, autoPolicy, limitForFast, parseFiredLog, pruneFiredLog, unfired } from './scheduler.js';
 import { isNightMuted, channelEnabled } from './config.js';
 import { stationStorageKey } from '../stations/registry.js';
 import { displayNowMs, activeTrains, boardTrains } from '../core/timetable.js';
-import { serviceDateOf, secOfDayFromMs } from '../core/time.js';
+import { serviceDateOf, secOfDayFromMs, isRealClock } from '../core/time.js';
 import { scheduleOptions } from '../display/board.js';
 
 const TICK_MS = 500;
@@ -38,7 +38,10 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
   const storageKey = stationStorageKey(station.id, station.editionId);
   const myId = `${role}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const lKey = leaderKey(storageKey, role);
-  const firedKey = `stationcore:audio-fired:${storageKey}`;
+  const firedKeyReal = `stationcore:audio-fired:${storageKey}`;
+  // 模擬・手動の時刻で鳴らした記録は別に持つ（実際の時刻での放送を妨げない）。時刻を変えたときは消す
+  const firedKeySim = `${firedKeyReal}:sim`;
+  let firedKey = firedKeyReal;
   const storage = window.localStorage;
   const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(channelName(storageKey)) : null;
   let leader = false;
@@ -47,6 +50,7 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
   let seen = null;
   let flapSig = null;
   let lastPublish = '';
+  let lastFlapAt = 0;
   const listeners = new Set();
   const peerStatus = new Map();
 
@@ -147,19 +151,41 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
       return;
     }
     const opts = scheduleOptions(st.settings);
-    const ctx = { serviceDate: serviceDateOf(displayMs, opts.dayStartSec), dayStartSec: opts.dayStartSec };
-    const trains = activeTrains(st, displayMs);
-    const events = win ? timedEvents(audio, trains, win, ctx) : [];
-    const notice = noticeEvents(audio, trains, displayMs, seen, ctx);
-    seen = notice.seen;
-    const all = [...notice.events, ...events];
+    const policy = autoPolicy(st.clock, kioskOn, audio);
+    const nonReal = !kioskOn && !isRealClock(st.clock);
+    firedKey = nonReal ? firedKeySim : firedKeyReal;
+    // 時刻が飛んだ・休止から復帰した・止まっている（窓なし）：模擬の鳴動記録を消し、変更の基準を取り直す（さかのぼって鳴らさない）
+    if (!win) {
+      seen = null;
+      if (nonReal) {
+        try {
+          storage.removeItem(firedKeySim);
+        } catch {
+          /* 無視 */
+        }
+      }
+    }
     const quiet = isNightMuted(audio, secOfDayFromMs(real));
-    if (all.length) {
-      let log = readLog();
-      const todo = unfired(all, log);
-      for (const e of todo) log[e.key] = real;
-      if (todo.length) writeLog(pruneFiredLog(log, real));
-      if (!quiet && engine.unlocked) for (const e of todo) engine.enqueue({ ...e, label: eventLabel(e) });
+    if (policy === 'off' || policy === 'fast-off') {
+      seen = null; // 自動放送は止める（手動放送・試聴は別経路で鳴らせる）。戻ったときに過去の分を鳴らさない
+    } else {
+      const trainsAt = (ms) => activeTrains(st, ms);
+      const events = win ? timedEventsAcross(audio, trainsAt, win, opts.dayStartSec) : [];
+      const ctx = { serviceDate: serviceDateOf(displayMs, opts.dayStartSec), dayStartSec: opts.dayStartSec };
+      const notice = noticeEvents(audio, trainsAt(displayMs), displayMs, seen, ctx);
+      seen = notice.seen;
+      const all = [...notice.events, ...events];
+      if (all.length) {
+        let log = readLog();
+        let todo = unfired(all, log);
+        for (const e of todo) log[e.key] = real;
+        if (todo.length) writeLog(pruneFiredLog(log, real));
+        if (policy === 'fast-throttle') {
+          const q = engine.queueStats();
+          todo = limitForFast(todo, q.playing || q.waiting > 0);
+        }
+        if (!quiet && engine.unlocked) for (const e of todo) engine.enqueue({ ...e, label: eventLabel(e) });
+      }
     }
     // 反転フラップ式の動作音：表示する列車（上位の行）や表示内容が変わったとき
     if (channelEnabled(audio, 'flapSound')) {
@@ -167,7 +193,11 @@ export function startStationAudio({ store, station, role = 'board', kiosk = fals
         .slice(0, 10)
         .map((t) => `${t.id}:${t.platform}:${t.delay}:${t.cancelled ? 1 : 0}:${t.dest.ja}`)
         .join('|');
-      if (flapSig !== null && sig !== flapSig && !quiet) engine.flap();
+      const fastFlap = policy === 'fast-off' || (policy === 'fast-throttle' && real - lastFlapAt < 3000);
+      if (flapSig !== null && sig !== flapSig && !quiet && !fastFlap) {
+        engine.flap();
+        lastFlapAt = real;
+      }
       flapSig = sig;
     } else flapSig = null;
   }
