@@ -78,7 +78,7 @@ function renderEditions() {
   for (const e of eds) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'station-item';
+    b.className = 'edition-item';
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(e.id === (current.edition && current.edition.id)));
     b.dataset.edition = e.id;
