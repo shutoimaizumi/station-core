@@ -285,18 +285,15 @@ async function loadSoundList() {
   } catch {
     list = [];
   }
-  const simple = Boolean(store.state.audio.random && store.state.audio.random.enabled);
   const sel = $('in-snd');
-  sel.innerHTML = `<option value="">なし</option>${simple ? '' : '<option value="builtin">標準の合成音</option>'}${list.map((s) => `<option value="${s.id}">${String(s.name || s.id).replace(/</g, '&lt;')}</option>`).join('')}`;
-  if (simple && prefs.sound === 'builtin') prefs.sound = '';
+  sel.innerHTML = `<option value="">なし（無音）</option>${list.map((s) => `<option value="${s.id}">${String(s.name || s.id).replace(/</g, '&lt;')}</option>`).join('')}`;
+  if (prefs.sound === 'builtin') prefs.sound = ''; // 旧版の標準の合成音の選択は無効（無音）
   sel.value = [...sel.options].some((o) => o.value === prefs.sound) ? prefs.sound : '';
 }
 async function applySoundSource() {
-  const simple = Boolean(store.state.audio.random && store.state.audio.random.enabled);
-  sound.allowSynth = prefs.sound === 'builtin' && !simple; // 簡易ランダム再生モードでは標準の合成音を使わない
   if (!sound.ctx) return;
   let buf = null;
-  if (prefs.sound && prefs.sound !== 'builtin') {
+  if (prefs.sound && prefs.sound !== 'builtin') { // 登録音源だけ（読込に失敗したときは無音）
     if (cache.has(prefs.sound)) buf = cache.get(prefs.sound);
     else {
       try {
@@ -319,7 +316,6 @@ $('in-snd').addEventListener('change', (e) => {
 $('btn-sound').addEventListener('click', async () => {
   const on = $('btn-sound').getAttribute('aria-pressed') !== 'true';
   if (on) {
-    sound.allowSynth = prefs.sound === 'builtin';
     if (!sound.enable()) return;
     await applySoundSource();
   } else sound.disable();

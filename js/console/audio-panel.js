@@ -101,20 +101,8 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
   }
 
-  function renderVoices() {
-    const sel = $('au-voice');
-    const want = store.state.audio.announce.voice;
-    const voices = engine.japaneseVoices();
-    const opts = [`<option value="">端末の既定（日本語）${voices.length ? '' : '：日本語の声が見つかりません'}</option>`];
-    for (const v of voices) opts.push(`<option value="${esc(v.voiceURI)}">${esc(v.name)}${v.localService ? '' : '（オンライン）'}</option>`);
-    if (want && !voices.some((v) => v.voiceURI === want)) opts.push(`<option value="${esc(want)}">${esc(want)}（この端末にありません）</option>`);
-    const html = opts.join('');
-    if (sel.dataset.html !== html) {
-      sel.innerHTML = html;
-      sel.dataset.html = html;
-    }
-    sel.value = want;
-  }
+  // 音声合成は使用しないため、声の選択はない
+  function renderVoices() {}
 
   function fillIfIdle(el, v) {
     if (document.activeElement !== el) el.value = v;
@@ -169,7 +157,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     const b = BUILTIN_SOUNDS.find((x) => x.id === id);
     if (b) return b.ja;
     const s = sounds.find((x) => x.id === id);
-    return s ? s.name : `${id}（この端末にありません：標準音で代替）`;
+    return s ? s.name : `${id}（この端末にありません：無音）`;
   }
 
   function renderState() {
@@ -182,11 +170,10 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     if (a.output === 'board') {
       if (!lead) rows.push(['発車標側', peers.length ? '音を鳴らす担当の画面を決めています' : '音を鳴らす発車標の画面が開かれていません（この端末のブラウザ内）']);
       else rows.push(['発車標側', `${lead.unlocked ? '音声出力 有効' : '音声出力 未許可（発車標の画面に一度触れてください）'}${lead.night ? '・夜間消音中' : ''}${lead.playing ? `・鳴動中：${lead.playing}` : ''}${lead.waiting ? `・順番待ち ${lead.waiting}` : ''}`]);
-      if (lead) rows.push(['発車標側の音声合成', lead.tts ? lead.voice || '日本語の声なし' : '非対応']);
     } else {
       rows.push(['この操作卓', `${own.unlocked ? '音声出力 有効' : '音声出力 未許可（下のボタンを押してください）'}${own.playing ? `・鳴動中：${own.playing}` : ''}`]);
     }
-    rows.push(['この操作卓の音声合成', own.tts ? own.voice || '日本語の声なし' : '非対応']);
+    rows.push(['音源', '登録した MP3・WAV のみ（標準の生成音・音声合成は使いません。未登録・読込失敗は無音）']);
     if (own.lastError) rows.push(['最後の警告', own.lastError]);
     const html = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
     if ($('au-state').innerHTML !== html) $('au-state').innerHTML = html;
@@ -207,7 +194,6 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
 
   function renderLibrary() {
     const rows = [
-      ...(store.state.audio.random.enabled ? [] : BUILTIN_SOUNDS).map((b) => ({ id: b.id, name: b.ja, kind: b.kind, dur: '-', size: '-', builtin: true })),
       ...sounds.map((s) => ({ id: s.id, name: s.name, kind: '', dur: `${s.duration} 秒`, size: `${(s.size / 1024 / 1024).toFixed(2)}MB`, builtin: false })),
     ];
     $('au-lib').innerHTML = `<thead><tr><th>音源</th><th>長さ</th><th>大きさ</th><th></th></tr></thead><tbody>${rows
@@ -356,7 +342,6 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
   bind('au-dep-bell', (el) => patch((a) => (a.departure.bellDurationSec = num(el, TIMING_LIMITS.bellDurationSec, a.departure.bellDurationSec))));
   bind('au-dep-filter', (el) => patch((a) => (a.departure.useFilter = el.checked)));
   bind('au-chime', (el) => patch((a) => (a.announce.chime = el.checked)));
-  bind('au-voice', (el) => patch((a) => (a.announce.voice = el.value)));
   bind('au-rate', (el) => {
     const n = Number(el.value);
     if (Number.isFinite(n)) patch((a) => (a.announce.rate = Math.max(0.5, Math.min(2, Math.round(n * 10) / 10))));
@@ -536,7 +521,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
     }
     engine.unlock();
     engine.enqueue({ key: `preview|${Date.now()}`, kind, channel: 'announcement', priority: MANUAL_PRIORITY, maxWaitSec: 10, train: pk.train, label: `試聴 ${kind}` });
-    log('au-tpl-log', `試聴：${(ANNOUNCE_KINDS.find((k) => k.id === kind) || {}).ja}（この操作卓で再生${engine.status().voice ? `、声：${engine.status().voice}` : '、日本語の声が見つかりません'}）`, engine.status().voice ? 'ok' : 'warn');
+    log('au-tpl-log', `試聴：${(ANNOUNCE_KINDS.find((k) => k.id === kind) || {}).ja}（音声合成は使用しないため読み上げません。登録音源のチャイムだけが鳴ります）`, 'warn');
   }
 
   $('au-templates').addEventListener('click', (e) => {

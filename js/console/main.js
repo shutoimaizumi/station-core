@@ -680,8 +680,6 @@ function renderCompat() {
   rows.push(['このブラウザ：画面スリープ抑止（Wake Lock）', yn('wakeLock' in navigator)]);
   rows.push(['このブラウザ：全画面表示', yn(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)]);
   rows.push(['このブラウザ：音声出力（Web Audio）', yn(globalThis.AudioContext || globalThis.webkitAudioContext)]);
-  const voices = 'speechSynthesis' in window && speechSynthesis.getVoices ? speechSynthesis.getVoices().filter((v) => /^ja(-|_|$)/i.test(v.lang)).length : 0;
-  rows.push(['このブラウザ：音声合成（日本語の声）', 'speechSynthesis' in window ? (voices ? `対応（日本語の声 ${voices} 件）` : '日本語の声が見つかりません') : '非対応']);
   rows.push(['このブラウザ：音源の保存（IndexedDB）', yn('indexedDB' in window)]);
   rows.push(['このブラウザ：オフライン（Service Worker）', yn('serviceWorker' in navigator)]);
   let board = null;

@@ -68,16 +68,11 @@ export const SOUND_KINDS = Object.freeze([
   Object.freeze({ id: 'flap', ja: 'フラップ動作音' }),
 ]);
 
-/** 本プロジェクトで作成した合成音（js/audio/synth.js で生成。録音・既存音源ではない） */
-export const BUILTIN_SOUNDS = Object.freeze([
-  Object.freeze({ id: 'builtin:bell', kind: 'bell', ja: '標準の電子ベル（自作の合成音）' }),
-  Object.freeze({ id: 'builtin:melody', kind: 'melody', ja: '標準の簡易メロディー（自作の合成音）' }),
-  Object.freeze({ id: 'builtin:chime', kind: 'chime', ja: '標準のチャイム（自作の合成音）' }),
-  Object.freeze({ id: 'builtin:flap', kind: 'flap', ja: '標準のフラップ動作音（自作の合成音）' }),
-]);
+/** 標準の生成音は使用しない（空）。鳴らすのは利用者が登録した MP3・WAV だけ。旧版の 'builtin:' の割り当ては読み込み時に取り除く */
+export const BUILTIN_SOUNDS = Object.freeze([]);
 
-export function builtinFor(kind) {
-  return BUILTIN_SOUNDS.find((s) => s.kind === kind) || null;
+export function builtinFor() {
+  return null;
 }
 
 /** 放送文のひな形。{platform} {train} {dest} {time} {delay} {origPlatform} を置き換える。自作の一般的な文面（実在の放送の再現ではない） */
@@ -181,7 +176,7 @@ export function normalizeRule(r) {
   if (!r || typeof r !== 'object') return null;
   if (!SOUND_KINDS.some((k) => k.id === r.kind)) return null;
   const soundId = String(r.soundId ?? '').slice(0, 64);
-  if (!soundId) return null;
+  if (!soundId || soundId.startsWith('builtin:')) return null; // 標準の生成音の割り当ては無効
   const start = Number(r.startSec);
   const end = Number(r.endSec);
   return {
@@ -299,7 +294,7 @@ export function isNightMuted(audio, secOfDay) {
 
 /**
  * 音源の割り当てを決める。条件が細かいものを優先：番線＋種別 → 番線 → 種別 → 既定（条件なし）。
- * 当てはまる割り当てがなければ自作の標準音（builtin）を使う。
+ * 当てはまる割り当てがなければ無音（標準音へは代替しない）。
  * @returns {{ soundId:string, startSec:number, endSec:number, ruleId:string|null }}
  */
 export function resolveSound(rules, kind, train = null) {

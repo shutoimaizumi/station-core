@@ -12,7 +12,10 @@ import {
 import { announcementText, spokenTime, spokenTrain } from '../../js/audio/texts.js';
 import { scanWindow, timedEvents, noticeEvents, pruneFiredLog, unfired, FIRED_MAX } from '../../js/audio/scheduler.js';
 import { createQueue, admit, finish } from '../../js/audio/queue.js';
-import { synthesize, synthBell, synthFlap } from '../../js/audio/synth.js';
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { AudioEngine } from '../../js/audio/engine.js';
+import { normalizeRule, BUILTIN_SOUNDS, builtinFor } from '../../js/audio/config.js';
 import { tryLead, releaseLead } from '../../js/audio/leader.js';
 import { createMemoryStorage } from '../../js/core/store.js';
 import { dimOpacity, reloadDue, migrateInterior, restoreTarget, autostartUrl, parseAutostart } from '../../js/core/interior.js';
@@ -77,8 +80,8 @@ test('音響：音源の割り当て（番線＋種別 → 番線 → 種別 →
   assert.equal(resolveSound(rules, 'melody', T({ platform: '5' })).soundId, 'usr_plat');
   assert.equal(resolveSound(rules, 'melody', T({ platform: '3', type: 'ltd_exp' })).soundId, 'usr_type');
   assert.equal(resolveSound(rules, 'melody', T({ platform: '3' })).soundId, 'usr_all');
-  assert.equal(resolveSound([], 'melody', T()).soundId, 'builtin:melody');
-  assert.equal(resolveSound(rules, 'bell', T()).soundId, 'builtin:bell');
+  assert.equal(resolveSound([], 'melody', T()).soundId, '');
+  assert.equal(resolveSound(rules, 'bell', T()).soundId, '');
   assert.deepEqual([resolveSound(rules, 'melody', T({ platform: '5', type: 'ltd_exp' })).startSec, resolveSound(rules, 'melody', T({ platform: '5', type: 'ltd_exp' })).endSec], [2, 8]);
 });
 
@@ -201,20 +204,38 @@ test('順番待ち：同時に 1 つ、優先度順、重複排除、期限切�
   assert.equal(admit(q, it('m2', 0), 0), 'preempt'); // 手動は常に割り込む
 });
 
-test('標準音：自作の合成音を波形として生成できる（有限・無音でない・範囲内・再現できる）', () => {
-  for (const id of ['builtin:bell', 'builtin:melody', 'builtin:chime', 'builtin:flap']) {
-    const w = synthesize(id, 22050, { durationSec: 1 });
-    assert.ok(w.length > 1000, id);
-    let max = 0;
-    for (const v of w) {
-      assert.ok(Number.isFinite(v));
-      max = Math.max(max, Math.abs(v));
-    }
-    assert.ok(max > 0.1 && max <= 1, `${id} 最大振幅 ${max}`);
+test('標準の生成音は使わない：割り当てがなければ無音、旧版の builtin 割り当ては無効', () => {
+  assert.deepEqual([...BUILTIN_SOUNDS], []);
+  assert.equal(builtinFor('bell'), null);
+  for (const kind of ['bell', 'melody', 'chime', 'flap']) assert.equal(resolveSound([], kind, T()).soundId, '');
+  assert.equal(normalizeRule({ kind: 'bell', soundId: 'builtin:bell' }), null);
+  const a = migrateAudioConfig({ master: true, rules: [{ id: 'x', kind: 'chime', soundId: 'builtin:chime' }, { id: 'y', kind: 'chime', soundId: 'usr_ok' }] });
+  assert.deepEqual(a.rules.map((r) => r.soundId), ['usr_ok']);
+});
+
+test('標準の生成音・音声合成は再生しない：エンジンは builtin・未登録に対して無音（null）で、音声合成を持たない', async () => {
+  const e = new AudioEngine({ getAudio: () => ({}) });
+  assert.equal(await e.buffer('builtin:bell', 'bell'), null);
+  assert.equal(await e.buffer('', 'melody'), null);
+  assert.equal(await e.userBuffer('builtin:flap'), null);
+  assert.equal(e.tts, null);
+  assert.equal(e.voice(), null);
+  assert.deepEqual(e.japaneseVoices(), []);
+  const h = e.speak('テスト', 1);
+  await h.finished; // 即座に終わる（何も鳴らさない）
+});
+
+test('全呼び出し経路の静的検査：生成音・音声合成の API をソースに含まない（js/ 配下）', () => {
+  const bad = /createOscillator|OscillatorNode|speechSynthesis|SpeechSynthesisUtterance|synthesize\(|from '\.\.?\/(?:audio\/)?synth\.js'|buf\[i\]\s*=\s*Math\.sin/;
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+  const root = new URL('../../js', import.meta.url).pathname;
+  const hits = [];
+  for (const f of walk(root).filter((x) => x.endsWith('.js'))) {
+    const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    if (bad.test(src)) hits.push(f);
   }
-  assert.deepEqual(synthFlap(8000), synthFlap(8000));
-  assert.equal(synthBell(8000, 2).length, 16000);
-  assert.equal(synthesize('usr_x', 8000), null);
+  assert.deepEqual(hits, []);
+  assert.ok(!existsSync(join(root, 'audio/synth.js')));
 });
 
 test('音響の担当画面：同時に 1 画面だけ、途絶えたら引き継ぐ', () => {

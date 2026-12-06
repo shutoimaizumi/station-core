@@ -31,7 +31,7 @@ const INIT = () => {
   window.__au = { starts: 0, spoken: [], opts: [], cancels: 0 };
   const orig = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...a) {
-    window.__au.starts += 1;
+    if (!this.buffer || this.buffer.length > 1) window.__au.starts += 1; // unlock の無音 1 サンプルは数えない
     return orig.apply(this, a);
   };
   const voice = { name: 'テスト用の声', lang: 'ja-JP', voiceURI: 'test-ja', localService: true, default: true };
@@ -79,91 +79,30 @@ const INIT = () => {
   await con.click('#btn-au-unlock');
   await con.waitForFunction(() => window.__stationCoreConsole.audioPanel.audio.engine.unlocked, null, { timeout: 5000 });
 
-  await step('放送の試聴：表示用の文と読み上げ用の文（読み仮名適用）を並べて表示し、読み上げは読み仮名で行う', async () => {
-    await con.selectOption('#au-p-train', 'example:rapid');
+  await step('標準の生成音・音声合成は使わない：放送文の試聴・手動放送・発車メロディー／ベルの試聴は、登録音源がなければ無音', async () => {
     await clearSpoken();
-    await con.click('[data-tpl-preview=approach]');
-    await con.waitForFunction(() => window.__au.spoken.length >= 1, null, { timeout: 8000 });
-    const shown = await con.textContent('#au-preview');
-    assert.match(shown, /表示用の文：.*直方行き/);
-    assert.match(shown, /読み上げ用の文.*のおがた行き/);
-    const sp = await spoken();
-    assert.ok(sp.every((t) => !t.includes('直方')), sp.join('|'));
-    assert.ok(sp.some((t) => t.includes('のおがた')));
-    await con.screenshot({ path: path.join(OUT, 'p3b-01-preview.png'), fullPage: false });
+    const s0 = await con.evaluate(() => window.__au.starts);
+    for (const kind of ['approach', 'guidance', 'delay']) {
+      await con.selectOption('#au-p-train', 'example:local');
+      await con.click(`[data-tpl-preview=${kind}]`);
+    }
+    await con.click('#btn-au-dep-melody');
+    await con.click('#btn-au-dep-bell');
+    await con.waitForTimeout(1500);
+    assert.equal((await spoken()).length, 0, '音声合成が使われた');
+    assert.equal(await con.evaluate(() => window.__au.starts), s0, '登録音源がないのに音が鳴った（標準の生成音）');
+    assert.match(await con.textContent('#au-tpl-log'), /音声合成は使用しない/);
+    assert.equal(await con.isVisible('#au-voice'), false, '声の選択肢が残っている');
+    await con.click('#btn-au-stop');
   });
 
-  await step('読み仮名辞書：利用者辞書が標準辞書より優先され、表示用の文は変わらない。削除で戻る', async () => {
-    await con.fill('#au-rd-surface', '直方');
-    await con.fill('#au-rd-reading', 'なおかた');
-    await con.click('#btn-au-rd-add');
-    await con.waitForFunction(() => document.querySelector('#au-readings').innerText.includes('なおかた'));
-    await clearSpoken();
-    await con.click('[data-tpl-preview=approach]');
-    await con.waitForFunction(() => window.__au.spoken.length >= 1, null, { timeout: 8000 });
-    assert.ok((await spoken()).some((t) => t.includes('なおかた行き')));
-    assert.match(await con.textContent('#au-preview'), /表示用の文：.*直方行き/);
-    // 不正な読みは拒否
-    await con.fill('#au-rd-surface', '大分');
-    await con.fill('#au-rd-reading', '<b>');
-    await con.click('#btn-au-rd-add');
-    assert.match(await con.textContent('#au-rd-log'), /ひらがな・カタカナ/);
-    await con.click('#au-readings [data-rd-del]');
-    await con.waitForFunction(() => document.querySelector('#au-readings').innerText.includes('空です'));
-    // 標準辞書の確認表示
-    await con.click('.au-builtin summary');
-    assert.match(await con.textContent('#au-builtin-list'), /のおがた/);
-  });
-
-  await step('放送文：駅・年代ごとの保存、編集、間の調整（{pause:秒}・文の間）、標準に戻す', async () => {
+  await step('放送文：駅・年代ごとの保存、編集、標準に戻す（設定は保存される。読み上げはしない）', async () => {
     await con.fill('[data-tpl=guidance]', '{time}発{pause:0.8}{dest}行き。{platform}番のりばです。');
     await con.dispatchEvent('[data-tpl=guidance]', 'change');
-    await con.fill('#au-gap', '0.6');
-    await con.dispatchEvent('#au-gap', 'change');
-    await con.fill('#au-pitch', '1.3');
-    await con.dispatchEvent('#au-pitch', 'change');
-    await con.fill('#au-rate', '1.2');
-    await con.dispatchEvent('#au-rate', 'change');
-    await con.waitForFunction(() => window.__stationCoreConsole.store.state.audio.announce.pitch === 1.3);
+    await con.waitForFunction(() => /\{pause:0\.8\}/.test(window.__stationCoreConsole.store.state.audio.announce.templates.guidance));
     assert.match(await con.textContent('#au-tpl-scope'), /博多駅・現代/);
-    await con.selectOption('#au-p-train', 'example:local');
-    await clearSpoken();
-    await con.click('[data-tpl-preview=guidance]');
-    await con.waitForFunction(() => window.__au.spoken.length >= 3, null, { timeout: 10000 });
-    const sp = await spoken();
-    assert.deepEqual(sp.slice(0, 3), ['9時10分発', 'くるめ行き。', '3番のりばです。']);
-    const o = await con.evaluate(() => window.__au.opts);
-    assert.ok(o.every((x) => x.rate === 1.2 && x.pitch === 1.3), JSON.stringify(o));
-    // 間：指定の 0.8 秒と文の間 0.6 秒が入る
-    const gaps = [o[1].at - o[0].at, o[2].at - o[1].at];
-    assert.ok(gaps[0] >= 750 && gaps[0] < 2500, `間 ${gaps[0]}`);
-    assert.ok(gaps[1] >= 550 && gaps[1] < 2500, `間 ${gaps[1]}`);
-    assert.match(await con.textContent('#au-preview'), /間 0\.8 秒/);
     await con.click('[data-tpl-reset=guidance]');
     await con.waitForFunction(() => window.__stationCoreConsole.store.state.audio.announce.templates.guidance === '');
-    await con.screenshot({ path: path.join(OUT, 'p3b-02-templates.png') });
-  });
-
-  await step('試聴：運休・番線変更・遅延は例の列車でも試聴でき、仮の値を明示する', async () => {
-    await con.selectOption('#au-p-train', 'example:ltd');
-    await con.click('[data-tpl-preview=platform]');
-    assert.match(await con.textContent('#au-preview'), /変更前の番線を仮に/);
-    await con.click('[data-tpl-preview=delay]');
-    assert.match(await con.textContent('#au-preview'), /仮に 10 分/);
-    await con.waitForFunction(() => window.__au.spoken.some((t) => /10分遅れ/.test(t)), null, { timeout: 8000 });
-  });
-
-  await step('発車メロディー・発車ベルの試聴（標準音）', async () => {
-    const s0 = (await con.evaluate(() => window.__au.starts));
-    await con.click('#btn-au-dep-melody');
-    await con.waitForFunction((s) => window.__au.starts > s, s0, { timeout: 5000 });
-    assert.match(await con.textContent('#au-dep-log'), /発車メロディーを試聴：標準の簡易メロディー/);
-    await con.waitForTimeout(300);
-    const s1 = await con.evaluate(() => window.__au.starts);
-    await con.click('#btn-au-dep-bell');
-    await con.waitForFunction((s) => window.__au.starts > s, s1, { timeout: 8000 });
-    assert.match(await con.textContent('#au-dep-log'), /発車ベルを試聴：標準の電子ベル/);
-    await con.click('#btn-au-stop');
   });
 
   await step('放送文・読み仮名の書き出し／読み込み（駅・年代間の移行用、声は含まない）', async () => {

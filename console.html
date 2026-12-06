@@ -691,7 +691,7 @@
     </div>
 
     <div class="panel au-detail">
-      <div class="panel-head"><h2>自動放送</h2><span class="hint">ブラウザ内蔵の音声合成（日本語）で読み上げます。声・読み方は端末により異なります</span></div>
+      <div class="panel-head"><h2>自動放送</h2><span class="hint">音声合成は使用しません（放送文の読み上げは行いません）。鳴らせるのは、登録した MP3・WAV のチャイムだけです</span></div>
       <div class="form-grid">
         <div class="field field-wide">
           <span class="field-label">放送対象の列車</span>
@@ -718,7 +718,6 @@
           <span class="field-label">放送前チャイム</span>
           <label class="chk"><input type="checkbox" id="au-chime">放送の前にチャイムを鳴らす</label>
         </div>
-        <div class="field"><label class="field-label" for="au-voice">声</label><select id="au-voice"></select></div>
         <div class="field"><label class="field-label" for="au-rate">読み上げの速さ（0.5〜2.0）</label><input id="au-rate" type="number" min="0.5" max="2" step="0.1" inputmode="decimal"></div>
         <div class="field"><label class="field-label" for="au-pitch">音程（0.5〜2.0、端末により効かない場合があります）</label><input id="au-pitch" type="number" min="0.5" max="2" step="0.1" inputmode="decimal"></div>
         <div class="field"><label class="field-label" for="au-gap">文の区切りの間 秒（0〜3）</label><input id="au-gap" type="number" min="0" max="3" step="0.1" inputmode="decimal"></div>
@@ -795,7 +794,7 @@
       <div class="table-wrap au-lib-wrap">
         <table class="grid" id="au-lib"></table>
       </div>
-      <p class="note pad">実在の駅の発車メロディー・放送・チャイムなど、権利を確認できない音源は登録しないでください。本システムは実在事業者の音源を同梱していません。標準音は本システムで作成した合成音です。駅データの書き出し（バックアップ）には音源の割り当て（ID）だけが含まれ、音源ファイルは含まれません。</p>
+      <p class="note pad">実在の駅の発車メロディー・放送・チャイムなど、権利を確認できない音源は登録しないでください。本システムは実在事業者の音源を同梱していません。標準の生成音（合成のベル・チャイム・メロディー・動作音）と音声合成は使用しません。鳴らせるのは、登録した MP3・WAV だけで、未登録・読み込み失敗のときは無音です。駅データの書き出し（バックアップ）には音源の割り当て（ID）だけが含まれ、音源ファイルは含まれません。</p>
     </div>
 
     <div class="panel au-detail">
@@ -815,7 +814,7 @@
       <div class="table-wrap au-lib-wrap">
         <table class="grid" id="au-rules"></table>
       </div>
-      <p class="note pad">複数の割り当てが当てはまるときは「番線＋種別」→「番線」→「種別」→「条件なし」の順に優先し、どれもなければ標準音を使います。割り当ては駅・年代ごとに保存されます。</p>
+      <p class="note pad">複数の割り当てが当てはまるときは「番線＋種別」→「番線」→「種別」→「条件なし」の順に優先し、どれもなければ無音です（標準音へは代替しません）。割り当ては駅・年代ごとに保存されます。</p>
     </div>
 
     <div class="panel au-detail">

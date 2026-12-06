@@ -1,15 +1,13 @@
 /**
  * 反転フラップの動作音（羽根の動作と同期）
  *
- * 機構エンジンの「羽根が倒れ終わった」イベントごとに、短い打音を鳴らす。音は Phase 3 の合成（synth.js の synthFlap）から
- * 1 枚分を切り出して使う（実機の録音・実在の音源は使わない）。
+ * 機構エンジンの「羽根が倒れ終わった」イベントごとに、利用者が登録した音源（MP3・WAV）を短く鳴らす。
+ * 標準の生成音（合成のパタパタ音）は使わない。音源が未登録・読込に失敗したときは無音。
  * - 打音は、描画の 1 コマの間に起きた枚数 n に応じて最大 MAX_PER_FRAME 個まで、コマ内の発生時刻に合わせて予約する。
  * - 同時に鳴る数に上限を設け、数が多いときは 1 つあたりの音量を下げる（音割れ・負荷の抑制）。
  * - 描画との時間差は端末ごとに違うため、同期の補正（ミリ秒）を設定できる。
  * 音は利用者の操作（ボタン）の後でのみ有効になる（自動再生の制限）。既定は OFF。
  */
-import { synthFlap } from '../audio/synth.js';
-
 export const MAX_PER_FRAME = 10;
 export const MAX_VOICES = 48;
 
@@ -18,12 +16,10 @@ export class FlapSound {
     this.ctx = null;
     this.buf = null;
     this.userBuf = null;
-    this.synthBuf = null;
     this.master = null;
     this.enabled = false;
     this.volume = 0.6;
     this.syncMs = 0;
-    this.allowSynth = true; // false：標準の合成音を使わない（簡易ランダム再生モード）。登録音源だけを使う
     this.voices = 0;
     this.played = 0;
     this.skipped = 0;
@@ -42,16 +38,7 @@ export class FlapSound {
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
     }
-    if (this.allowSynth && !this.synthBuf) {
-      const sr = this.ctx.sampleRate;
-      const full = synthFlap(sr, 1, 11);
-      const len = Math.min(full.length, Math.floor(sr * 0.07));
-      const data = full.slice(0, len);
-      for (let i = 0; i < Math.floor(sr * 0.008); i++) data[len - 1 - i] *= i / (sr * 0.008); // 末尾の短い減衰（クリック防止）
-      this.synthBuf = this.ctx.createBuffer(1, len, sr);
-      this.synthBuf.copyToChannel(data, 0);
-    }
-    this.buf = this.userBuf || (this.allowSynth ? this.synthBuf : null);
+    this.buf = this.userBuf; // 登録音源だけ（なければ null＝無音）
     if (this.ctx.state !== 'running') {
       const r = this.ctx.resume();
       if (r && r.catch) r.catch(() => {});
@@ -67,7 +54,7 @@ export class FlapSound {
   /** 登録音源（デコード済み）を動作音にする。null で解除 */
   setUserBuffer(buf) {
     this.userBuf = buf || null;
-    this.buf = this.userBuf || (this.allowSynth ? this.synthBuf || null : null);
+    this.buf = this.userBuf;
   }
 
   /**
