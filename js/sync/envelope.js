@@ -21,6 +21,13 @@ const headerText = (h) => `${h.v}|${h.room}|${h.from}|${h.to}|${h.seq}|${h.epoch
  * @param {{ aes: CryptoKey, signPriv?: CryptoKey }} keys  signPriv があれば 'c'（署名つき）
  */
 export async function seal(p, keys) {
+  if (keys.plain) {
+    // 店舗内 LAN 運用（js/sync/lan.js）：暗号化・署名なし。送信者の種別（c／d）は店舗 PC のサーバーが認証トークンで確認する
+    const hp = { v: PROTOCOL_VERSION, room: p.room, from: p.from, to: p.to || '*', seq: p.seq, epoch: p.epoch, ts: p.ts, k: keys.kind === 'c' ? 'c' : 'd' };
+    const ct = JSON.stringify({ type: p.type, body: p.body === undefined ? null : p.body });
+    if (ct.length > MAX_CT_LEN) throw new Error('封筒が大きすぎます（分割して送ってください）');
+    return { ...hp, iv: '', ct };
+  }
   const h = { v: PROTOCOL_VERSION, room: p.room, from: p.from, to: p.to || '*', seq: p.seq, epoch: p.epoch, ts: p.ts, k: keys.signPriv ? 'c' : 'd' };
   const { iv, ct } = await encrypt(keys.aes, JSON.stringify({ type: p.type, body: p.body === undefined ? null : p.body }), headerText(h));
   if (ct.length > MAX_CT_LEN) throw new Error('封筒が大きすぎます（分割して送ってください）');
@@ -43,6 +50,18 @@ export async function open(env, ctx) {
   if (typeof env.iv !== 'string' || typeof env.ct !== 'string' || env.ct.length > MAX_CT_LEN) return { ok: false, reason: 'format' };
   if (typeof env.from !== 'string' || !Number.isFinite(env.seq) || !Number.isFinite(env.ts) || typeof env.epoch !== 'string') return { ok: false, reason: 'format' };
   const h = { v: env.v, room: env.room, from: env.from, to: env.to || '*', seq: env.seq, epoch: env.epoch, ts: env.ts, k: env.k };
+  if (ctx.plain) {
+    // 平文モード：暗号化していない封筒だけを受け付ける。種別（c／d）の真正性はサーバーが保証する
+    if (env.iv !== '' || env.sig !== undefined) return { ok: false, reason: 'format' };
+    try {
+      const plain = JSON.parse(env.ct);
+      if (!plain || typeof plain.type !== 'string') return { ok: false, reason: 'format' };
+      return { ok: true, header: h, type: plain.type, body: plain.body };
+    } catch {
+      return { ok: false, reason: 'format' };
+    }
+  }
+  if (env.iv === '') return { ok: false, reason: 'format' }; // 暗号モードでは平文の封筒を受け付けない
   if (env.k === 'c') {
     if (!ctx.signPub || typeof env.sig !== 'string') return { ok: false, reason: 'unsigned' };
     if (!(await verify(ctx.signPub, env.sig, `${headerText(h)}|${env.iv}|${env.ct}`))) return { ok: false, reason: 'signature' };

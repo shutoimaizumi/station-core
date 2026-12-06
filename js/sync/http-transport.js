@@ -10,7 +10,8 @@ export class HttpTransport {
   /**
    * @param {{ baseUrl: string, room: string, fetchImpl?: typeof fetch, minRetryMs?: number, maxRetryMs?: number }} opt
    */
-  constructor({ baseUrl, room, fetchImpl, minRetryMs = 1000, maxRetryMs = 30000 }) {
+  constructor({ baseUrl, room, token, fetchImpl, minRetryMs = 1000, maxRetryMs = 30000 }) {
+    this.token = token || null; // 店舗 PC のサーバーの認証トークン（表示端末）。操作卓（店舗 PC 本体）は不要
     this.base = String(baseUrl).replace(/\/$/, '');
     this.room = room;
     this.fetch = fetchImpl || ((...a) => globalThis.fetch(...a));
@@ -23,6 +24,10 @@ export class HttpTransport {
     this.closing = false;
     this.abort = null;
     this.retry = minRetryMs;
+  }
+
+  _auth() {
+    return this.token ? { Authorization: `Bearer ${this.token}` } : {};
   }
 
   onMessage(fn) {
@@ -55,7 +60,8 @@ export class HttpTransport {
       this._set('connecting');
       this.abort = new AbortController();
       try {
-        const res = await this.fetch(`${this.base}/r/${this.room}/events?since=${this.lastId}`, { signal: this.abort.signal, headers: { Accept: 'text/event-stream' } });
+        const res = await this.fetch(`${this.base}/r/${this.room}/events?since=${this.lastId}`, { signal: this.abort.signal, headers: { Accept: 'text/event-stream', ...this._auth() } });
+        if (res.status === 401 || res.status === 403) this.denied = true; // 登録解除された（認証トークンが無効）
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
         this._set('open');
         this.retry = this.minRetryMs;
@@ -102,7 +108,7 @@ export class HttpTransport {
 
   send(env) {
     if (this.state !== 'open') return false;
-    this.fetch(`${this.base}/r/${this.room}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(env), keepalive: true }).catch(() => {});
+    this.fetch(`${this.base}/r/${this.room}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...this._auth() }, body: JSON.stringify(env), keepalive: true }).catch(() => {});
     return true;
   }
 }

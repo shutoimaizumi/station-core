@@ -11,6 +11,8 @@
 export const MAX_PER_FRAME = 10;
 export const MAX_VOICES = 48;
 
+import { currentFactor, watchRemote } from '../audio/remote-gain.js';
+
 export class FlapSound {
   constructor() {
     this.ctx = null;
@@ -37,6 +39,10 @@ export class FlapSound {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
+      this.master.gain.value = currentFactor(); // 遠隔操作による端末ごとの消音・音量
+      watchRemote(() => {
+        this.master.gain.value = currentFactor();
+      });
     }
     this.buf = this.userBuf; // 登録音源だけ（なければ null＝無音）
     if (this.ctx.state !== 'running') {

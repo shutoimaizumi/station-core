@@ -7,6 +7,7 @@
  * - 放送・発車音響は js/audio/queue.js の順番待ち・優先順位に従って 1 つずつ鳴らす。フラップ動作音は重ねて鳴らす。
  * - 長時間稼働：作った音声データは件数を限って保持し（古いものから破棄）、鳴動が終わった音源ノードは切り離す。
  */
+import { currentFactor, watchRemote } from './remote-gain.js';
 import { getSoundData } from './library.js';
 import { resolveSound, channelEnabled } from './config.js';
 import { announcementPlan } from './texts.js';
@@ -78,6 +79,11 @@ export class AudioEngine {
     this.ctx = new C();
     const master = this.ctx.createGain();
     master.connect(this.ctx.destination);
+    this.master = master;
+    master.gain.value = currentFactor(); // 遠隔操作による端末ごとの消音・音量（js/audio/remote-gain.js）
+    watchRemote(() => {
+      master.gain.value = currentFactor();
+    });
     for (const id of ['announcement', 'melody', 'flapSound', 'random']) {
       const g = this.ctx.createGain();
       g.connect(master);

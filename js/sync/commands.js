@@ -42,6 +42,12 @@ export const COMMANDS = Object.freeze({
   identify: (a) => a.seconds === undefined || isInt(a.seconds, 1, 30),
   /** 再読み込み */
   reload: () => true,
+  /** 端末名の変更（操作卓の端末管理で付けた名前を端末にも反映する） */
+  rename: (a) => typeof a.name === 'string' && a.name.trim().length >= 1 && a.name.length <= 40,
+  /** 部屋の鍵の更新（登録解除した端末を締め出すため）。新しい資格情報は端末ごとの鍵（dk）で暗号化した箱で渡す。一括では送らない */
+  rekey: (a) => !!a.box && typeof a.box.iv === 'string' && typeof a.box.ct === 'string' && a.box.iv.length < 64 && a.box.ct.length < 4000,
+  /** 同期を解除する（登録解除）。端末は鍵を消して単独運転に戻る。一括では送らない */
+  unpair: () => true,
 });
 
 /** 命令の検証。許可リストにない命令・不正な引数は ok:false */

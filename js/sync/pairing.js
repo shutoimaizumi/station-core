@@ -53,10 +53,10 @@ export async function verifyJoin(offer, join, now = Date.now()) {
   return { ok: true, device: { id: join.body.id, name: join.body.name, role: join.body.role }, code };
 }
 
-/** 操作卓：承認後、部屋の資格情報を暗号化して渡す。creds：{ room, aes, signPub }（signPriv は含めない） */
+/** 操作卓：承認後、部屋の資格情報を暗号化して渡す。creds：{ room, aes, signPub, dk }（signPriv は含めない。dk はこの端末だけに渡す個別の鍵で、鍵の更新の通知に使う） */
 export async function makeGrant(offer, ecdhPriv, join, creds) {
   const key = await deriveShared(ecdhPriv, join.body.pub, `station-core-pair|${offer.rendezvous}`);
-  const payload = { room: creds.room, aes: creds.aes, signPub: { kty: creds.signPub.kty, crv: creds.signPub.crv, x: creds.signPub.x, y: creds.signPub.y }, role: join.body.role, id: join.body.id };
+  const payload = { room: creds.room, aes: creds.aes, signPub: { kty: creds.signPub.kty, crv: creds.signPub.crv, x: creds.signPub.x, y: creds.signPub.y }, dk: creds.dk, role: join.body.role, id: join.body.id };
   const aad = `grant|${offer.rendezvous}|${join.body.id}`;
   const { iv, ct } = await encrypt(key, JSON.stringify(payload), aad);
   return { id: join.body.id, iv, ct, mac: await hmac(offer.secret, `${aad}|${iv}|${ct}`) };
