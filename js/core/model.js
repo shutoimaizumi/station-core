@@ -5,7 +5,7 @@
 import { findType, findStatus, PLATFORMS, findLine, inferLine } from './masters.js';
 import { normalizeHHMM } from './time.js';
 
-export const SCHEMA_VERSION = 5; // 5：案内文の部分色指定（message.spans）を追加
+export const SCHEMA_VERSION = 6; // 6：時刻モードに 'manual' を追加、opDate（試験用ダイヤの係員操作の営業日）を追加／5：案内文の部分色指定（message.spans）
 
 let idSeq = 0;
 export function generateId(now = Date.now()) {

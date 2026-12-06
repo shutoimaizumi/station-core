@@ -100,7 +100,7 @@ test('案内文：部分色は手動の案内文だけに付き、自動案内�
 });
 
 test('保存：旧版（spans なし）の読み込み・新版の保存と復元', () => {
-  assert.equal(SCHEMA_VERSION, 5);
+  assert.equal(SCHEMA_VERSION, 6);
   const old = { schemaVersion: 4, message: { enabled: true, ja: '旧案内', en: 'old', color: 2 } };
   const s = migrateState(old);
   assert.deepEqual(s.message.spans, { ja: [], en: [] });

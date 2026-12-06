@@ -4,7 +4,7 @@
  * 発車案内表示画面へは storage イベントで即時に反映される。
  */
 import { openStation, haltIfUnavailable, applyStationLinks, fillStationSelect } from '../common/station.js';
-import { clockNow, setSimTime, rebaseClock, formatHHMMSS, secOfDayFromMs, normalizeHHMM } from '../core/time.js';
+import { clockNow, setSimTime, rebaseClock, switchClockMode, clockLabel, isRealClock, CLOCK_MODE_LABELS, formatHHMMSS, secOfDayFromMs, normalizeHHMM, jstParts } from '../core/time.js';
 import { TRAIN_TYPES, TRAIN_NAMES, DESTINATIONS, PLATFORMS, LINES, LINE_STATUS, TARGET_LINE_IDS, findType, findStatus, findTrainName, findDestination, findLine, inferLine } from '../core/masters.js';
 import { normalizeTrain, validateTrain, changePlatform, changeDestination, setStatus } from '../core/model.js';
 import { sortTrains, isDeparted, expectedServiceSec } from '../core/schedule.js';
@@ -16,7 +16,7 @@ import { initAudioPanel } from './audio-panel.js';
 import { interiorStatusKey } from '../common/interior.js';
 import { stationStorageKey } from '../stations/registry.js';
 import { validHHMM } from '../audio/config.js';
-import { activeTrains, updateActiveTrain } from '../core/timetable.js';
+import { activeTrains, updateActiveTrain, rolloverOps, isOpDateStale } from '../core/timetable.js';
 import { initTimetablePanel } from './timetable-panel.js';
 import { initMessagePanel } from './msg-panel.js';
 
@@ -101,13 +101,10 @@ function renderSysbar() {
   const c = st.clock;
   $('clock-time').textContent = formatHHMMSS(secOfDayFromMs(nowMs()));
   const modeEl = $('clock-mode');
-  if (c.mode === 'sim') {
-    modeEl.textContent = c.paused ? '模擬 停止' : `模擬 ×${c.rate}`;
-    modeEl.dataset.mode = 'sim';
-  } else {
-    modeEl.textContent = '実時間';
-    modeEl.dataset.mode = 'real';
-  }
+  modeEl.textContent = clockLabel(c);
+  modeEl.dataset.mode = isRealClock(c) ? 'real' : c.mode;
+  const eff = isRealClock(c) ? 'real' : c.mode;
+  for (const b of $('sys-clock-seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mode === eff));
   $('sys-station').textContent = `${st.settings.stationName.ja}駅 在来線`;
   const dm = $('data-mode');
   dm.textContent = st.dataMode === 'real' ? '実ダイヤ' : '試験ダイヤ';
@@ -460,28 +457,40 @@ function scrollToSelected() {
 }
 
 /* ======================= ダイヤ管理：時計 ======================= */
+const MODE_DESC = {
+  real: '端末の実時刻を日本標準時（JST）として使います（初期設定。再読み込み・再起動後も保持されます）。端末のタイムゾーンには依存しません。',
+  manual: '設定した時刻で止めます（確認・撮影用）。時刻の設定で時刻を変えられます。',
+  sim: '設定した時刻から、倍率つきで進めます（動作確認・訓練用）。',
+};
+
 function renderClockControls() {
   const c = store.state.clock;
-  for (const b of $('mode-seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mode === c.mode));
+  const eff = isRealClock(c) ? 'real' : c.mode;
+  for (const b of $('mode-seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mode === eff));
+  $('mode-desc').textContent = MODE_DESC[eff];
   $('sim-rate').value = String(c.rate);
   $('btn-sim-pause').textContent = c.paused ? '再開' : '一時停止';
-  const simOnly = c.mode !== 'sim';
-  for (const el of [$('sim-rate'), $('btn-sim-pause'), ...document.querySelectorAll('[data-skip]')]) el.disabled = simOnly;
+  $('btn-sim-now').disabled = eff === 'real';
+  $('sim-rate').disabled = eff !== 'sim';
+  $('btn-sim-pause').disabled = eff !== 'sim';
+  for (const el of document.querySelectorAll('[data-skip]')) el.disabled = eff === 'real';
   if (document.activeElement !== $('sim-time') && !$('sim-time').value) {
     $('sim-time').value = formatHHMMSS(secOfDayFromMs(nowMs()));
   }
 }
 
+function setClockMode(mode) {
+  store.update((s) => {
+    s.clock = switchClockMode(s.clock, Date.now(), mode);
+  });
+}
 $('mode-seg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-mode]');
-  if (!b) return;
-  store.update((s) => {
-    if (b.dataset.mode === 'real') s.clock = { ...s.clock, mode: 'real', paused: false };
-    else if (s.clock.mode !== 'sim') {
-      const real = Date.now();
-      s.clock = { ...s.clock, mode: 'sim', anchorReal: real, anchorSim: real, paused: false };
-    }
-  });
+  if (b) setClockMode(b.dataset.mode);
+});
+$('sys-clock-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (b) setClockMode(b.dataset.mode);
 });
 
 function parseSimInput() {
@@ -496,22 +505,22 @@ function parseSimInput() {
 $('btn-sim-set').addEventListener('click', () => {
   const v = parseSimInput();
   try {
+    // 現在時刻連動中に時刻を設定したときは、その時刻で止める（手動時刻設定）。手動・模擬はモードを保つ
+    const mode = store.state.clock.mode === 'sim' ? 'sim' : 'manual';
     store.update((s) => {
-      s.clock = setSimTime(s.clock, Date.now(), v);
+      s.clock = setSimTime(s.clock, Date.now(), v, mode);
     });
     $('sim-time').value = formatHHMMSS(secOfDayFromMs(nowMs()));
-    log('dia-log', `模擬時刻を ${v} に設定しました。`);
+    log('dia-log', `${CLOCK_MODE_LABELS[mode]}：時刻を ${v} に設定しました。`);
   } catch (err) {
     log('dia-log', '時刻は HH:MM または HH:MM:SS で入力してください。', 'err');
   }
 });
 
+// 現在時刻連動に戻す（模擬時刻・倍率は解除。ダイヤの選択は変わらない）
 $('btn-sim-now').addEventListener('click', () => {
-  const real = Date.now();
-  store.update((s) => {
-    s.clock = { ...s.clock, mode: 'sim', anchorReal: real, anchorSim: real };
-  });
-  $('sim-time').value = formatHHMMSS(secOfDayFromMs(real));
+  setClockMode('real');
+  $('sim-time').value = formatHHMMSS(secOfDayFromMs(Date.now()));
 });
 
 $('sim-rate').addEventListener('change', (e) => {
@@ -565,8 +574,8 @@ function exportText() {
 $('btn-export').addEventListener('click', () => {
   const blob = new Blob([exportText()], { type: 'application/json' });
   const a = document.createElement('a');
-  const d = new Date();
-  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+  const d = jstParts(Date.now()); // 端末のタイムゾーンに依存せず日本標準時
+  const stamp = `${d.year}${String(d.month).padStart(2, '0')}${String(d.day).padStart(2, '0')}-${String(d.hour).padStart(2, '0')}${String(d.minute).padStart(2, '0')}`;
   a.href = URL.createObjectURL(blob);
   a.download = `station-core-timetable-${stamp}.json`;
   document.body.appendChild(a);
@@ -725,6 +734,7 @@ function fillSettingsForm() {
   cfg.fontWeight.value = s.fontWeight;
   cfg.afterLastTrain.value = s.afterLastTrain;
   cfg.kiosk.checked = s.kiosk;
+  cfg.hideStatus.checked = s.hideStatus === true;
 }
 
 function clampNum(v, min, max, def) {
@@ -748,6 +758,7 @@ function saveSettings() {
       glyphThreshold: clampNum(cfg.glyphThreshold.value, 0.2, 0.7, d.glyphThreshold),
       afterLastTrain: cfg.afterLastTrain.value === 'blank' ? 'blank' : 'next',
       kiosk: cfg.kiosk.checked,
+      hideStatus: cfg.hideStatus.checked,
     };
   });
 }
@@ -965,7 +976,13 @@ renderAll();
 
 // 時計表示は毎秒、一覧（発車済み判定）は 5 秒ごとに更新
 let lastTableMinute = -1;
+// 営業日が変わったら、試験用ダイヤの係員操作（遅延・運休・状態）を初期状態に戻す（表示画面は状態を書き込まないため操作卓が行う）
+function rolloverCheck() {
+  if (!store.state.opDate || isOpDateStale(store.state, nowMs())) store.update((s) => rolloverOps(s, nowMs()));
+}
+rolloverCheck();
 setInterval(() => {
+  rolloverCheck();
   renderSysbar();
   if (!$('tab-view').hidden) renderViewControls();
   const m = Math.floor(nowMs() / 5000);

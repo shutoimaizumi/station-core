@@ -3,6 +3,7 @@
  */
 import { openStation, haltIfUnavailable, applyStationLinks } from '../common/station.js';
 import { displayNowMs, isKiosk, dataSourceNotice } from '../core/timetable.js';
+import { isRealClock, clockLabel } from '../core/time.js';
 import { langFor } from '../core/schedule.js';
 import { createCanvasRasterizer } from '../led/font.js';
 import { LedPanel } from '../led/renderer.js';
@@ -130,11 +131,12 @@ function tick(force = false) {
     el.title.querySelector('.ja').textContent = title;
     el.title.querySelector('.en').textContent = INFO_VIEW ? `${s.stationName.en} Station  Service Information` : `${s.stationName.en} Station  Departures`;
   }
-  el.sim.hidden = isKiosk(st, KIOSK) || st.clock.mode !== 'sim';
+  const showClockBadge = !(isKiosk(st, KIOSK) || s.hideStatus || isRealClock(st.clock));
+  el.sim.hidden = !showClockBadge;
   const notice = dataSourceNotice(st, 'ja');
   if (el.src.textContent !== notice) el.src.textContent = notice;
-  el.src.hidden = EMBED;
-  if (st.clock.mode === 'sim') el.sim.textContent = st.clock.paused ? '模擬時刻（停止中）' : `模擬時刻 ×${st.clock.rate}`;
+  el.src.hidden = EMBED || (s.hideStatus === true && st.dataMode === 'real');
+  if (showClockBadge) el.sim.textContent = clockLabel(st.clock);
 }
 
 /* ---------- 案内文スクロール ---------- */
