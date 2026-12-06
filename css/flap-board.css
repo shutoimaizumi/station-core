@@ -1,0 +1,27 @@
+/* 反転フラップ式発車標（国鉄博多駅 1974年・暫定）。既存の LCD・LED のスタイルは参照・変更しない */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #040505; color: #d8d6cf; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", sans-serif; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+.fb-bar { flex: 0 0 auto; background: #111312; border-bottom: 1px solid #2a2d2b; padding: 4px 8px; }
+.fb-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 2px 0; font-size: 16px; }
+.fb-row label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fb-row select, .fb-row input { font: inherit; font-size: 16px; min-height: 44px; background: #1b1d1c; color: #e8e6df; border: 1px solid #3a3d3b; border-radius: 2px; padding: 0 8px; }
+.fb-row input { width: 92px; font-variant-numeric: tabular-nums; }
+.fb-row button { font: inherit; font-size: 16px; min-height: 44px; padding: 0 12px; background: #232624; color: #e8e6df; border: 1px solid #4a4e4b; border-radius: 2px; cursor: pointer; }
+.fb-row button:active { background: #343836; }
+.fb-row button[aria-pressed=true], .fb-row button.on { background: #35463b; border-color: #6f9a7a; }
+.fb-grp { display: inline-flex; gap: 0; flex-wrap: wrap; }
+.fb-grp button { border-radius: 0; margin-left: -1px; }
+.fb-grp label { margin-right: 10px; }
+.fb-title { font-weight: 700; letter-spacing: 0.04em; color: #f1eee4; }
+.fb-clock { font-variant-numeric: tabular-nums; color: #e8c874; }
+.fb-msg { color: #9bb7a1; font-size: 14px; }
+.sp { flex: 1 1 auto; }
+.fb-main { flex: 1 1 auto; min-height: 0; position: relative; }
+#stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.fb-note { flex: 0 0 auto; padding: 5px 12px; font-size: 13px; line-height: 1.4; color: #e8c874; background: #0b0c0c; border-top: 1px solid #4a3f1c; }
+.fb-note a { color: #9db4d8; margin-left: 10px; }
+body.hide-ui .fb-bar { display: none; }
+body.kiosk .fb-bar, body.kiosk.hide-ui .fb-note { display: none; }
+.flap-canvas { display: block; }
+.audio-unlock { position: fixed; right: 10px; bottom: 44px; z-index: 6; min-height: 44px; font-size: 16px; padding: 0 14px; background: #2b3a31; color: #eee; border: 1px solid #6f9a7a; border-radius: 2px; }

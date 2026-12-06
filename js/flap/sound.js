@@ -17,10 +17,13 @@ export class FlapSound {
   constructor() {
     this.ctx = null;
     this.buf = null;
+    this.userBuf = null;
+    this.synthBuf = null;
     this.master = null;
     this.enabled = false;
     this.volume = 0.6;
     this.syncMs = 0;
+    this.allowSynth = true; // false：標準の合成音を使わない（簡易ランダム再生モード）。登録音源だけを使う
     this.voices = 0;
     this.played = 0;
     this.skipped = 0;
@@ -36,16 +39,19 @@ export class FlapSound {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.allowSynth && !this.synthBuf) {
       const sr = this.ctx.sampleRate;
       const full = synthFlap(sr, 1, 11);
       const len = Math.min(full.length, Math.floor(sr * 0.07));
       const data = full.slice(0, len);
       for (let i = 0; i < Math.floor(sr * 0.008); i++) data[len - 1 - i] *= i / (sr * 0.008); // 末尾の短い減衰（クリック防止）
-      this.buf = this.ctx.createBuffer(1, len, sr);
-      this.buf.copyToChannel(data, 0);
-      this.master = this.ctx.createGain();
-      this.master.connect(this.ctx.destination);
+      this.synthBuf = this.ctx.createBuffer(1, len, sr);
+      this.synthBuf.copyToChannel(data, 0);
     }
+    this.buf = this.userBuf || (this.allowSynth ? this.synthBuf : null);
     if (this.ctx.state !== 'running') {
       const r = this.ctx.resume();
       if (r && r.catch) r.catch(() => {});
@@ -58,13 +64,19 @@ export class FlapSound {
     this.enabled = false;
   }
 
+  /** 登録音源（デコード済み）を動作音にする。null で解除 */
+  setUserBuffer(buf) {
+    this.userBuf = buf || null;
+    this.buf = this.userBuf || (this.allowSynth ? this.synthBuf || null : null);
+  }
+
   /**
    * 1 コマの間に倒れた羽根のイベントを音にする。
    * @param {number[]} offsets コマの先頭からの経過秒（倒れ終わった時刻）
    * @param {number} frameSec コマの長さ（秒）
    */
   play(offsets, frameSec) {
-    if (!this.enabled || !this.ctx || this.ctx.state !== 'running' || !offsets.length) return;
+    if (!this.enabled || !this.ctx || !this.buf || this.ctx.state !== 'running' || !offsets.length) return;
     const n = offsets.length;
     const use = Math.min(n, MAX_PER_FRAME);
     this.skipped += n - use;

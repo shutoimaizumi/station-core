@@ -25,7 +25,7 @@ export const REF_COLORS = Object.freeze({
   void: '#050706', // 筐体の奥
   panel: '#0b1210', // 区画の背面
   flap: '#1b2a25', // 羽根（濃い緑がかった黒）
-  flapText: '#eeefe8',
+  flapText: '#ecede5',
   partition: '#0a0f0d', // ユニットの仕切り
   partitionEdge: 'rgba(170,180,170,0.34)',
   seam: '#040605',

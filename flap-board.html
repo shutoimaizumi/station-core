@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>反転フラップ式発車標 国鉄博多駅 1974年（暫定） | STATION CORE</title>
+<link rel="stylesheet" href="css/flap-board.css">
+</head>
+<body>
+<header class="fb-bar" id="bar">
+  <div class="fb-row">
+    <span class="fb-title">国鉄博多駅 1974年（暫定）</span>
+    <span class="fb-grp" role="group" aria-label="時刻モード" id="mode-seg">
+      <button type="button" data-mode="real">現在時刻連動</button>
+      <button type="button" data-mode="manual">手動時刻</button>
+      <button type="button" data-mode="sim">模擬時刻</button>
+    </span>
+    <label>時刻 <input id="sim-time" inputmode="numeric" placeholder="HH:MM" size="6"></label>
+    <button type="button" id="btn-set">設定</button>
+    <label>倍率 <select id="sim-rate"><option>1</option><option>5</option><option>10</option><option>30</option><option>60</option></select></label>
+    <button type="button" id="btn-pause" aria-pressed="false">一時停止</button>
+    <span class="fb-clock" id="clock-label"></span>
+  </div>
+  <div class="fb-row">
+    <span class="fb-grp" id="sec-sel" role="group" aria-label="表示する区画"></span>
+    <label>行数 <select id="in-rows"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+    <label>回転速度 <select id="in-speed"><option value="0.5">ゆっくり</option><option value="1" selected>標準</option><option value="1.6">速い</option></select></label>
+    <span class="sp"></span>
+    <label>動作音の音源 <select id="in-snd"><option value="">なし</option></select></label>
+    <button type="button" id="btn-sound" aria-pressed="false">動作音 OFF</button>
+    <button type="button" id="btn-full">全画面</button>
+    <button type="button" id="btn-hide">操作部を隠す（H）</button>
+  </div>
+  <div class="fb-row" id="ops">
+    <label>列車 <select id="op-train"></select></label>
+    <button type="button" id="op-d5">遅延 +5分</button>
+    <button type="button" id="op-d0">遅延解除</button>
+    <button type="button" id="op-cx">運休／解除</button>
+    <label>番線 <select id="op-plat"></select></label>
+    <button type="button" id="op-plat-set">番線変更</button>
+    <label>行先 <select id="op-dest"></select></label>
+    <button type="button" id="op-dest-set">行先変更</button>
+    <button type="button" id="op-app">接近</button>
+    <button type="button" id="op-dep">発車</button>
+    <span class="fb-msg" id="op-msg" role="status"></span>
+  </div>
+</header>
+<main class="fb-main"><div id="stage"></div></main>
+<footer class="fb-note" id="note">1974年・国鉄博多駅を想定した再現（暫定）。時刻は架空、番線は未確認の暫定割当、発車標の方式・外観は未確認（参考写真の撮影駅・年代・型式も未確認）。列車の種別・愛称・運転区間は二次資料に基づく（docs/08）。<a href="index.html">メニュー</a></footer>
+<noscript><p>JavaScript を有効にしてください。</p></noscript>
+<script type="module" src="js/flap/board-page.js"></script>
+</body>
+</html>

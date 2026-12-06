@@ -17,8 +17,18 @@ export const TRAIN_TYPES = Object.freeze([
   { id: 'special', ja: '臨時', en: 'Special', color: LED_COLORS.RED, order: 5 },
 ]);
 
+/**
+ * 年代別の追加種別（現代の種別選択には含めない。findType だけが参照する）。
+ * 1974年（国鉄博多駅）の再現で使う。表示色は暫定。
+ */
+export const EXTRA_TYPES = Object.freeze([
+  { id: 'night_exp', ja: '寝台特急', en: 'Night Ltd.Exp', color: LED_COLORS.RED, order: 6 },
+  { id: 'exp', ja: '急行', en: 'Express', color: LED_COLORS.RED, order: 7 },
+  { id: 'special_rapid', ja: '特別快速', en: 'Special Rapid', color: LED_COLORS.ORANGE, order: 8 },
+]);
+
 export function findType(id) {
-  return TRAIN_TYPES.find((t) => t.id === id) || null;
+  return TRAIN_TYPES.find((t) => t.id === id) || EXTRA_TYPES.find((t) => t.id === id) || null;
 }
 
 /**

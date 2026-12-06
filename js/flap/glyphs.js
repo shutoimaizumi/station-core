@@ -9,7 +9,7 @@
  * 座標系：幅 W×高さ H の箱（W=9.4, H=16）。線の中心線を描き、太さ STROKE の線で縁取る（端は平ら＝butt、角は尖らせる）。
  * DOM 非依存の定義（パス文字列）。描画は drawDigit()（Canvas 2D の Path2D）。
  */
-export const DIGIT_BOX = Object.freeze({ w: 9.4, h: 16, stroke: 2.3 });
+export const DIGIT_BOX = Object.freeze({ w: 9.4, h: 16, stroke: 2.55 });
 
 /** 中心線のパス（SVG のパス記法。M・L・C・A・Z のみ） */
 export const DIGIT_PATHS = Object.freeze({
@@ -52,10 +52,11 @@ export function drawDigit(g, ch, box, color, o = {}) {
   if (!DIGIT_PATHS[ch]) return;
   const gh = box.h * (o.glyphH ?? 0.74);
   const s = gh / DIGIT_BOX.h;
-  const gw = DIGIT_BOX.w * s;
+  const xs = o.xScale ?? 0.93; // 横をやや絞った角ゴシック
+  const gw = DIGIT_BOX.w * s * xs;
   g.save();
   g.translate(box.x + (box.w - gw) / 2 + (o.dx || 0) * box.w, box.y + (box.h - gh) / 2 + (o.dy || 0) * box.h);
-  g.scale(s, s);
+  g.scale(s * xs, s);
   g.lineWidth = DIGIT_BOX.stroke;
   g.lineJoin = 'miter';
   g.miterLimit = 4;

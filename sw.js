@@ -6,7 +6,7 @@
  * - 方式：ネットワーク優先。取得できたら保存し、取得できない（オフライン）ときは保存済みのものを返す。
  * - 外部への通信は行わない（同一オリジンのファイルのみ対象）。時刻表データ自体は LocalStorage にあり、ここでは扱わない。
  */
-const CACHE = 'stationcore-v9';
+const CACHE = 'stationcore-v10';
 const CORE = [
   './',
   'index.html',
@@ -14,6 +14,8 @@ const CORE = [
   'display.html',
   'flap-proto.html',
   'flap-ref.html',
+  'flap-board.html',
+  'css/flap-board.css',
   'console.html',
   'manifest.webmanifest',
   'assets/favicon.svg',
@@ -30,6 +32,9 @@ const CORE = [
   'js/flap/render-canvas.js',
   'js/flap/render-css.js',
   'js/flap/render-ref.js',
+  'js/flap/board-page.js',
+  'js/flap/board-model.js',
+  'js/flap/hakata1974.js',
   'js/flap/ref-page.js',
   'js/flap/ref-sample.js',
   'js/flap/sample.js',
