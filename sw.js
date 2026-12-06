@@ -20,6 +20,8 @@ const CORE = [
   'css/display.css',
   'css/index.css',
   'data/sample-timetable.json',
+  'js/core/msgcolor.js',
+  'js/console/msg-panel.js',
   'js/audio/config.js',
   'js/audio/engine.js',
   'js/audio/leader.js',

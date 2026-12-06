@@ -8,6 +8,7 @@
  */
 import { defaultAudioConfig, migrateAudioConfig } from '../audio/config.js';
 import { SCHEMA_VERSION, normalizeTrain } from './model.js';
+import { normalizeMessageSpans } from './msgcolor.js';
 import { defaultClockState } from './time.js';
 import { LED_COLORS, TARGET_LINE_IDS, findLineStatus } from './masters.js';
 import { defaultInterior, migrateInterior } from './interior.js';
@@ -87,6 +88,8 @@ export function defaultState() {
     trains: [],
     message: {
       enabled: true,
+      /** 案内文の部分的な色指定（js/core/msgcolor.js）。範囲の外は color で表示する */
+      spans: { ja: [], en: [] },
       ja: 'ご案内いたします。本システムは非公式の趣味用シミュレーターです。表示内容は架空のものです。',
       en: 'This is an unofficial hobby simulator. All information shown is fictional.',
       color: LED_COLORS.ORANGE,
@@ -139,6 +142,7 @@ export function migrateState(raw) {
         raw.calendar && raw.calendar.dayTypeOverrides && typeof raw.calendar.dayTypeOverrides === 'object' ? { ...raw.calendar.dayTypeOverrides } : {},
     },
   };
+  s.message.spans = normalizeMessageSpans(s.message); // schemaVersion 4 → 5：旧版の案内文は色の範囲なし（全体 1 色）
   if (!AFTER_LAST_MODES.some((m) => m.id === s.settings.afterLastTrain)) s.settings.afterLastTrain = 'next';
   s.settings.kiosk = s.settings.kiosk === true;
   // schemaVersion 1 → 2：路線区分・併結・行先変更は normalizeTrain で補完される

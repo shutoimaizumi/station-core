@@ -500,7 +500,7 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .seg button:focus
 #restore-preview { padding: 0 0 8px; }
 
 /* ---------- 音響（F9） ---------- */
-#tab-audio > .panel, #tab-cfg > .panel { flex-shrink: 0; }
+#tab-audio > .panel, #tab-cfg > .panel, #tab-msg > .panel { flex-shrink: 0; }
 .seg-wrap { flex-wrap: wrap; }
 .au-channels { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; }
 .au-ch { display: grid; grid-template-columns: minmax(180px, 1fr) auto minmax(220px, 1fr); gap: 12px; align-items: center; border: 1px solid var(--line-soft); background: #f3f4f2; padding: 6px 10px; }
@@ -521,3 +521,21 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, .seg button:focus
 .au-builtin { margin: 0 12px 10px; font-size: 14px; }
 .au-builtin summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 #int-compat th { text-align: left; font-weight: 700; padding-right: 16px; white-space: nowrap; vertical-align: top; }
+
+/* ===== 案内文：部分的な色指定・表示プレビュー ===== */
+.msg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+.msg-tools-label { font-size: 13px; font-weight: 700; margin-right: 2px; }
+.msg-c { min-width: 56px; font-weight: 700; border-bottom-width: 5px; }
+.msg-c-1 { border-bottom-color: #e8341f; }
+.msg-c-2 { border-bottom-color: #2fbf16; }
+.msg-c-3 { border-bottom-color: #f08c00; }
+.msg-view { margin-top: 6px; padding: 8px 10px; background: #0a0a0a; border: 1px solid #3a3f44; min-height: 44px; font-size: 18px; line-height: 1.5; word-break: break-all; white-space: pre-wrap; }
+.msg-view .mc-1 { color: #ff5a47; }
+.msg-view .mc-2 { color: #5cf03a; }
+.msg-view .mc-3 { color: #ffb02e; }
+.msg-view-empty { color: #7d8387; font-size: 14px; }
+.msg-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
+.msg-hint[data-err="true"] { color: #b3261e; font-weight: 700; }
+.msg-pv-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+.msg-led-box { background: #050505; padding: 10px; margin: 0 12px 6px; overflow: hidden; }
+.msg-led-box canvas { display: block; }

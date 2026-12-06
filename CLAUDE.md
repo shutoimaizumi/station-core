@@ -13,7 +13,7 @@
 
 - HTML5 / CSS3 / Vanilla JavaScript（ES Modules）。**ビルド工程・フレームワーク・実行時の外部依存を追加しない。**
 - GitHub Pages（静的配信）で動作すること。有料 API・有料ライブラリ・外部サーバーを使わない。CDN からの読み込みもしない。
-- 保存は LocalStorage。駅ごとにキー `stationcore:v2:station:<駅ID>`（`js/stations/registry.js` の `stationStorageKey`）。旧キー `stationcore:v1:state` は博多駅へ複写して引き継ぐ（削除しない）。スキーマ変更時は `schemaVersion` を上げ、`js/core/store.js` の `migrateState` に移行処理を書く（現行 4）。年代ごとの保存先は `...:<駅ID>@<年代ID>`。
+- 保存は LocalStorage。駅ごとにキー `stationcore:v2:station:<駅ID>`（`js/stations/registry.js` の `stationStorageKey`）。旧キー `stationcore:v1:state` は博多駅へ複写して引き継ぐ（削除しない）。スキーマ変更時は `schemaVersion` を上げ、`js/core/store.js` の `migrateState` に移行処理を書く（現行 5）。年代ごとの保存先は `...:<駅ID>@<年代ID>`。
 - 主要対象は **iPad Safari 横画面**（iPadOS 15.4 以降を想定）。Safari 非対応の API（例：Canvas の `ctx.filter`）を使わない。タッチ対象は 44px 以上、入力欄の文字は 16px 以上（自動拡大防止）。
 - 依存パッケージ（devDependencies を含む）は原則追加しない。テストは `node:test`、ブラウザテストは環境にある Playwright を使う。
 
