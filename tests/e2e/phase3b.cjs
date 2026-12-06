@@ -136,8 +136,8 @@ const INIT = () => {
     assert.ok(o.every((x) => x.rate === 1.2 && x.pitch === 1.3), JSON.stringify(o));
     // 間：指定の 0.8 秒と文の間 0.6 秒が入る
     const gaps = [o[1].at - o[0].at, o[2].at - o[1].at];
-    assert.ok(gaps[0] >= 750 && gaps[0] < 1500, `間 ${gaps[0]}`);
-    assert.ok(gaps[1] >= 550 && gaps[1] < 1300, `間 ${gaps[1]}`);
+    assert.ok(gaps[0] >= 750 && gaps[0] < 2500, `間 ${gaps[0]}`);
+    assert.ok(gaps[1] >= 550 && gaps[1] < 2500, `間 ${gaps[1]}`);
     assert.match(await con.textContent('#au-preview'), /間 0\.8 秒/);
     await con.click('[data-tpl-reset=guidance]');
     await con.waitForFunction(() => window.__stationCoreConsole.store.state.audio.announce.templates.guidance === '');

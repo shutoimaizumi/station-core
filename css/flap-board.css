@@ -12,7 +12,8 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 .fb-row button[aria-pressed=true], .fb-row button.on { background: #35463b; border-color: #6f9a7a; }
 .fb-grp { display: inline-flex; gap: 0; flex-wrap: wrap; }
 .fb-grp button { border-radius: 0; margin-left: -1px; }
-.fb-grp label { margin-right: 10px; }
+.fb-grp label { margin-right: 10px; min-height: 44px; }
+.fb-row input[type=checkbox] { width: 24px; height: 24px; min-height: 0; padding: 0; accent-color: #6f9a7a; }
 .fb-title { font-weight: 700; letter-spacing: 0.04em; color: #f1eee4; }
 .fb-clock { font-variant-numeric: tabular-nums; color: #e8c874; }
 .fb-msg { color: #9bb7a1; font-size: 14px; }
