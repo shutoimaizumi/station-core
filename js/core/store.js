@@ -10,7 +10,7 @@ import { defaultAudioConfig, migrateAudioConfig } from '../audio/config.js';
 import { SCHEMA_VERSION, normalizeTrain } from './model.js';
 import { normalizeMessageSpans } from './msgcolor.js';
 import { defaultClockState, normalizeClock, parseDate } from './time.js';
-import { LED_COLORS, TARGET_LINE_IDS, findLineStatus } from './masters.js';
+import { LED_COLORS, lineIdsInUse, findLineStatus } from './masters.js';
 import { defaultInterior, migrateInterior } from './interior.js';
 import { defaultTimetable, normalizeTimetable, defaultCalendar, AFTER_LAST_MODES } from './timetable.js';
 
@@ -60,14 +60,14 @@ function defaultLineOperation() {
 /** 運行情報（路線ごとの運行状況）。手動入力・模擬輸送障害で設定する。 */
 export function defaultOperation() {
   const lines = {};
-  for (const id of TARGET_LINE_IDS) lines[id] = defaultLineOperation();
+  for (const id of lineIdsInUse()) lines[id] = defaultLineOperation();
   return { lines, simulated: false, simDelays: {} };
 }
 
 function migrateOperation(raw) {
   const def = defaultOperation();
   if (!raw || typeof raw !== 'object' || !raw.lines) return def;
-  for (const id of TARGET_LINE_IDS) {
+  for (const id of lineIdsInUse()) {
     const l = raw.lines[id] || {};
     def.lines[id] = {
       status: findLineStatus(l.status).id,
@@ -158,17 +158,25 @@ export function migrateState(raw) {
   return s;
 }
 
-export function createStore(storage, { key = STORAGE_KEY, now = () => Date.now() } = {}) {
+/**
+ * @param {object} [opts.initial] 保存データがないときの初期状態を駅ごとに整える関数（下書きを直接変更する。駅名の既定など）
+ */
+export function createStore(storage, { key = STORAGE_KEY, now = () => Date.now(), initial = null } = {}) {
+  const fresh = () => {
+    const d = defaultState();
+    if (typeof initial === 'function') initial(d);
+    return d;
+  };
   let state = load();
   const listeners = new Set();
 
   function load() {
     try {
       const text = storage.getItem(key);
-      return text ? migrateState(JSON.parse(text)) : defaultState();
+      return text ? migrateState(JSON.parse(text)) : fresh();
     } catch (e) {
       console.warn('[store] 保存データの読込に失敗したため初期状態で起動します', e);
-      return defaultState();
+      return fresh();
     }
   }
 
@@ -215,7 +223,7 @@ export function createStore(storage, { key = STORAGE_KEY, now = () => Date.now()
     },
     reset() {
       storage.removeItem(key);
-      state = defaultState();
+      state = fresh();
       emit('local');
     },
     subscribe(fn) {

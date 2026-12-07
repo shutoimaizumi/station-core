@@ -51,7 +51,7 @@ const ED = 'station=jrkyushu-hakata&edition=jnr1974';
 
   // 3) 行先変更：区画にない行先は拒否、区画にある行先は変更できる
   await con.click('#train-tbody tr:nth-child(1)');
-  await con.fill('#op-dest', '東京');
+  await con.fill('#op-dest', '那覇'); // どの区画にもない行先（時刻により先頭の列車の区画が変わるため、東京など実在の行先は使わない）
   await con.click('#btn-dest-change');
   ok(/羽根はこの区画にありません/.test(await con.textContent('#ops-log')), '区画にない行先は拒否');
 

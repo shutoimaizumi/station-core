@@ -21,14 +21,14 @@
 
 - `js/core/`（`timetable.js`・`holidays.js`・`backup.js` を含む）と `js/led/bitmap.js`・`digits.js`、`js/display/board.js`・`layout.js`、`js/lcd/spec.js`・`content.js`、`js/board/rotation.js`、`js/stations/`、`js/core/interior.js`、`js/audio/` の `config.js`・`scheduler.js`・`queue.js`・`texts.js`・`reading.js`・`synth.js`・`leader.js`、`js/core/quickentry.js`・`js/flap/` の `hakata1974.js`・`board-model.js`・`prefs.js`・`seed.js` は **DOM 非依存** を保ち、単体テストで検証する。
 - LCD発車標の寸法・配色・書体は `js/lcd/spec.js` だけに置く。写真で確認できない値には `provisional: true` を付ける。
-- 複数駅：駅ごとの設定は駅プロファイル（`js/stations/`）と駅ごとの状態に置く。準備中の駅には設備仕様（路線・のりば・表示器構成）を作らない。
+- 複数駅：駅ごとの設定は駅プロファイル（`js/stations/`）と駅ごとの状態に置く。準備中の駅には設備仕様（路線・のりば・表示器構成）を作らない（JR九州 直方駅は利用可能。LCD は暫定仕様。駅ごとの路線集合は `setActiveLineIds`）。
 - 音声・夜間輝度・スリープ抑止などは初期設定ですべて OFF。表示の生成・更新は音声設定を参照しない。音声の外部 API・有料サービスを使わない（音声合成・標準の生成音は一切使わない。再生は利用者登録の MP3・WAV のみで、未登録・読込失敗は無音）。実在事業者の放送音源・チャイム・既存の駅音源を同梱しない（利用者が登録する方式。`docs/04_音響機能設計方針.md`）。
 - 表示内容の生成（`schedule.js` / `board.js`）と描画（`led/renderer.js`）を分ける。新しい表示器はこの分離に従って追加する。
 - 状態変更は必ず `store.update()` を経由する。表示画面は状態を書き込まない。
 - 列車状態の変更は `model.setStatus()`、番線変更は `model.changePlatform()` を入口とする（将来の連動装置・CTC・模型連携からも同じ入口を使う）。
 - 時刻比較は営業日区切りを考慮した `toServiceSec()` を使う。時刻・日付は日本標準時で扱う（`jstParts` / `jstMs` / `serviceDateOf`）。端末のタイムゾーン・`new Date()` の地方時を使わない。
 - 実ダイヤ：表示・操作の列車は `timetable.js` の `boardTrains()` / `activeTrains()` から取り、係員操作は `updateActiveTrain()` を通す（実ダイヤでは営業日ごとの上書き）。`state.trains` を直接読むのは試験用ダイヤの管理だけにする。
-- **実ダイヤ（実在の時刻表データ）をリポジトリに収録しない**。利用許諾が確認できるまで保留（`docs/05_情報源と利用条件.md`）。時刻表サイトの自動取得機能を作らない。テストデータは架空にする。
+- **実ダイヤ（実在の時刻表データ）をリポジトリに収録しない**。利用許諾（公開再配布の範囲）が確認できるまで保留（`docs/05_情報源と利用条件.md`）。博多・直方の実ダイヤは所有者が端末へ取り込む方式（変換ツール `tools/build-real-timetable.mjs`、`local-data/` は .gitignore。`docs/13`）。時刻表サイトの自動取得機能を作らない。テストデータは架空にする。
 - 新しい JS ファイルを追加したら `sw.js` の保存対象に加える（単体テストで確認している）。
 
 ## デザイン品質基準

@@ -6,7 +6,7 @@
  */
 import { runsOf, hasSpans } from './msgcolor.js';
 import { parseHHMM, toServiceSec, secOfDayFromMs } from './time.js';
-import { findType, findStatus, findLine, findLineStatus, LED_COLORS, TARGET_LINE_IDS } from './masters.js';
+import { findType, findStatus, findLine, findLineStatus, LED_COLORS, lineIdsInUse } from './masters.js';
 
 /** 既定の運用設定 */
 export const DEFAULT_SCHEDULE_OPTIONS = Object.freeze({
@@ -169,7 +169,7 @@ export function lineStatusMessages(operation, lang) {
   const en = lang === 'en';
   const out = [];
   if (!operation || !operation.lines) return out;
-  for (const id of TARGET_LINE_IDS) {
+  for (const id of lineIdsInUse()) {
     const op = operation.lines[id];
     if (!op || op.status === 'normal') continue;
     const line = findLine(id);

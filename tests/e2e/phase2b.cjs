@@ -110,6 +110,7 @@ const rowTexts = (page, screen) =>
     await con.fill('#tt-revision', '2026-03-14');
     await con.fill('#tt-confirmed', '2026-12-01');
     await con.fill('#tt-source', 'E2E 架空データ');
+    await con.uncheck('#tt-use-real'); // 既定はオン（登録後に実ダイヤへ切替）。ここでは切替せず、試験用ダイヤが残ることを確かめる
     await con.click('#btn-tt-replace');
     await con.waitForFunction(() => window.__stationCoreConsole.store.state.timetable.entries.length === 190);
     const st = await con.evaluate(() => window.__stationCoreConsole.store.state);

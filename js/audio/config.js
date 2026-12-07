@@ -17,7 +17,7 @@
  *   rules               … 音源の割り当て（番線・列車種別ごと）。駅・年代は保存先（駅・年代ごと）で分かれる
  *   night               … 夜間消音（日本時間の時刻帯）
  */
-import { TRAIN_TYPES, TARGET_LINE_IDS } from '../core/masters.js';
+import { TRAIN_TYPES, ALL_LINE_IDS } from '../core/masters.js';
 import { parseHHMM } from '../core/time.js';
 import { normalizeReadings } from './reading.js';
 import { defaultRandomConfig, normalizeRandom } from './random.js';
@@ -209,7 +209,7 @@ export function migrateAudioConfig(raw) {
   const f = a.filter && typeof a.filter === 'object' ? a.filter : {};
   def.announce.filter = {
     types: strList(f.types).filter((t) => TRAIN_TYPES.some((x) => x.id === t)),
-    lines: strList(f.lines, 40, 24).filter((l) => TARGET_LINE_IDS.includes(l)),
+    lines: strList(f.lines, 40, 24).filter((l) => ALL_LINE_IDS.includes(l)),
     platforms: strList(f.platforms, 40, 4),
     trainNos: strList(f.trainNos, 200, 8).map((s) => s.toUpperCase()),
   };

@@ -25,7 +25,7 @@ import { BUILTIN_READINGS, effectiveReadings, normalizeReadings, validReading, R
 import { listSounds, addSound, removeSound } from '../audio/library.js';
 import { startStationAudio } from '../audio/station-audio.js';
 import { initRandomPanel } from './random-panel.js';
-import { TRAIN_TYPES, findLine, findType, TARGET_LINE_IDS } from '../core/masters.js';
+import { TRAIN_TYPES, findLine, findType, lineIdsInUse } from '../core/masters.js';
 import { sortTrains } from '../core/schedule.js';
 import { jstParts, clockLabel } from '../core/time.js';
 
@@ -62,7 +62,7 @@ export function initAudioPanel({ store, station, currentTrains, log, esc }) {
   $('au-mode').innerHTML = ANNOUNCE_MODES.map((m) => `<button type="button" data-v="${m.id}">${esc(m.ja)}</button>`).join('');
   $('au-dep-mode').innerHTML = DEPARTURE_MODES.map((m) => `<button type="button" data-v="${m.id}">${esc(m.ja)}</button>`).join('');
   $('au-f-types').innerHTML = TRAIN_TYPES.map((t) => `<label class="chk"><input type="checkbox" data-type="${t.id}">${esc(t.ja)}</label>`).join('');
-  $('au-f-lines').innerHTML = TARGET_LINE_IDS.map((id) => `<label class="chk"><input type="checkbox" data-line="${id}">${esc(findLine(id).ja)}</label>`).join('');
+  $('au-f-lines').innerHTML = lineIdsInUse().map((id) => `<label class="chk"><input type="checkbox" data-line="${id}">${esc(findLine(id).ja)}</label>`).join('');
   $('au-kinds').innerHTML = ANNOUNCE_KINDS.map((k) => `<label class="chk"><input type="checkbox" data-kind="${k.id}">${esc(k.ja)}</label>`).join('');
   $('au-channels').innerHTML = AUDIO_CHANNELS.map(
     (c) => `<div class="au-ch" data-ch="${c.id}">

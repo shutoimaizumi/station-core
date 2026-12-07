@@ -44,6 +44,9 @@ export const LINES = Object.freeze([
   // Phase 2B 追加。博多駅の発車標での見出し・方面表記・表示画面は未確認（暫定）
   { id: 'kyudai', ja: '久大本線', en: 'Kyudai Line', dirJa: '久留米・日田・由布院方面', dirEn: 'for Kurume, Hita, Yufuin', short: '久大', provisional: true },
   { id: 'fukuhoku', ja: '福北ゆたか線', en: 'Fukuhoku Yutaka Line', dirJa: '吉塚・新飯塚・直方方面', dirEn: 'for Yoshizuka, Shin-Iizuka, Nogata', short: '福北', provisional: true },
+  // 直方駅（JR九州）。発車標での見出し・方面表記は未確認（暫定）。福北ゆたか線（筑豊本線）の方面別
+  { id: 'nogata_hakata', ja: '福北ゆたか線', en: 'Fukuhoku Yutaka Line', dirJa: '新飯塚・桂川・博多方面', dirEn: 'for Shin-Iizuka, Keisen, Hakata', short: '博多方面', provisional: true },
+  { id: 'nogata_orio', ja: '福北ゆたか線', en: 'Fukuhoku Yutaka Line', dirJa: '折尾・黒崎・小倉・門司港方面', dirEn: 'for Orio, Kurosaki, Kokura, Mojiko', short: '折尾方面', provisional: true },
   { id: 'other', ja: '対象外', en: 'Other', dirJa: '', dirEn: '', short: '対象外' },
 ])
 
@@ -55,6 +58,24 @@ export const LCD_LINE_IDS = Object.freeze(['kagoshima_up', 'kagoshima_down', 'na
  * 実ダイヤでは路線を行先から推定せず、データで明示する。
  */
 export const TARGET_LINE_IDS = Object.freeze(['kagoshima_up', 'kagoshima_down', 'nagasaki', 'kyudai', 'fukuhoku']);
+
+/** 直方駅（JR九州）の路線区分（方面別） */
+export const NOGATA_LINE_IDS = Object.freeze(['nogata_hakata', 'nogata_orio']);
+
+/** 登録できる路線区分すべて（時刻表データの検証用） */
+export const ALL_LINE_IDS = Object.freeze([...TARGET_LINE_IDS, ...NOGATA_LINE_IDS]);
+
+/**
+ * いま開いている駅で管理する路線（運行情報・路線別の表示・絞り込み）。駅ごとに openStation が設定する（既定は博多駅）。
+ * 駅の保存データを読み込む前に設定すること。
+ */
+let activeLineIds = TARGET_LINE_IDS;
+export function setActiveLineIds(ids) {
+  activeLineIds = Object.freeze([...(ids && ids.length ? ids : TARGET_LINE_IDS)]);
+}
+export function lineIdsInUse() {
+  return activeLineIds;
+}
 
 export function findLine(id) {
   return LINES.find((l) => l.id === id) || null;

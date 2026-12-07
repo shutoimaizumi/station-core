@@ -7,6 +7,7 @@
  * - 準備中・未登録の駅が指定された場合は案内だけを表示し、画面の処理を止める。
  */
 import { createStore } from '../core/store.js';
+import { setActiveLineIds } from '../core/masters.js';
 import {
   resolveStation,
   migrateLegacyStorage,
@@ -15,6 +16,7 @@ import {
   withStation,
   STATIONS,
   saveSelectedStation,
+  DEFAULT_STATION_ID,
 } from '../stations/registry.js';
 
 import { registerOffline } from './offline.js';
@@ -27,7 +29,12 @@ export function openStation(win = window) {
   migrateLegacyStorage(storage);
   const ctx = resolveStation(win.location.search, storage);
   ctx.ok = !ctx.unknown && !ctx.unavailable && !ctx.unknownEdition;
-  ctx.store = ctx.ok ? createStore(storage, { key: stationStorageKey(ctx.id, ctx.editionId) }) : null;
+  // 駅ごとの管理路線（運行情報）と初期の駅名。保存データを読む前に設定する
+  setActiveLineIds(ctx.ok && ctx.edition && ctx.edition.operationLines ? ctx.edition.operationLines : null);
+  const initial = ctx.ok && ctx.station && ctx.station.stationName && ctx.id !== DEFAULT_STATION_ID
+    ? (d) => { d.settings.stationName = { ...ctx.station.stationName }; if (ctx.station.boardRows) d.settings.boardRows = ctx.station.boardRows; }
+    : null;
+  ctx.store = ctx.ok ? createStore(storage, { key: stationStorageKey(ctx.id, ctx.editionId), initial }) : null;
   /** この画面で使う年代の設定（発車標仕様・路線・試験用ダイヤ） */
   ctx.profile = ctx.ok ? ctx.edition : null;
   ctx.link = (href) => (ctx.ok ? withStation(href, ctx.id, ctx.editionId) : href);

@@ -10,3 +10,6 @@ tests/e2e/output/
 *.key
 sync-credentials*
 wrangler.toml.local
+
+# 実ダイヤ（利用範囲の確認まで公開しない）
+local-data/

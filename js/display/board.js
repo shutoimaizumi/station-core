@@ -4,7 +4,7 @@
  */
 import { Bitmap } from '../led/bitmap.js';
 import { drawText, composeLine } from '../led/font.js';
-import { LED_COLORS, TARGET_LINE_IDS, findLine, findLineStatus } from '../core/masters.js';
+import { LED_COLORS, lineIdsInUse, findLine, findLineStatus } from '../core/masters.js';
 import { rowContent, buildMessages } from '../core/schedule.js';
 import { boardTrains } from '../core/timetable.js';
 import { formatHHMM, secOfDayFromMs } from '../core/time.js';
@@ -109,7 +109,7 @@ export function composeInfoBoard(raster, state, nowMs, lang, blinkOn) {
   const n = Math.max(1, Math.min(10, s.boardRows | 0));
   const rows = [];
   const op = state.operation;
-  for (const id of TARGET_LINE_IDS) {
+  for (const id of lineIdsInUse()) {
     const l = op && op.lines[id];
     if (l && l.status !== 'normal') rows.push(composeLineStatus(raster, id, l, lang));
   }

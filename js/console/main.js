@@ -8,7 +8,7 @@ import { initFlapPanel } from './flap-panel.js';
 import { seedHakata1974, resetHakata1974Trains } from '../flap/seed.js';
 import { DESTS_1974, sectionOf, HAKATA_1974 } from '../flap/hakata1974.js';
 import { clockNow, setSimTime, rebaseClock, switchClockMode, clockLabel, isRealClock, CLOCK_MODE_LABELS, formatHHMMSS, secOfDayFromMs, normalizeHHMM, jstParts } from '../core/time.js';
-import { TRAIN_TYPES, TRAIN_NAMES, DESTINATIONS, PLATFORMS, LINES, LINE_STATUS, TARGET_LINE_IDS, findType, findStatus, findTrainName, findDestination, findLine, inferLine } from '../core/masters.js';
+import { TRAIN_TYPES, TRAIN_NAMES, DESTINATIONS, PLATFORMS, LINES, LINE_STATUS, lineIdsInUse, findType, findStatus, findTrainName, findDestination, findLine, inferLine } from '../core/masters.js';
 import { trains1974 } from '../flap/hakata1974.js';
 import { normalizeTrain, validateTrain, changePlatform, changeDestination, setStatus } from '../core/model.js';
 import { sortTrains, isDeparted, expectedServiceSec } from '../core/schedule.js';
@@ -209,6 +209,9 @@ $('train-tbody').addEventListener('dblclick', (e) => {
   const tr = e.target.closest('tr[data-id]');
   if (tr && !isReal()) openEditor(tr.dataset.id);
 });
+// 路線の絞り込みボタン：この駅で管理する路線から作る（博多駅は従来と同じ内容）
+$('line-filter').innerHTML = [['all', '全線'], ...lineIdsInUse().map((id) => [id, findLine(id).short]), ['other', '対象外']]
+  .map(([id, label]) => `<button type="button" data-line="${id}" aria-pressed="${id === 'all'}">${esc(label)}</button>`).join('');
 $('line-filter').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-line]');
   if (!b) return;
@@ -347,7 +350,7 @@ function fillMasters() {
   $('dl-names').innerHTML = TRAIN_NAMES.map((n) => `<option value="${esc(n.ja)}">`).join('');
   $('dl-dests').innerHTML = (FLAP ? [...new Set(Object.values(DESTS_1974).flat())].map((ja) => ({ ja, en: '' })) : DESTINATIONS).map((d) => `<option value="${esc(d.ja)}">${esc(d.en)}</option>`).join('');
   $('dl-platforms').innerHTML = PLATFORMS.map((p) => `<option value="${p}">`).join('');
-  $('f-line').innerHTML = `<option value="">自動判定</option>` + LINES.map((l) => `<option value="${l.id}">${esc(l.ja)}</option>`).join('');
+  $('f-line').innerHTML = `<option value="">自動判定</option>` + LINES.filter((l) => l.id === 'other' || lineIdsInUse().includes(l.id)).map((l) => `<option value="${l.id}">${esc(l.ja)}</option>`).join('');
 }
 
 const form = $('edit-form');
@@ -885,7 +888,7 @@ $('btn-lang-save').addEventListener('click', () => {
 
 /* ======================= 運行情報 ======================= */
 function buildOperationForm() {
-  $('opline-grid').innerHTML = TARGET_LINE_IDS.map((id) => {
+  $('opline-grid').innerHTML = lineIdsInUse().map((id) => {
     const l = findLine(id);
     return `<div class="opline" data-line="${id}">
       <h3>${esc(l.ja)}<span class="hint">${esc(l.dirJa)}</span></h3>
@@ -939,7 +942,7 @@ $('btn-op-save').addEventListener('click', () => {
 
 $('btn-op-normal').addEventListener('click', () => {
   store.update((s) => {
-    for (const id of TARGET_LINE_IDS) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
+    for (const id of lineIdsInUse()) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
     s.operation.simulated = false;
   });
   fillOperationForm();
@@ -974,7 +977,7 @@ $('btn-sim-clear').addEventListener('click', () => {
     const saved = s.operation.simDelays || {};
     s.operation.simulated = false;
     s.operation.simDelays = {};
-    for (const id of TARGET_LINE_IDS) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
+    for (const id of lineIdsInUse()) s.operation.lines[id] = { status: 'normal', reason: { ja: '', en: '' }, resumeEta: '' };
     const now = nowMs();
     for (const [id, d] of Object.entries(saved)) updateActiveTrain(s, id, (x) => ({ ...x, delay: d }), now);
   });

@@ -9,7 +9,7 @@
 import { coverageReport } from '../core/coverage.js';
 import { parseDate, serviceDateOf, jstParts, addDays, weekdayOf } from '../core/time.js';
 import { holidayName } from '../core/holidays.js';
-import { findLine, findType, TARGET_LINE_IDS } from '../core/masters.js';
+import { findLine, findType, lineIdsInUse } from '../core/masters.js';
 import {
   DAY_TYPES,
   CSV_COLUMNS,
@@ -155,8 +155,8 @@ export function initTimetablePanel({ store, station, nowMs, log, esc, onModeChan
           `<td class="num">${r.line}</td><td>${esc(e.id)}</td><td class="num">${esc(e.dep)}</td>` +
           `<td>${esc((findLine(e.line) || { short: e.line }).short || e.line)}</td><td>${esc(type ? type.ja : e.type)}</td>` +
           `<td class="num">${esc(e.trainNo)}</td><td>${esc(e.name.ja)}${e.number ? `${e.number}号` : ''}${e.coupled ? `＋${esc(e.coupled.name.ja)}` : ''}</td>` +
-          `<td>${esc(e.dest.ja)}${e.coupled ? `／${esc(e.coupled.dest.ja)}` : ''}</td><td class="num">${e.platform ? esc(e.platform) : '未確認'}</td>` +
-          `<td>${esc(daysLabel(e))}${e.exceptDates.length ? `（運休日 ${e.exceptDates.length}）` : ''}</td>` +
+          `<td>${esc(e.dest.ja)}${e.coupled ? `／${esc(e.coupled.dest.ja)}` : ''}</td><td class="num">${e.platform ? esc(e.platform) + (e.platformEst ? '（推定）' : '') : '未確認'}</td>` +
+          `<td>${esc(daysLabel(e))}${e.provDays && e.provDays.length ? `（暫定：${esc(e.provDays.map((d) => (DAY_TYPES.find((x) => x.id === d) || { ja: d }).ja).join('・'))}）` : ''}${e.exceptDates.length ? `（運休日 ${e.exceptDates.length}）` : ''}</td>` +
           `<td>${issues.length ? `<ul class="issues">${issues.join('')}</ul>` : 'OK'}</td></tr>`,
       );
     }
@@ -209,6 +209,7 @@ export function initTimetablePanel({ store, station, nowMs, log, esc, onModeChan
           s.timetable = normalizeTimetable({ meta, entries: incoming });
           s.overrides = {}; // 置き換え時は係員操作をリセット
         }
+        if ($('tt-use-real').checked) s.dataMode = 'real';
       });
     } catch (err) {
       log('tt-log', `保存できませんでした（${err.name === 'QuotaExceededError' ? 'ブラウザの保存容量を超えています' : err.message}）。`, 'err');
@@ -334,7 +335,7 @@ export function initTimetablePanel({ store, station, nowMs, log, esc, onModeChan
     const sum = timetableSummary(st.timetable, date, st.calendar);
     const m = st.timetable.meta;
     $('tt-mode-now').textContent = st.dataMode === 'real' ? '発車標は実ダイヤ（時刻表ベース）で表示中' : '発車標は試験用・手動ダイヤ（架空）で表示中';
-    const byLine = TARGET_LINE_IDS.map((id) => `${findLine(id).short} ${sum.byLine[id] || 0}`).join('／');
+    const byLine = lineIdsInUse().map((id) => `${findLine(id).short} ${sum.byLine[id] || 0}`).join('／');
     const rows = [
       ['登録本数', `${sum.total} 本（${byLine}）`],
       ['本日の運転本数', `${sum.today} 本（営業日 ${date}・${DAY_JA[sum.dayType]}ダイヤ）`],
@@ -346,7 +347,7 @@ export function initTimetablePanel({ store, station, nowMs, log, esc, onModeChan
       // 収録状況の点検（欠けている情報を補うものではない。入力漏れ・確認不足の発見用）
       const cv = coverageReport(st.timetable.entries);
       const DAYJ = { weekday: '平日', saturday: '土曜', sunday: '日曜', holiday: '祝日', dated: '運転日指定' };
-      const perDay = TARGET_LINE_IDS.filter((id) => cv.byLineDay[id])
+      const perDay = lineIdsInUse().filter((id) => cv.byLineDay[id])
         .map((id) => `${findLine(id).short}：${Object.entries(cv.byLineDay[id]).map(([d, n]) => `${DAYJ[d] || d} ${n}`).join('・')}`)
         .join('／');
       rows.push(['路線×曜日の本数', perDay || '—']);

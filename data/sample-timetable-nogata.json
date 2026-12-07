@@ -1,0 +1,2326 @@
+{
+  "format": "station-core/timetable",
+  "version": 6,
+  "meta": {
+    "station": "直方",
+    "fictional": true,
+    "note": "【架空データ】本サンプルダイヤは STATION CORE の動作確認用に作成した架空のものであり、実在の列車・時刻・番線とは関係ありません。",
+    "exportedAt": "2026-12-07T00:00:00.000Z"
+  },
+  "trains": [
+    {
+      "id": "n0001",
+      "trainNo": "3001M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0002",
+      "trainNo": "3002M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0003",
+      "trainNo": "3003M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "05:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0004",
+      "trainNo": "3004M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0007",
+      "trainNo": "3007M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0005",
+      "trainNo": "2005M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0008",
+      "trainNo": "2008M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0006",
+      "trainNo": "3006M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "06:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0009",
+      "trainNo": "3009M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0011",
+      "trainNo": "3011M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0010",
+      "trainNo": "2010M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0012",
+      "trainNo": "2012M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0013",
+      "trainNo": "3013M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "07:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0014",
+      "trainNo": "3014M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0017",
+      "trainNo": "3017M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0015",
+      "trainNo": "2015M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0018",
+      "trainNo": "2018M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0016",
+      "trainNo": "3016M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "08:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0019",
+      "trainNo": "3019M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0021",
+      "trainNo": "3021M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0020",
+      "trainNo": "2020M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0022",
+      "trainNo": "2022M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0023",
+      "trainNo": "3023M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "09:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0024",
+      "trainNo": "3024M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0027",
+      "trainNo": "3027M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0025",
+      "trainNo": "2025M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0028",
+      "trainNo": "2028M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0026",
+      "trainNo": "3026M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "10:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0029",
+      "trainNo": "3029M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0031",
+      "trainNo": "3031M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0030",
+      "trainNo": "2030M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0032",
+      "trainNo": "2032M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0033",
+      "trainNo": "3033M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "11:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0034",
+      "trainNo": "3034M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0037",
+      "trainNo": "3037M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0035",
+      "trainNo": "2035M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0038",
+      "trainNo": "2038M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0036",
+      "trainNo": "3036M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "12:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0039",
+      "trainNo": "3039M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0041",
+      "trainNo": "3041M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0040",
+      "trainNo": "2040M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0042",
+      "trainNo": "2042M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0043",
+      "trainNo": "3043M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "13:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0044",
+      "trainNo": "3044M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0047",
+      "trainNo": "3047M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0045",
+      "trainNo": "2045M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0048",
+      "trainNo": "2048M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0046",
+      "trainNo": "3046M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "14:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0049",
+      "trainNo": "3049M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0051",
+      "trainNo": "3051M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0050",
+      "trainNo": "2050M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0052",
+      "trainNo": "2052M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0053",
+      "trainNo": "3053M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "15:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0054",
+      "trainNo": "3054M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0057",
+      "trainNo": "3057M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0055",
+      "trainNo": "2055M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0058",
+      "trainNo": "2058M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0056",
+      "trainNo": "3056M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "16:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0059",
+      "trainNo": "3059M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0061",
+      "trainNo": "3061M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0060",
+      "trainNo": "2060M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0062",
+      "trainNo": "2062M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0063",
+      "trainNo": "3063M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "17:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0064",
+      "trainNo": "3064M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0067",
+      "trainNo": "3067M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0065",
+      "trainNo": "2065M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0068",
+      "trainNo": "2068M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0066",
+      "trainNo": "3066M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "18:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0069",
+      "trainNo": "3069M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0071",
+      "trainNo": "3071M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0070",
+      "trainNo": "2070M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0072",
+      "trainNo": "2072M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0073",
+      "trainNo": "3073M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "19:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0074",
+      "trainNo": "3074M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0077",
+      "trainNo": "3077M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0075",
+      "trainNo": "2075M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0078",
+      "trainNo": "2078M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0076",
+      "trainNo": "3076M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "20:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0079",
+      "trainNo": "3079M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0081",
+      "trainNo": "3081M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0080",
+      "trainNo": "2080M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:26",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "2",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0082",
+      "trainNo": "2082M",
+      "type": "rapid",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:33",
+      "dest": {
+        "ja": "小倉",
+        "en": "Kokura"
+      },
+      "platform": "4",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0083",
+      "trainNo": "3083M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "21:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0084",
+      "trainNo": "3084M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0086",
+      "trainNo": "3086M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0085",
+      "trainNo": "3085M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "22:47",
+      "dest": {
+        "ja": "新飯塚",
+        "en": "Shin-Iizuka"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0087",
+      "trainNo": "3087M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:07",
+      "dest": {
+        "ja": "博多",
+        "en": "Hakata"
+      },
+      "platform": "1",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_hakata",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0088",
+      "trainNo": "3088M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:14",
+      "dest": {
+        "ja": "折尾",
+        "en": "Orio"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    },
+    {
+      "id": "n0089",
+      "trainNo": "3089M",
+      "type": "local",
+      "name": {
+        "ja": "",
+        "en": ""
+      },
+      "number": null,
+      "dep": "23:52",
+      "dest": {
+        "ja": "若松",
+        "en": "Wakamatsu"
+      },
+      "platform": "3",
+      "originalPlatform": null,
+      "delay": 0,
+      "cancelled": false,
+      "remark": {
+        "ja": "",
+        "en": ""
+      },
+      "line": "nogata_orio",
+      "coupled": null,
+      "originalDest": null
+    }
+  ]
+}

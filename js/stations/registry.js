@@ -19,6 +19,7 @@
  * これにより、複数の端末が同時に別々の駅を表示する運用に拡張できる。
  */
 import { HAKATA } from './jrkyushu-hakata.js';
+import { NOGATA } from './jrkyushu-nogata.js';
 
 export const DEFAULT_STATION_ID = HAKATA.id;
 
@@ -30,12 +31,7 @@ export const LEGACY_STORAGE_KEY = 'stationcore:v1:state';
 
 export const STATIONS = Object.freeze([
   HAKATA,
-  Object.freeze({
-    id: 'jrkyushu-nogata',
-    name: { ja: '直方', en: 'Nogata' },
-    operator: { ja: 'JR九州', en: 'JR Kyushu' },
-    available: false,
-  }),
+  NOGATA,
   Object.freeze({
     id: 'heichiku-nogata',
     name: { ja: '直方', en: 'Nogata' },

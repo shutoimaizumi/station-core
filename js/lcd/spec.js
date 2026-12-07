@@ -110,3 +110,16 @@ export const LCD_SPEC = Object.freeze({
 export function screenHeight(screen, spec = LCD_SPEC) {
   return screen.sections.reduce((h, s) => h + spec.headingH + s.rows * spec.rowH, 0);
 }
+
+/**
+ * 直方駅（JR九州）の LCD 発車標（暫定）。実物の資料が不足しているため、博多駅の仕様（寸法・配色・書体・欄の配置）をそのまま使い、
+ * 画面構成だけを直方駅用にする（A：博多方面 7 列車、B：折尾方面 7 列車）。博多駅の LCD_SPEC は変更しない。
+ */
+export const NOGATA_LCD_SPEC = Object.freeze({
+  ...LCD_SPEC,
+  provisional: true,
+  screens: Object.freeze({
+    A: Object.freeze({ id: 'A', label: '福北ゆたか線 博多方面', sections: [{ line: 'nogata_hakata', rows: 7 }], provisional: true }),
+    B: Object.freeze({ id: 'B', label: '福北ゆたか線 折尾方面', sections: [{ line: 'nogata_orio', rows: 7 }], provisional: true }),
+  }),
+});

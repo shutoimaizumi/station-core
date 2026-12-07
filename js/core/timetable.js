@@ -12,7 +12,7 @@
  */
 import { normalizeHHMM, parseDate, serviceDateOf, addDays, weekdayOf, clockNow, SERVICE_DAY_START_SEC } from './time.js';
 import { holidayName } from './holidays.js';
-import { findType, findLine, findStatus, TRAIN_TYPES, TARGET_LINE_IDS } from './masters.js';
+import { findType, findLine, findStatus, TRAIN_TYPES, ALL_LINE_IDS } from './masters.js';
 import { blankTrain, normalizeCoupled } from './model.js';
 import { upcomingTrains, sortTrains, DEFAULT_SCHEDULE_OPTIONS } from './schedule.js';
 
@@ -164,6 +164,10 @@ export function normalizeEntry(src) {
     remark: bilingual(s.remark, 32),
     source: str(s.source, 200),
     confirmedAt: str(s.confirmedAt, 10) || null,
+    /** 暫定（他の曜日区分のダイヤで代用・補完した）曜日区分。days の部分集合。実データと区別するための内部情報 */
+    provDays: parseDays(s.provDays).days,
+    /** 番線が提供データにない（路線・方面・種別から推定した）値か。表示は通常の番線と同じ */
+    platformEst: s.platformEst === true || s.platformEst === 'true' || s.platformEst === '1' || s.platformEst === 1,
   };
 }
 
@@ -186,7 +190,7 @@ export function validateEntry(e) {
   if (!normalizeHHMM(e.dep || '')) errors.push('発車時刻は HH:MM 形式で入力してください');
   if (!e.dest.ja) errors.push('行先がありません');
   if (!e.line) errors.push('路線がありません（行先からは推定しません）');
-  else if (!TARGET_LINE_IDS.includes(e.line) && e.line !== 'other') errors.push(`路線「${e.line}」が不正です`);
+  else if (!ALL_LINE_IDS.includes(e.line) && e.line !== 'other') errors.push(`路線「${e.line}」が不正です`);
   if (e.platform !== null && !/^[0-9]{1,2}[A-Za-z]?$/.test(e.platform)) errors.push('番線は数字（例：5）で入力してください');
   if (e.platform === null) warnings.push('番線が未確認です（空欄で表示します）');
   if (e.number !== null && (!Number.isInteger(e.number) || e.number < 1 || e.number > 999)) errors.push('号数は 1〜999 の整数で入力してください');
@@ -200,6 +204,7 @@ export function validateEntry(e) {
   if (e.validFrom && e.validTo && e.validFrom > e.validTo) errors.push('適用期間の開始日が終了日より後です');
   if (e.confirmedAt && !parseDate(e.confirmedAt)) errors.push('データ確認日の日付が不正です');
   if (e.coupled && !e.coupled.dest.ja) errors.push('併結列車の行先がありません');
+  if ((e.provDays || []).some((d) => !e.days.includes(d))) errors.push('暫定の曜日区分（prov_days）は運転日区分（days）に含まれるものにしてください');
   if (!e.dest.en) warnings.push('行先の英語表記がありません（英語表示では日本語を表示します）');
   if (!e.source) warnings.push('情報取得元がありません');
   if (!e.confirmedAt) warnings.push('データ確認日がありません');
@@ -261,6 +266,7 @@ export const CSV_COLUMNS = Object.freeze([
   'id', 'train_no', 'type', 'name_ja', 'name_en', 'number', 'dep', 'dest_ja', 'dest_en', 'platform', 'line',
   'direction_ja', 'direction_en', 'coupled_name_ja', 'coupled_name_en', 'coupled_number', 'coupled_dest_ja', 'coupled_dest_en',
   'days', 'run_dates', 'except_dates', 'valid_from', 'valid_to', 'remark_ja', 'remark_en', 'source', 'confirmed_at',
+  'prov_days', 'platform_est',
 ]);
 
 /** RFC 4180 形式の CSV を2次元配列にする（引用符・改行を含む欄に対応） */
@@ -327,6 +333,8 @@ function csvRecordToInput(r) {
     remark: { ja: g('remark_ja'), en: g('remark_en') },
     source: g('source'),
     confirmedAt: g('confirmed_at'),
+    provDays: g('prov_days'),
+    platformEst: g('platform_est'),
   };
 }
 
@@ -344,6 +352,7 @@ export function entriesToCsv(entries) {
       days: e.days.join(';'), run_dates: e.runDates.join(';'), except_dates: e.exceptDates.join(';'),
       valid_from: e.validFrom || '', valid_to: e.validTo || '', remark_ja: e.remark.ja, remark_en: e.remark.en,
       source: e.source, confirmed_at: e.confirmedAt || '',
+      prov_days: (e.provDays || []).join(';'), platform_est: e.platformEst ? '1' : '',
     };
     lines.push(CSV_COLUMNS.map((k) => csvCell(v[k])).join(','));
   }

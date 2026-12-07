@@ -19,9 +19,10 @@ const sampleText = readFileSync(new URL('../../data/sample-timetable.json', impo
 const fakeFetch = async () => ({ ok: true, status: 200, text: async () => sampleText });
 
 /* ---------- 駅の登録簿 ---------- */
-test('駅：博多のみ利用可能、直方2駅は準備中で設備仕様を持たない', () => {
+test('駅：博多・JR九州直方は利用可能、平成筑豊の直方は準備中で設備仕様を持たない', () => {
   assert.equal(findStation('jrkyushu-hakata').available, true);
-  for (const id of ['jrkyushu-nogata', 'heichiku-nogata']) {
+  assert.equal(findStation('jrkyushu-nogata').available, true);
+  for (const id of ['heichiku-nogata']) {
     const s = findStation(id);
     assert.equal(s.available, false);
     assert.equal(s.lcd, undefined);
@@ -35,12 +36,12 @@ test('駅：URL 指定 > 端末の選択 > 既定 の順で決まる', () => {
   const st = createMemoryStorage();
   assert.equal(resolveStation('', st).id, DEFAULT_STATION_ID);
   assert.equal(resolveStation('', st).source, 'default');
-  st.setItem(SELECTED_STATION_KEY, 'jrkyushu-nogata'); // 準備中の駅は選択として使わない
+  st.setItem(SELECTED_STATION_KEY, 'heichiku-nogata'); // 準備中の駅は選択として使わない
   assert.equal(resolveStation('', st).id, DEFAULT_STATION_ID);
   const r = resolveStation('?station=heichiku-nogata', st);
   assert.equal(r.unavailable, true);
   assert.equal(resolveStation('?station=nowhere', st).unknown, true);
-  assert.equal(saveSelectedStation(st, 'jrkyushu-nogata'), false);
+  assert.equal(saveSelectedStation(st, 'heichiku-nogata'), false);
   assert.equal(saveSelectedStation(st, 'jrkyushu-hakata'), true);
   assert.equal(resolveStation('', st).source, 'saved');
 });
@@ -89,7 +90,7 @@ test('年代：URL の edition で年代を決める。未登録の年代は案�
   const x = resolveStation('?station=jrkyushu-hakata&edition=1978-10', st);
   assert.equal(x.unknownEdition, true);
   assert.equal(x.edition, null);
-  assert.equal(resolveStation('?station=jrkyushu-nogata', st).unknownEdition, false);
+  assert.equal(resolveStation('?station=heichiku-nogata', st).unknownEdition, false);
 });
 
 test('年代：リンクには既定以外の年代だけを付ける', () => {

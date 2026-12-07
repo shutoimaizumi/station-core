@@ -82,11 +82,12 @@ const rowTexts = (page, screen) =>
   const menu = await ctx.newPage();
   watch(menu, 'menu');
 
-  await step('メニュー：駅の選択（博多のみ利用可能、直方2駅は準備中）', async () => {
+  await step('メニュー：駅の選択（博多・JR九州直方が利用可能、平成筑豊の直方は準備中）', async () => {
     await menu.goto(`${base}/index.html`);
     const items = await menu.$$eval('.station-item', (bs) => bs.map((b) => ({ id: b.dataset.station, disabled: b.disabled, text: b.innerText })));
     assert.equal(items.length, 3);
-    assert.deepEqual(items.filter((i) => !i.disabled).map((i) => i.id), [HAKATA]);
+    assert.deepEqual(items.filter((i) => !i.disabled).map((i) => i.id), [HAKATA, 'jrkyushu-nogata']);
+    assert.equal(items.filter((i) => i.disabled).length, 1);
     assert.ok(items.filter((i) => i.disabled).every((i) => /準備中/.test(i.text)));
     assert.match(await menu.getAttribute('a.launch-demo', 'href'), /board\.html\?demo=1&station=jrkyushu-hakata/);
     await menu.screenshot({ path: path.join(OUT, 'p2-menu.png') });
@@ -288,9 +289,9 @@ const rowTexts = (page, screen) =>
     const before = await con.evaluate((KEY) => localStorage.getItem(KEY), KEY);
     const p = await ctx.newPage();
     watch(p, 'nogata');
-    await p.goto(`${base}/board.html?station=jrkyushu-nogata`);
+    await p.goto(`${base}/board.html?station=heichiku-nogata`);
     await p.waitForSelector('.station-unavailable');
-    assert.match(await p.textContent('.station-unavailable'), /JR九州 直方駅は準備中/);
+    assert.match(await p.textContent('.station-unavailable'), /平成筑豊鉄道 直方駅は準備中/);
     assert.equal(await p.$('#stage'), null);
     await p.goto(`${base}/console.html?station=heichiku-nogata`);
     assert.match(await p.textContent('.station-unavailable'), /平成筑豊鉄道 直方駅は準備中/);
@@ -313,7 +314,7 @@ const rowTexts = (page, screen) =>
     assert.match(await con.getAttribute('#preview', 'src'), /station=jrkyushu-hakata/);
     const opts = await con.$$eval('#station-select option', (os) => os.map((o) => ({ v: o.value, d: o.disabled })));
     assert.equal(opts.length, 3);
-    assert.deepEqual(opts.filter((o) => !o.d).map((o) => o.v), [HAKATA]);
+    assert.deepEqual(opts.filter((o) => !o.d).map((o) => o.v), [HAKATA, 'jrkyushu-nogata']);
   });
 
   await step('タブレット表示：盤面が画面内に収まり縦横比を保つ（1180×820／1024×768）', async () => {
