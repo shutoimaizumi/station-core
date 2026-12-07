@@ -289,7 +289,9 @@ function build({ stationId, stationJa, rowsByDay, lineFn, satCutoff, platformMod
     entries: out.length,
     byDay: Object.fromEntries(['weekday', 'saturday', 'sunday', 'holiday'].map((d) => [d, { 運行本数: count(d), うち提供データ: countReal(d), うち暫定: count(d) - countReal(d) }])),
     inputRows: Object.fromEntries(['weekday', 'saturday'].map((d) => [d, (rowsByDay[d] || []).length])),
-    mergedWeekdaySaturday: out.filter((e) => e.days.includes('weekday') && e.days.includes('saturday') && !e.provDays.includes('saturday')).length,
+    // 注意：次の 2 つは別の概念。曜日の統合（同じ列車が平日・土曜の両方にある）と、併結列車（1 本の発車標行に 2 列車を表示）
+    sameTrainOnWeekdayAndSaturday: out.filter((e) => e.days.includes('weekday') && e.days.includes('saturday') && !e.provDays.includes('saturday')).length,
+    coupledTrains: out.filter((e) => e.coupled).length,
     provisionalSaturdayFilledFromWeekday: filledSaturday,
     provisionalSundayHolidayFromSaturday: out.filter((e) => e.provDays.includes('sunday')).length,
     platformEstimatedEntries: out.filter((e) => e.platformEst).length,

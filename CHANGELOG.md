@@ -1,12 +1,13 @@
 # 変更履歴
 
-## v19（未公開・作業ブランチ）：実ダイヤ導入（博多駅・JR九州直方駅）
+## v19 / Ver.1.0 RC1：実ダイヤ導入（博多駅・JR九州直方駅）。初期開発の完了・開発凍結
 
 - 所有者提供の時刻表 CSV を変換する `tools/build-real-timetable.mjs` を追加（データは含まない）。平日・土曜を 1 本に統合し、日曜・祝日は土曜で暫定代用、直方の土曜の未取得時間帯は平日で暫定補完、番線の空欄は推定（`prov_days`・`platform_est` で識別）。**データ自体は公開リポジトリに含めない**（`local-data/` は .gitignore。docs/13）。
 - JR九州 直方駅を駅選択に追加（福北ゆたか線 博多方面・折尾方面、LED と LCD〈暫定仕様〉、ダイヤ・設定は駅ごとに独立）。駅ごとの路線集合（`setActiveLineIds`）を導入し、博多の動作は変更しない。
 - 取り込み画面：登録後に実ダイヤへ切り替えるチェック、暫定・推定の表示。`TimetableEntry` に `provDays`・`platformEst`。
 - 試験：単体 `realtimetable.test.mjs`（架空 CSV で変換規則を検証）、E2E `real-timetable.cjs`（統合データの取り込み・駅切替・曜日自動判定・番線空欄なし・日付またぎ・PC/iPad/Android・オフライン）。`flap-console.cjs` の時刻依存の判定を修正。
-- Service Worker を v19 に。
+- 公開前確認：変換結果の報告で「曜日の統合」と「併結列車」を別項目に分離（`sameTrainOnWeekdayAndSaturday`／`coupledTrains`）。博多の併結は 31 本、362 は平日・土曜の統合数。CSV 全行の対応（欠落 0・重複 0・番線空欄 0）を照合。
+- Service Worker を v19 に。Ver.1.0 RC1 として開発を凍結（重大な不具合の修正のみ）。
 
 
 ## v18：試運転の指摘対応（v17 とあわせて公開）

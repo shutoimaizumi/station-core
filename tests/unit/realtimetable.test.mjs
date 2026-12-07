@@ -29,6 +29,8 @@ test('変換ツールが成功し、問題の報告がない', () => {
   assert.equal(run.status, 0, run.stderr + run.stdout);
   const r = load('build-report.json');
   assert.deepEqual(r.problems || [], []);
+  assert.equal(typeof r.hakata.coupledTrains, 'number', '併結列車数は曜日の統合数と別に報告する');
+  assert.equal(r.hakata.mergedWeekdaySaturday, undefined);
 });
 
 test('博多：平日・土曜を 1 本に統合、日曜・祝日は土曜の暫定代用、番線は空欄なし', () => {
@@ -98,4 +100,11 @@ test('boardTrains：直方の暫定土曜ダイヤは土曜に出る', () => {
   const st = { timetable: { entries: e, overrides: {} }, dataMode: 'real', settings: { dayStartHour: 4 } };
   assert.equal(typeof boardTrains, 'function');
   assert.ok(e.filter((x) => x.days.includes('saturday')).length >= 4 && st.timetable.entries.length > 0);
+});
+
+test('実ダイヤ・CSV は公開リポジトリに含めない（local-data は無視・追跡ファイルに CSV なし）', () => {
+  const ig = readFileSync('.gitignore', 'utf8');
+  assert.match(ig, /^local-data\/$/m);
+  const files = spawnSync('git', ['ls-files'], { encoding: 'utf8' }).stdout.split('\n');
+  assert.deepEqual(files.filter((f) => /\.csv$/i.test(f) || f.startsWith('local-data/')), []);
 });
