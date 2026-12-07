@@ -602,3 +602,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .sysbar-right { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   .sys-station-sel { min-width: 150px; }
 }
+
+/* スマートフォン縦（幅 600px 以下）：システムバーを 1 列に積み、駅・年代の選択欄を全幅で出す */
+@media (max-width: 600px) {
+  .sysbar { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .sysbar-id { overflow: visible; white-space: normal; }
+  .sys-station-sel { flex: 1 1 100%; }
+  .sysbar-clock { justify-content: flex-start; }
+}

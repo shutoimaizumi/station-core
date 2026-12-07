@@ -52,7 +52,7 @@
 
 ```bash
 npm test            # 単体テスト
-npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run.cjs、Phase 2: phase2.cjs、Phase 2B: phase2b.cjs、Phase 3: phase3.cjs・phase3b.cjs。Phase 4: flap-board.cjs・flap-sound.cjs・flap-console.cjs・flap-stability.cjs・flap-operations.cjs。他に msgcolor・clock・clock-audio・random-audio・quickentry-coverage・flap-lab・always-on。長時間稼働の計測は `npm run test:soak`。tests/e2e/output にスクリーンショット。E2E_BASE=<URL> で公開サイトに対して実行）
+npm run test:e2e    # ブラウザテスト（Playwright/Chromium。Phase 1: run.cjs、Phase 2: phase2.cjs、Phase 2B: phase2b.cjs、Phase 3: phase3.cjs・phase3b.cjs。Phase 4: flap-board.cjs・flap-sound.cjs・flap-console.cjs・flap-stability.cjs・flap-operations.cjs。他に msgcolor・clock・clock-audio・random-audio・quickentry-coverage・flap-lab・always-on・trial-run。長時間稼働の計測は `npm run test:soak`。tests/e2e/output にスクリーンショット。E2E_BASE=<URL> で公開サイトに対して実行）
 ```
 
 - 機能追加・不具合修正時は単体テストを追加し、両テストが通ることを確認してからコミットする。

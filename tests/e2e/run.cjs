@@ -46,7 +46,8 @@ async function step(name, fn) {
   const con = await ctx.newPage();
   watch(con, 'console');
   await con.goto(`${base}/console.html`);
-  await con.evaluate(() => localStorage.clear());
+  // 初回アクセスは試験用ダイヤを自動登録するため、ここでは「列車なしの案内」を確認する目的で自動登録を止めておく（自動登録は trial-run.cjs で確認）
+  await con.evaluate(() => { localStorage.clear(); localStorage.setItem('stationcore:v2:station:jrkyushu-hakata:no-auto-demo', '1'); });
   await con.reload();
 
   const disp = await ctx.newPage();

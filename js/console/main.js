@@ -15,7 +15,7 @@ import { sortTrains, isDeparted, expectedServiceSec } from '../core/schedule.js'
 import { exportTimetableText, importTimetable, mergeTrains } from '../core/io.js';
 import { scheduleOptions } from '../display/board.js';
 import { currentScreen, isDisrupted, clampInterval } from '../board/rotation.js';
-import { loadSampleTimetable } from '../core/demo.js';
+import { loadSampleTimetable, noAutoDemoKey } from '../core/demo.js';
 import { initAudioPanel } from './audio-panel.js';
 import { interiorStatusKey } from '../common/interior.js';
 import { stationStorageKey } from '../stations/registry.js';
@@ -583,6 +583,7 @@ async function applySample(merge) {
     store.update((s) => {
       s.trains = merge ? mergeTrains(s.trains, r.trains) : r.trains;
     });
+    localStorage.removeItem(noAutoDemoKey(stationStorageKey(station.id, station.editionId)));
     selectedId = null;
     log('dia-log', `サンプルダイヤ（架空）を${merge ? '追加' : '置き換えて'}登録しました：${r.trains.length} 本`);
   } catch (err) {
@@ -673,6 +674,8 @@ $('btn-clear-all').addEventListener('click', () => {
   store.update((s) => {
     s.trains = [];
   });
+  // 利用者が意図して全削除した端末では、表示画面が試験用ダイヤを自動登録しない
+  localStorage.setItem(noAutoDemoKey(stationStorageKey(station.id, station.editionId)), '1');
   selectedId = null;
   log('dia-log', '全列車を削除しました。');
 });
@@ -801,6 +804,7 @@ cfg.addEventListener('change', () => {
 $('btn-reset-all').addEventListener('click', () => {
   if (!confirm('この駅の列車・運行情報・案内文・設定・時計をすべて初期状態に戻します（他の駅のデータは変わりません）。よろしいですか。')) return;
   store.reset();
+  localStorage.removeItem(noAutoDemoKey(stationStorageKey(station.id, station.editionId)));
   selectedId = null;
   fillSettingsForm();
   log('cfg-log', '初期化しました。');
@@ -1016,4 +1020,9 @@ setInterval(() => {
   }
 }, 250);
 
+// ?tab=cfg などで開いたときは、そのタブを表示する（F キーのない端末から設定画面を開くため）
+{
+  const want = new URLSearchParams(location.search).get('tab');
+  if (want && tabs.some((t) => t.dataset.tab === want && t.offsetParent !== null)) showTab(want);
+}
 window.__stationCoreConsole = { store, audioPanel };

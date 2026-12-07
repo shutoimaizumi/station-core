@@ -154,3 +154,7 @@ html, body {
 /* 全画面では、マウスカーソルを出さない（操作ボタンは画面に触れると出る） */
 :fullscreen { cursor: none; }
 :-webkit-full-screen { cursor: none; }
+
+/* スマートフォン（狭い画面・縦持ち）：メニューのボタンを折り返し、画面の外へ出さない。長押しの選択・呼び出し表示を出さない */
+.board-ctrl { flex-wrap: wrap; max-width: calc(100vw - 24px); }
+body.board-page { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

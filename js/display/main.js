@@ -9,6 +9,7 @@ import { createCanvasRasterizer } from '../led/font.js';
 import { LedPanel } from '../led/renderer.js';
 import { Bitmap } from '../led/bitmap.js';
 import { setupFirstRun } from '../common/first-run.js';
+import { onLongPress } from '../common/longpress.js';
 import { BOARD_W, CLOCK_W, LINE_H, FIELDS, FIELD_ORDER } from './layout.js';
 import { composeBoard, composeMessage, composeInfoBoard } from './board.js';
 import { applyInterior, restoreOnLaunch, toggleAutostart, autostartState } from '../common/interior.js';
@@ -206,11 +207,11 @@ function frame() {
 
 /* ---------- 操作（全画面・メニュー） ---------- */
 let ctrlTimer = 0;
-function showCtrl() {
+function showCtrl(holdMs = 6000) {
   if (EMBED) return;
   el.ctrl.hidden = false;
   clearTimeout(ctrlTimer);
-  ctrlTimer = setTimeout(() => (el.ctrl.hidden = true), 6000);
+  ctrlTimer = setTimeout(() => (el.ctrl.hidden = true), holdMs);
 }
 
 function isFullscreen() {
@@ -257,7 +258,9 @@ document.getElementById('btn-close-ctrl').addEventListener('click', (e) => {
   e.stopPropagation();
   el.ctrl.hidden = true;
 });
-el.board.addEventListener('click', showCtrl);
+el.board.addEventListener('click', () => showCtrl());
+// F キーのない端末：画面を長押しすると設定メニューを開く（20 秒表示）
+if (!EMBED) onLongPress(document.body, () => showCtrl(20000));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'f' || e.key === 'F') toggleFullscreen();
 });

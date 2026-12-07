@@ -32,3 +32,6 @@ body.embed .fb-bar, body.embed .fb-note { display: none; }
 :fullscreen { cursor: none; }
 :-webkit-full-screen { cursor: none; }
 body.kiosk { cursor: none; }
+
+/* 盤面の長押し（操作部の表示切替）で選択・呼び出し表示を出さない（操作部の入力欄は対象外） */
+.fb-main { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

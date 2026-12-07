@@ -20,6 +20,7 @@ import { lcdScreenContent } from '../lcd/content.js';
 import { currentScreen, SCREEN_IDS } from './rotation.js';
 import { scheduleOptions } from '../display/board.js';
 import { setupFirstRun } from '../common/first-run.js';
+import { onLongPress } from '../common/longpress.js';
 import { applyInterior, restoreOnLaunch, toggleAutostart, autostartState } from '../common/interior.js';
 import { startStationAudio } from '../audio/station-audio.js';
 import { interiorStatusKey } from '../common/interior.js';
@@ -151,6 +152,12 @@ if (!EMBED) {
     ctrlTimer = setTimeout(() => (ctrl.hidden = true), 6000);
   });
   ctrl.addEventListener('click', (e) => e.stopPropagation());
+  // F キーのない端末（スマートフォン・タブレット）：画面を長押しすると設定メニューを開く（20 秒表示）
+  onLongPress(document.body, () => {
+    ctrl.hidden = false;
+    clearTimeout(ctrlTimer);
+    ctrlTimer = setTimeout(() => (ctrl.hidden = true), 20000);
+  });
   document.getElementById('btn-fullscreen').addEventListener('click', () => {
     toggleFullscreen();
     interior.wakeNow();

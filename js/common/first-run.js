@@ -1,10 +1,13 @@
 /**
  * 初回アクセス時の案内（列車が未登録のとき、表示画面に「試験用ダイヤで表示」ボタンを出す）
  *
- * 表示画面は原則として状態を書き込まないが、利用者がこのボタンを押した場合に限り
- * 試験用ダイヤ（架空）を登録する。URL に ?demo=1 を付けた場合は自動で登録する。
+ * ダイヤが未登録の端末（列車なし・実ダイヤなし・実ダイヤを選択していない・利用者が全削除していない）では、
+ * 初回アクセス時に試験用ダイヤ（架空）を自動登録する（js/core/demo.js の shouldAutoSeed）。
+ * 登録済みのダイヤ・設定・時計は変更しない。自動登録できなかった場合（読込失敗など）はボタンで登録できる。
+ * URL に ?demo=1 を付けた場合は、未登録なら自動で登録する（従来どおり）。
  */
-import { ensureDemoTimetable } from '../core/demo.js';
+import { ensureDemoTimetable, autoSeedDemo } from '../core/demo.js';
+import { stationStorageKey } from '../stations/registry.js';
 
 export function setupFirstRun(store, { embed = false, station = null, kiosk = false } = {}) {
   if (embed) return;
@@ -45,4 +48,9 @@ export function setupFirstRun(store, { embed = false, station = null, kiosk = fa
   store.subscribe(sync);
   sync();
   if (params.get('demo') === '1') load();
+  else {
+    // 初回アクセスの自動登録（失敗したときはボタンの案内のまま）
+    const storageKey = station && station.id ? stationStorageKey(station.id, station.editionId) : '';
+    autoSeedDemo(store, { storage: window.localStorage, storageKey, url: station && station.profile ? station.profile.sampleUrl : undefined }).catch(() => {});
+  }
 }

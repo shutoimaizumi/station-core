@@ -28,6 +28,7 @@ import { RefCanvasRenderer } from './render-ref.js';
 import { FlapSound } from './sound.js';
 import { HAKATA_1974, SECTIONS_1974, DESTS_1974, flapSectionDefs } from './hakata1974.js';
 import { trainsBySection } from './board-model.js';
+import { onLongPress } from '../common/longpress.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -343,6 +344,8 @@ function onFullscreenChange() {
 }
 document.addEventListener('fullscreenchange', onFullscreenChange);
 document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+// F・H キーのない端末：画面を長押しして操作部の表示・非表示を切り替える
+onLongPress(document.body, () => setHidden(!document.body.classList.contains('hide-ui')));
 stage.addEventListener('dblclick', () => setHidden(!document.body.classList.contains('hide-ui')));
 if (KIOSK) document.body.classList.add('kiosk');
 if (EMBED) document.body.classList.add('embed');
