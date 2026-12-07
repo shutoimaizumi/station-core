@@ -251,3 +251,6 @@ body.embed .board { border-width: 1px; }
 
 /* 長押しで設定メニューを開く端末向け：長押しの選択・呼び出し表示を出さない（この画面に入力欄はない） */
 body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* 初回アクセスの試験用ダイヤ自動登録が終わるまで盤面を出さない（js/common/first-run.js） */
+body.seeding main, body.seeding .rotate-hint { visibility: hidden; }

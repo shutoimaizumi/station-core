@@ -315,6 +315,7 @@ function fitSoon() {
   fitTimer = setTimeout(fit, 30);
 }
 addEventListener('resize', fitSoon);
+addEventListener('orientationchange', () => { setTimeout(fitSoon, 150); setTimeout(fitSoon, 600); });
 $('btn-full').addEventListener('click', () => {
   interior.wakeNow(); // 全画面にしたときも画面を消灯させない（対応端末）
   const el = document.documentElement;

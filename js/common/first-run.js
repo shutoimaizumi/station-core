@@ -6,7 +6,7 @@
  * 登録済みのダイヤ・設定・時計は変更しない。自動登録できなかった場合（読込失敗など）はボタンで登録できる。
  * URL に ?demo=1 を付けた場合は、未登録なら自動で登録する（従来どおり）。
  */
-import { ensureDemoTimetable, autoSeedDemo } from '../core/demo.js';
+import { ensureDemoTimetable, autoSeedDemo, shouldAutoSeed, noAutoDemoKey } from '../core/demo.js';
 import { stationStorageKey } from '../stations/registry.js';
 
 export function setupFirstRun(store, { embed = false, station = null, kiosk = false } = {}) {
@@ -25,6 +25,13 @@ export function setupFirstRun(store, { embed = false, station = null, kiosk = fa
     <p class="first-run-err" role="alert"></p>`;
   document.body.appendChild(box);
   const err = box.querySelector('.first-run-err');
+  /** 自動登録が終わるまで true：この間は「列車がありません」を出さず、盤面も隠す（登録完了後に発車標を表示する） */
+  let pending = false;
+  const setPending = (v) => {
+    pending = v;
+    document.body.classList.toggle('seeding', v);
+    sync();
+  };
 
   async function load() {
     err.textContent = '';
@@ -43,14 +50,25 @@ export function setupFirstRun(store, { embed = false, station = null, kiosk = fa
   const sync = () => {
     const st = store.state;
     // 常設表示（キオスク）・実ダイヤ表示中は出さない（実ダイヤで列車がない時間帯に試験用ダイヤを勧めない）
-    box.hidden = kiosk || st.settings.kiosk || st.dataMode === 'real' || st.trains.length > 0;
+    box.hidden = pending || kiosk || st.settings.kiosk || st.dataMode === 'real' || st.trains.length > 0;
   };
   store.subscribe(sync);
   sync();
-  if (params.get('demo') === '1') load();
-  else {
-    // 初回アクセスの自動登録（失敗したときはボタンの案内のまま）
-    const storageKey = station && station.id ? stationStorageKey(station.id, station.editionId) : '';
-    autoSeedDemo(store, { storage: window.localStorage, storageKey, url: station && station.profile ? station.profile.sampleUrl : undefined }).catch(() => {});
-  }
+  const storageKey = station && station.id ? stationStorageKey(station.id, station.editionId) : '';
+  const declined = () => Boolean(storageKey && window.localStorage.getItem(noAutoDemoKey(storageKey)));
+  const sampleUrl = station && station.profile ? station.profile.sampleUrl : undefined;
+  // 初回アクセス（ダイヤ未登録）：登録が終わるまで案内を出さない。読込が長引いても 8 秒で案内に切り替える
+  if (shouldAutoSeed(store.state, declined())) {
+    setPending(true);
+    const guard = setTimeout(() => setPending(false), 8000);
+    const done = () => {
+      clearTimeout(guard);
+      setPending(false);
+    };
+    const run = params.get('demo') === '1' ? ensureDemoTimetable(store, undefined, sampleUrl) : autoSeedDemo(store, { storage: window.localStorage, storageKey, url: sampleUrl });
+    run.then(done, (e) => {
+      err.textContent = `試験用ダイヤを読み込めませんでした（${e.message}）。`;
+      done();
+    });
+  } else if (params.get('demo') === '1') load();
 }

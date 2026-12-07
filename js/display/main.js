@@ -277,6 +277,7 @@ store.subscribe((st, source) => {
 buildColumnPlate();
 if (!INFO_VIEW) setupFirstRun(store, { station, embed: EMBED, kiosk: KIOSK });
 window.addEventListener('resize', () => layout());
+window.addEventListener('orientationchange', () => { setTimeout(layout, 150); setTimeout(layout, 600); });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     tick(true);

@@ -6,6 +6,15 @@ const H = 'jrkyushu-hakata';
 const KEY = `stationcore:v2:station:${H}`;
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ok  ', m); } else { fail++; console.log('  FAIL', m); } };
+function makeWav() {
+  const sr = 8000, n = Math.floor(sr * 0.4), buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVEfmt ', 8);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+  buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 440 * i) / sr) * 12000), 44 + i * 2);
+  return buf;
+}
 (async () => {
   const b = await chromium.launch(process.env.E2E_BASE && process.env.https_proxy ? { proxy: { server: process.env.https_proxy } } : {});
   const errs = [];
@@ -147,6 +156,93 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ok  ', m); } else { fail+
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `操作卓 ${name}：横にはみ出さない`);
     await ctx.close();
   }
+
+  // 9) 自動登録が終わるまで「列車がありません」と空の盤面を出さない（サンプルの読込を 1.5 秒遅らせて確認）
+  for (const page of ['board', 'display']) {
+    const { ctx, p } = await fresh();
+    await p.addInitScript(() => {
+      window.__seen = { box: false, emptyStage: false };
+      setInterval(() => {
+        const box = document.querySelector('.first-run');
+        if (box && !box.hidden && getComputedStyle(box).display !== 'none') window.__seen.box = true;
+        const st = document.querySelector('#stage, main#board');
+        const h = window.__stationCoreBoard || window.__stationCoreDisplay;
+        if (st && h && h.store.state.trains.length === 0 && getComputedStyle(st).visibility !== 'hidden') window.__seen.emptyStage = true;
+      }, 20);
+    });
+    await p.route('**/data/sample-timetable.json', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.continue(); });
+    await p.goto(`${BASE}/${page}.html?station=${H}`);
+    await p.waitForTimeout(900);
+    ok(await p.evaluate(() => document.body.classList.contains('seeding')), `${page}：登録の途中は盤面を隠している`);
+    await p.waitForFunction(() => (window.__stationCoreBoard || window.__stationCoreDisplay).store.state.trains.length > 100, null, { timeout: 15000 });
+    await p.waitForTimeout(400);
+    const seen = await p.evaluate(() => window.__seen);
+    ok(!seen.box, `${page}：登録が終わるまで「列車がありません」の案内を出さない`);
+    ok(!seen.emptyStage, `${page}：列車が 0 本の空の盤面を見せない`);
+    ok(await p.evaluate(() => !document.body.classList.contains('seeding')), `${page}：登録が終わると盤面が表示される`);
+    await ctx.close();
+  }
+  // 9b) 読込に失敗したときは案内（理由つき）に切り替わり、盤面は隠れたままにならない
+  { const { ctx, p } = await fresh();
+    await p.route('**/data/sample-timetable.json', (r) => r.abort());
+    await p.goto(`${BASE}/board.html?station=${H}`);
+    await p.waitForSelector('.first-run:not([hidden])', { timeout: 12000 });
+    ok(/読み込めませんでした/.test(await p.textContent('.first-run-err')) && await p.evaluate(() => !document.body.classList.contains('seeding')), '読込に失敗したときは案内と理由を出す（盤面は隠したままにしない）');
+    await ctx.close(); }
+
+  // 10) 既存端末：登録済みの音源・ダイヤ・設定を上書きしない（音源は IndexedDB）
+  { const { ctx, p } = await fresh();
+    await p.goto(`${BASE}/console.html?station=${H}`);
+    await p.evaluate(async () => { localStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('stationcore-audio'); q.onsuccess = q.onerror = q.onblocked = r; }); });
+    await p.goto(`${BASE}/console.html?station=${H}`);
+    await p.click('[data-tab=audio]');
+    await p.check('#au-rights');
+    await p.setInputFiles('#au-file', { name: 'mine.wav', mimeType: 'audio/wav', buffer: makeWav() });
+    await p.waitForFunction(() => document.querySelector('#au-lib').innerText.includes('mine.wav'), null, { timeout: 8000 });
+    await p.evaluate(() => window.__stationCoreConsole.store.update((s) => { s.trains = [{ id:'mine', trainNo:'M1', type:'local', name:{ja:'',en:''}, number:null, dep:'12:34', dest:{ja:'自分の駅',en:'Mine'}, platform:'3', originalPlatform:null, delay:0, cancelled:false, status:'none', statusAt:null, remark:{ja:'',en:''}, line:'kagoshima_down', coupled:null, originalDest:null }]; s.audio.master = true; s.settings.dayStartHour = 5; }));
+    const before = JSON.stringify(await state(p));
+    const idb = () => p.evaluate(() => new Promise((res) => { const q = indexedDB.open('stationcore-audio'); q.onsuccess = () => { const db = q.result; const names = [...db.objectStoreNames]; if (!names.length) return res(0); const r = db.transaction(names[0]).objectStore(names[0]).count(); r.onsuccess = () => res(r.result); }; q.onerror = () => res(-1); }));
+    const n0 = await idb();
+    for (const page of ['board', 'display', 'flap-board']) { await p.goto(`${BASE}/${page}.html?station=${H}`); await p.waitForTimeout(1500); }
+    ok(JSON.stringify(await state(p)) === before, '既存端末：発車標・LED・フラップを開いても、ダイヤ・音声設定・その他の設定は一切変わらない');
+    ok(n0 >= 1 && (await idb()) === n0, '既存端末：登録済みの音源が残っている（' + n0 + ' 件）');
+    await ctx.close(); }
+
+  // 11) 向きの切替（縦⇄横）で崩れない：盤面・メニューが画面内に収まる
+  { const { ctx, p } = await fresh({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await p.goto(`${BASE}/board.html?station=${H}`);
+    await p.waitForFunction(() => window.__stationCoreBoard && window.__stationCoreBoard.store.state.trains.length > 100, null, { timeout: 15000 });
+    const fits = () => p.evaluate(() => {
+      const r = document.getElementById('stage').getBoundingClientRect();
+      const c = document.getElementById('ctrl'); const cr = c.getBoundingClientRect();
+      return { stage: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, ctrl: c.hidden || (cr.left >= 0 && cr.right <= innerWidth + 1 && cr.bottom <= innerHeight + 1), scroll: document.documentElement.scrollWidth <= innerWidth + 1 && document.documentElement.scrollHeight <= innerHeight + 1 };
+    });
+    await longPress(p, 195, 280, 900);
+    for (const [w, h, n] of [[844, 390, '横'], [390, 844, '縦'], [820, 1180, 'タブレット縦'], [1180, 820, 'タブレット横'], [390, 844, '縦へ戻す']]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.waitForTimeout(900);
+      const f = await fits();
+      ok(f.stage && f.ctrl && f.scroll, `向きの切替（${n} ${w}x${h}）：盤面・メニューが画面内に収まる`);
+    }
+    await ctx.close(); }
+
+  // 12) 設定画面から発車標へ戻れる
+  { const { ctx, p } = await fresh({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await p.goto(`${BASE}/board.html?station=${H}`);
+    await p.waitForFunction(() => window.__stationCoreBoard && window.__stationCoreBoard.store.state.trains.length > 100, null, { timeout: 15000 });
+    await longPress(p, 195, 280, 900);
+    await p.click('#lnk-settings');
+    await p.waitForSelector('#tab-cfg:not([hidden])');
+    ok(await p.isVisible('#lnk-back'), '設定画面に「発車標に戻る」が出る');
+    const bb = await p.locator('#lnk-back').boundingBox();
+    ok(bb && bb.height >= 44 && bb.x >= 0 && bb.x + bb.width <= 391, '「発車標に戻る」は 44px 以上で画面内');
+    await p.click('#lnk-back');
+    await p.waitForURL(/board\.html/);
+    await p.waitForFunction(() => window.__stationCoreBoard);
+    ok(await p.evaluate(() => document.querySelectorAll('.screen.active .lcd-screen').length) === 1 && await p.evaluate(() => document.getElementById('ctrl').hidden), '戻ると発車標が表示され、操作UIは出ていない');
+    await p.goto(`${BASE}/console.html?station=${H}`);
+    ok(await p.evaluate(() => document.getElementById('lnk-back').hidden), '直接開いた操作卓には「戻る」を出さない');
+    await ctx.close(); }
   ok(errs.length === 0, 'ページエラーなし ' + errs.slice(0, 3).join(' | '));
   console.log(`\n${pass}/${pass + fail} passed`);
   await b.close();

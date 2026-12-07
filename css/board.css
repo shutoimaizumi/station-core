@@ -158,3 +158,6 @@ html, body {
 /* スマートフォン（狭い画面・縦持ち）：メニューのボタンを折り返し、画面の外へ出さない。長押しの選択・呼び出し表示を出さない */
 .board-ctrl { flex-wrap: wrap; max-width: calc(100vw - 24px); }
 body.board-page { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* 初回アクセスの試験用ダイヤ自動登録が終わるまで盤面を出さない（js/common/first-run.js）。空の発車標を見せない */
+body.seeding #stage, body.seeding .sim-badge, body.seeding .source-badge { visibility: hidden; }

@@ -77,6 +77,8 @@ function fitStage() {
   stage.style.top = `${Math.round((vh - LCD_SPEC.height * s) / 2)}px`;
 }
 window.addEventListener('resize', fitStage);
+// iOS Safari は向きを変えた直後に resize が古い寸法で届くことがあるため、少し待って測り直す
+window.addEventListener('orientationchange', () => { setTimeout(fitStage, 150); setTimeout(fitStage, 600); });
 fitStage();
 
 /* ---------- 更新 ---------- */

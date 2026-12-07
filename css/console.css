@@ -610,3 +610,6 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .sys-station-sel { flex: 1 1 100%; }
   .sysbar-clock { justify-content: flex-start; }
 }
+
+/* 発車標から設定を開いたときの「戻る」リンク（目立たせる） */
+.sys-back { background: #1d5fa8; border-color: #8fb8e6; color: #fff; font-weight: 700; }

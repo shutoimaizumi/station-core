@@ -1020,6 +1020,15 @@ setInterval(() => {
   }
 }, 250);
 
+// 発車標・LED表示のメニューから開いたとき（?from=board|display）は、同じ端末で元の画面へ戻れるリンクを出す
+{
+  const from = new URLSearchParams(location.search).get('from');
+  const back = $('lnk-back');
+  if (back && (from === 'board' || from === 'display')) {
+    back.setAttribute('href', station.link(`${from}.html`));
+    back.hidden = false;
+  }
+}
 // ?tab=cfg などで開いたときは、そのタブを表示する（F キーのない端末から設定画面を開くため）
 {
   const want = new URLSearchParams(location.search).get('tab');
